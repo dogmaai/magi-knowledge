@@ -2,7 +2,8 @@
 
 ## 2026-11-30 (L6 trend lane verified; PANIC lane fails closed)
 * **Verified by human:jun** (2026-11-30, recorded by claude/cloud on Jun's
-  instruction "1 承認" for the magi-knowledge#246 content):
+  instruction "1 承認" for the magi-knowledge#246 content, the OKF PR that
+  recorded magi-core#740/#741):
   [vix-regime](system/constitution/vix-regime.md) returns draft → stable
   (body unchanged since #246). [l6](system/guards/l6.md) stays **draft**:
   the PANIC fail-closed paragraph below was written by Claude after that
