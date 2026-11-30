@@ -1,5 +1,8 @@
 # Bundle Update Log
 
+## 2026-11-30 (l6.md verified)
+* **Verified by human:jun** (2026-11-30T21:13:00Z, Jun's "Ok" in the Claude session, recorded by claude/cloud): [l6](system/guards/l6.md) returns draft → stable, including the PANIC trend-lane fail-closed paragraph (magi-core#742) Jun was shown verbatim before approving.
+
 ## 2026-11-30 (L6 trend lane verified; PANIC lane fails closed)
 * **Verified by human:jun** (2026-11-30, recorded by claude/cloud on Jun's
   instruction "1 承認" for the magi-knowledge#246 content, the OKF PR that
