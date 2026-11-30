@@ -3,10 +3,10 @@ type: Constitution Section
 title: "MARKET REGIME AWARENESS - VIX"
 description: VIX-based size and selectivity adjustment -- direction comes from edge, not VIX; bands match the L6 regime enum, and L6 blocks risk-increasing BUYs at VIX >= 25 (L6_POLICY legacy/observe) or >= 30 (live), except under the L6 trend lane (VIX falling + symbol uptrend).
 lilith_safe: false
-status: draft
+status: stable
 generated: { by: claude/cloud, at: 2026-11-28T03:30:00Z }
-verified: [{ by: human:jun, at: 2026-06-23T01:27:14Z }, { by: human:jun, at: 2026-10-12T02:46:00Z }, { by: human:jun, at: 2026-10-12T03:56:00Z }]
-stale_after: 2027-04-12T03:56:00Z
+verified: [{ by: human:jun, at: 2026-06-23T01:27:14Z }, { by: human:jun, at: 2026-10-12T02:46:00Z }, { by: human:jun, at: 2026-10-12T03:56:00Z }, { by: human:jun, at: 2026-11-30T09:52:00Z }]
+stale_after: 2027-05-30T09:52:00Z
 tags: [constitution, v3, plm, vix, regime, risk]
 section_order: 6
 version: "3.0"
