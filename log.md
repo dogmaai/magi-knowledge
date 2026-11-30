@@ -2,9 +2,12 @@
 
 ## 2026-11-30 (L6 trend lane verified; PANIC lane fails closed)
 * **Verified by human:jun** (2026-11-30, recorded by claude/cloud on Jun's
-  instruction "1 承認"): [l6](system/guards/l6.md) and
-  [vix-regime](system/constitution/vix-regime.md) return draft → stable with
-  the trend-lane content of magi-knowledge#246.
+  instruction "1 承認" for the magi-knowledge#246 content):
+  [vix-regime](system/constitution/vix-regime.md) returns draft → stable
+  (body unchanged since #246). [l6](system/guards/l6.md) stays **draft**:
+  the PANIC fail-closed paragraph below was written by Claude after that
+  approval and awaits Jun's own review (COLLABORATION.md: `verified` records
+  Jun's actual review act).
 * Same message, Jun's decision "2 パニックのときだけ止める": a PANIC
   trend-lane BUY fails closed when the in-flight re-check / reservation
   cannot run (magi-core#742); EXTREME_FEAR keeps the L1.5
