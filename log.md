@@ -1,5 +1,13 @@
 # Bundle Update Log
 
+## 2026-12-02 (L1.5 in-flight exposure documented)
+* **Update by claude/cloud — not human-verified**: [l1-5](system/guards/l1-5.md)
+  (stable → draft) gains an *In-flight exposure* section — stage-1 working
+  orders / intents / reservations, option A pre-dispatch re-check, option B
+  Firestore reservation (magi-core#729 (4)), their non-blocking store-error
+  handling, and the PANIC trend-lane fail-closed exception (magi-core#742).
+  Raised by Devin's review of magi-knowledge#246/#247.
+
 ## 2026-11-30 (l6.md verified)
 * **Verified by human:jun** (2026-11-30T21:13:00Z, Jun's "Ok" in the Claude session, recorded by claude/cloud): [l6](system/guards/l6.md) returns draft → stable, including the PANIC trend-lane fail-closed paragraph (magi-core#742) Jun was shown verbatim before approving.
 
