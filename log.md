@@ -8,6 +8,11 @@
   [secrets-inventory](system/services/secrets-inventory.md). Background: bump
   PR magi-core#730 sat unmerged from 2026-11-21, leaving the pin 12 days
   behind (magi-core#744).
+* Follow-up (magi-core#748): the first auto-merge (#747) landed while
+  #745's deploy was building, and `deploy.yml` stale-blocked that deploy (no
+  runtime change was lost — only the workflow and the pin differed). The
+  workflow now auto-merges only from main, only on the tested base, and never
+  while a drift-check / deploy run is active on main.
 
 ## 2026-12-03 (l1-5.md verified)
 * **Verified by human:jun** (2026-12-03T04:46:00Z, Jun's "Ok" in the Claude session, recorded by claude/cloud): [l1-5](system/guards/l1-5.md) returns draft → stable with the *In-flight exposure* section of magi-knowledge#249.
