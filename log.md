@@ -1,5 +1,8 @@
 # Bundle Update Log
 
+## 2026-12-03 (l1-5.md verified)
+* **Verified by human:jun** (2026-12-03T04:46:00Z, Jun's "Ok" in the Claude session, recorded by claude/cloud): [l1-5](system/guards/l1-5.md) returns draft → stable with the *In-flight exposure* section of magi-knowledge#249.
+
 ## 2026-12-02 (L1.5 in-flight exposure documented)
 * **Update by claude/cloud — not human-verified**: [l1-5](system/guards/l1-5.md)
   (stable → draft) gains an *In-flight exposure* section — stage-1 working
