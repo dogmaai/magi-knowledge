@@ -1,5 +1,14 @@
 # Bundle Update Log
 
+## 2026-12-03 (OKF pin bump auto-merge)
+* **Update by claude/cloud — not human-verified**: magi-core#745 (Jun:
+  "pinのbump PRは自動マージにして") makes `okf-pin-bump.yml` squash-merge its
+  bump PR when `npm run test:okf` and `npm test` pass against the new pin; a
+  failure leaves the PR open for review. Recorded on the `GITHUB_TOKEN` row of
+  [secrets-inventory](system/services/secrets-inventory.md). Background: bump
+  PR magi-core#730 sat unmerged from 2026-11-21, leaving the pin 12 days
+  behind (magi-core#744).
+
 ## 2026-12-03 (l1-5.md verified)
 * **Verified by human:jun** (2026-12-03T04:46:00Z, Jun's "Ok" in the Claude session, recorded by claude/cloud): [l1-5](system/guards/l1-5.md) returns draft → stable with the *In-flight exposure* section of magi-knowledge#249.
 
