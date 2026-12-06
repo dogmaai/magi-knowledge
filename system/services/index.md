@@ -36,6 +36,7 @@ callers don't hard-code endpoints.
 | [secrets-inventory](secrets-inventory.md) | infra (GCP Secret Manager, Grafana, Cloudflare, GitHub) | Ledger of the Grafana Cloud / Cloudflare / GitHub / GCP tokens: canonical name, scopes, source of truth, usage sites, rotation owner. |
 | [hermes-observability](hermes-observability.md) | dogmaai/magi-core (`grafana/`) | Grafana Cloud dashboard `magi-hermes-intelligence` — HERMES health, freshness, output and per-run failure telemetry. |
 | [tiala-host](tiala-host.md) | infra (TIALA Mac mini M4) | Launchd job inventory of the always-on TIALA host — bridge, Ollama, OpenClaw, memory backups, observability, Devin worker; 2026-10-22 cleanup record. |
+| [cherubim-host](cherubim-host.md) | infra (CHERUBIM MacBook Air) | Canonical logical naming for the MacBook Air connected to TIALA; no operational role assigned yet. |
 | magi-vpc private bridge path | infra (GCP VPC + GCE + WireGuard) | Direct VPC Egress → `bridge-gw` VM → WireGuard to TIALA — the preferred [magi-moomoo](magi-moomoo.md) bridge route since 2026-09 (Cloudflare tunnel retained as fallback; see magi-moomoo.md#bridge-routing). |
 
 # Data backbone

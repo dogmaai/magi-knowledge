@@ -1,5 +1,13 @@
 # Bundle Update Log
 
+## 2026-12-06 (CHERUBIM logical host naming)
+* **Creation by devin/cloud — not human-verified**: Jun designated the MacBook
+  Air connected to TIALA as Cherubim. Added draft
+  [cherubim-host](system/services/cherubim-host.md) with canonical public
+  forms (`CHERUBIM` in prose, `cherubim` when a lowercase machine-safe form is
+  required, `cherubim-host` for infrastructure labels) and no operational role
+  assignment. Host-private identifiers stay outside this public repository.
+
 ## 2026-12-03 (OKF pin bump auto-merge)
 * **Update by claude/cloud — not human-verified**: magi-core#745 (Jun:
   "pinのbump PRは自動マージにして") makes `okf-pin-bump.yml` squash-merge its
