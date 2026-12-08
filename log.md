@@ -1,5 +1,18 @@
 # Bundle Update Log
 
+## 2026-12-08 (Claude PR review extended to magi-knowledge)
+* **Decision and update by devin/cloud — not human-verified**: Jun decided to
+  enable Claude PR reviews for `magi-knowledge` as well. Added the on-request
+  workflow design to [COLLABORATION.md](COLLABORATION.md#claude-pr-review-magi-knowledge),
+  added `.github/claude/**` to the independent-review path inventory, and
+  updated [secrets-inventory](system/services/secrets-inventory.md) (still
+  draft; generated/verified metadata updated by devin/cloud). The Anthropic
+  egress scope covers the PR checkout, base comparison, PR metadata and
+  pre-fetched comments **excluding `_lilith_safe/`**; PRs touching that tree
+  are skipped unless Jun separately approves a workflow change. Registering
+  the `CLAUDE_CODE_OAUTH_TOKEN` GitHub Actions secret in `magi-knowledge`
+  remains a Jun operation from Secret Manager `CLAUDE_CODE_OAUTH_TOKEN_PR_REVIEW`.
+
 ## 2026-12-08 (QWEN switched to qwen4-max)
 * **Update by claude/cloud — not human-verified**: [QWEN](system/plm-units/qwen.md)
   (stable → draft) records the `qwen-plus` → `qwen4-max` switch from
