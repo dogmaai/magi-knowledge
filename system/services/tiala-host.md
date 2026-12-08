@@ -47,12 +47,12 @@ program paths are host-local and intentionally not recorded here.
 | Label | Schedule | Role | OKF doc |
 |---|---|---|---|
 | `com.magi.bridge` | RunAtLoad + KeepAlive watchdog | Watchdog for the moomoo bridge + `magi-bridge` cloudflared tunnel (`bridge.khaos.company`); sources an injected `MOOMOO_BRIDGE_AUTH_TOKEN` env file | [magi-moomoo](magi-moomoo.md), [cloudflare](cloudflare.md) §3 |
-| `com.magi.ollama.cloudflared` | RunAtLoad | Named Tunnel `magi-ollama` → `ollama.khaos.company` | [cloudflare](cloudflare.md) §3 |
+| `com.magi.ollama.cloudflared` | RunAtLoad | Named Tunnel `magi-ollama` → `ollama.khaos.company` — **to be removed** (BOREAS retired 2026-12-08; see *Local LLM retirement* below) | [cloudflare](cloudflare.md) §3 |
 | `com.magi.openclaw.cloudflared` | RunAtLoad | Named Tunnel `magi-openclaw` → `openclaw.khaos.company`. **Retired 2026-11-16** (Jun): LaunchAgent booted out and moved to `LaunchAgents.disabled`; DNS record and tunnel deleted in Cloudflare; the tunnel token secret disabled. Restoring requires a new tunnel | [cloudflare](cloudflare.md) §3 |
-| `com.magi.ollama-auth-proxy` | RunAtLoad | Bearer-auth enforcement (`OLLAMA_AUTH_TOKEN` injected env file) in front of raw Ollama | [cloudflare](cloudflare.md), [secrets-inventory](secrets-inventory.md) |
+| `com.magi.ollama-auth-proxy` | RunAtLoad | **To be removed** (BOREAS retired 2026-12-08; see *Local LLM retirement* below). Bearer-auth enforcement (`OLLAMA_AUTH_TOKEN` injected env file) in front of raw Ollama | [cloudflare](cloudflare.md), [secrets-inventory](secrets-inventory.md) |
 | `local.ollama-proxy` | RunAtLoad | The local Host-rewrite proxy in front of Ollama — **no auth**; never in the tunnel path | [cloudflare](cloudflare.md) |
 | `local.ollama-env` | at login | `launchctl setenv` for Ollama host env (`OLLAMA_CONTEXT_LENGTH`, `OLLAMA_KEEP_ALIVE=3h` since 2026-11-21) — host tuning | — |
-| `local.ollama-warmup` | Mon–Fri 23:25 JST (14:25 UTC) | Loopback warm-up ping to `ministral-3:8b-ctx32k` before the post-open (9:30 ET) surge-detector secondary launch, so the day's first call is warm — keep-alive can't span the overnight gap — added 2026-11-21 (devin/cli, Jun-approved; magi-core#724). Under US DST it fires 22:25 JST (see *Open items*) | [boreas](../plm-units/boreas.md) |
+| `local.ollama-warmup` | Mon–Fri 23:25 JST (14:25 UTC) | **To be removed** (BOREAS retired 2026-12-08). Loopback warm-up ping to `ministral-3:8b-ctx32k` before the post-open (9:30 ET) surge-detector secondary launch, so the day's first call is warm — keep-alive can't span the overnight gap — added 2026-11-21 (devin/cli, Jun-approved; magi-core#724). Under US DST it fires 22:25 JST (see *Open items*) | [boreas](../plm-units/boreas.md) |
 | `local.tailscale-funnel` | — | **Disabled 2026-10-23** (unauthenticated publication remediated — see [cloudflare](cloudflare.md); details in magi-core#659) | [cloudflare](cloudflare.md), [aka-memory](aka-memory.md) |
 | `ai.openclaw.gateway` | RunAtLoad | OpenClaw Gateway (listener port/bind omitted under the public-repo writing rules; host-private details belong in magi-core#662), config `openclaw.json` in the OpenClaw state dir. **As of 2026-11-09** (observed on host): the OpenClaw CLI reports **v2026.11.1** (`4ffdd20`; `openclaw --version` returned v2026.6.1 `2e08f0f` on 2026-11-08 ~17:25 JST during the incident diagnosis) and the service command is Homebrew **`node`** (unversioned formula; the CLI resolved it to 26.12.1) with `--max-old-space-size=8192` — the explicit `node@22` path is gone (node@22 22.23.4 is still installed but unused by the Gateway). The version of the running Gateway process itself was not queried separately. History: `node@22` 22.23.4 from 2026-10-27 (was 22.22.0). `gateway.mode` must stay `local` — see *Incident 2026-11-08* below. Models (Jun 2026-10-27; not re-verified on 2026-11-09): primary `google/gemini-3.8-flash`, fallback `google/gemini-3.5-flash-lite` — replaced primary `sakana/fugu` (Sakana retired) and fallback `google/gemini-2.5-flash` (2.5 series being shut down); the `sakana` provider block is removed from `openclaw.json` and the agent `models.json` | [aka-memory](aka-memory.md), [cloudflare](cloudflare.md) |
 | `com.openclaw.gcs-memory-sync` | daily 21:00 JST | AKA memory backup → `gs://screen-share-459802-memory`; last run 2026-10-21 21:00:11 JST ok (86 objects) | [aka-memory](aka-memory.md) |
@@ -394,6 +394,11 @@ Time Machine) — leave them.
 
 # Local inference replacement preparation — PrismML `llama-server` / Ternary Bonsai 2.5 27B (2026-11-25, draft)
 
+> **Superseded 2026-12-08** by Jun's decision to stop running local LLMs on
+> TIALA (see *Local LLM retirement* below). Kept for history only; no cutover
+> will happen. The `com.magi.llama-server` templates from magi-moomoo#103 and
+> the optional `OLLAMA_*` parameters from magi-core#738 have no live user.
+
 Recorded by devin/web — **not human-verified**; no production cutover has
 occurred on TIALA yet. TIALA continues to run Ollama (`ministral-3:8b-ctx32k`)
 for [BOREAS](/system/plm-units/boreas.md) until live hardware benchmarking
@@ -445,3 +450,41 @@ its inventory still requires live re-verification before retirement work.
 own notifications and AKA-1 moved to Discord on 2026-11-12/13 and MAGI's
 Telegram secrets are deleted; see the [migration plan's live status](discord-migration.md#live-status-2026-11-13).
 OpenClaw's Telegram channel and the TIALA producers described here are gates 7–8 and are **still open**. Host down/disk alerts from `magi-tiala-host-monitor` now go to Discord. This pointer authorizes no configuration change or deletion.
+
+# Local LLM retirement (2026-12-08, draft)
+
+Recorded by claude/cloud — **not human-verified**. Jun decided on 2026-12-08
+to stop running local LLMs on TIALA and retired [BOREAS](/system/plm-units/boreas.md),
+the last PLM consumer of TIALA's Ollama. The magi-core change removes the
+`magi-core-boreas` job and scheduler from `deploy.yml` and deprecates the
+`ollama` provider. Host and edge clean-up, all pending Jun:
+
+1. GCP: pause `magi-scheduler-boreas` (stops BOREAS immediately).
+2. Merge and deploy the magi-core change (magi-core#751). This removes the
+   job from `deploy.yml` but does **not** delete the existing job.
+3. GCP: delete `magi-scheduler-boreas` and the `magi-core-boreas` job. The job
+   still binds `OLLAMA_BASE_URL` / `OLLAMA_AUTH_TOKEN` until it is deleted.
+4. magi-moni ([plm-lifecycle-watch](plm-lifecycle-watch.md)): drop
+   BOREAS/ollama from `PLM_WATCHLIST`; remove or guard the Ollama version
+   check so the remaining providers keep being watched (per review on
+   magi-knowledge#256, the check runs unconditionally in magi-moni
+   `921b4e5` — not re-read here); and explicitly remove **both**
+   `OLLAMA_BASE_URL` and `OLLAMA_AUTH_TOKEN` bindings from the workflow and
+   from the deployed service (omitting them from the next deploy does not
+   remove an existing binding) (magi-moni#63).
+5. Secrets: only after steps 3 and 4, delete `OLLAMA_BASE_URL` and
+   `OLLAMA_AUTH_TOKEN` and every copy recorded in
+   [secrets-inventory](secrets-inventory.md) (locations stay out of this
+   document).
+6. Cloudflare: delete the `magi-ollama` Named Tunnel and the
+   `ollama.khaos.company` DNS record ([cloudflare](cloudflare.md) §3).
+7. TIALA launchd: boot out and remove `com.magi.ollama.cloudflared`,
+   `com.magi.ollama-auth-proxy` and `local.ollama-warmup`. Whether to stop
+   Ollama itself, `local.ollama-proxy` and `local.ollama-env`, and to delete
+   the `ministral-3:8b*` weights from the external SSD, waits until no local
+   client is confirmed on the host.
+
+The moomoo bridge, OpenD and the `magi-bridge` tunnel are **not** part of
+this retirement. Removing `magi-bridge` is a separate, staged decision
+because it is still magi-moomoo's live fallback route
+([magi-moomoo](magi-moomoo.md), `BRIDGE_ROUTE_MODE=auto`).

@@ -76,7 +76,7 @@ live in `.agents/skills/` and are referenced below rather than duplicated.
 | Tunnel | Public hostname | Origin on TIALA | Consumer |
 |---|---|---|---|
 | `magi-bridge` | `bridge.khaos.company` (`service='opend-proxy'`) | Flask on loopback (port in the private record) | [magi-moomoo](magi-moomoo.md) proxy → magi-core — since 2026-09 the **fallback** leg of magi-moomoo's dual-route bridge path (private WireGuard route preferred; see magi-moomoo.md). Retirement planned after a private-route stability observation period. |
-| `magi-ollama` | `ollama.khaos.company` | Ollama REST API | [BOREAS](/system/plm-units/boreas.md) (retired 2026-11-16: [ADAM](/system/plm-units/adam.md); legacy: [TIARA](/system/plm-units/tiara.md)) |
+| `magi-ollama` | `ollama.khaos.company` | Ollama REST API | None — [BOREAS](/system/plm-units/boreas.md), its last PLM consumer, retired 2026-12-08 (earlier: [ADAM](/system/plm-units/adam.md), retired 2026-11-16; legacy [TIARA](/system/plm-units/tiara.md)). [plm-lifecycle-watch](plm-lifecycle-watch.md) still reads `/api/tags` / `/api/version` until magi-moni drops it. **Tunnel and DNS deletion pending Jun** after that (recorded by claude/cloud, not human-verified) |
 | `magi-openclaw` | `openclaw.khaos.company` | OpenClaw Gateway — **retired 2026-11-16** (tunnel and DNS record deleted; recorded by claude/cloud, not human-verified) | formerly AKA / [magi-moni](magi-moni.md), Devin |
 
 Tunnel names are verified via the Cloudflare Tunnel API (2026-10-03,

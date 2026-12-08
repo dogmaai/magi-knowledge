@@ -4,7 +4,7 @@ title: ADAM
 description: RETIRED — collaborative Ollama analyst (last model qwen2.5:7b) with shared ISABEL context.
 lilith_safe: false
 status: draft
-generated: { by: devin/cli, at: 2026-11-16T11:30:00Z }
+generated: { by: claude/cloud, at: 2026-12-08T13:30:00Z }
 verified: [{ by: human:jun, at: 2026-08-27T23:14:38Z }, { by: human:jun, at: 2026-10-27T05:15:00Z }]
 stale_after: 2027-04-27T05:15:00Z
 tags: [plm, retired, ollama, collaborative, analyst]
@@ -31,8 +31,9 @@ cloud_run_job: retired — magi-core-adam + magi-scheduler-adam removed from dep
 ADAM was the collaborative Ollama PLM unit. Its job set `UNIT_NAME=ADAM` and
 `OLLAMA_MODEL=qwen2.5:7b`. The Ollama branch in `magi-core/src/session.js`
 builds the `[ADAM IDENTITY - COLLABORATIVE ANALYST]` prompt parameterised by
-the resolved unit name; that shared Ollama path remains in use by
-[BOREAS](boreas.md).
+the resolved unit name; that shared Ollama path stayed in use by
+[BOREAS](boreas.md) until BOREAS's own retirement on 2026-12-08 (this
+2026-12-08 note recorded by claude/cloud — **not human-verified**).
 
 # Configuration
 
@@ -56,7 +57,7 @@ thoughts, excluding ADAM's own rows. The unit name is resolved from
 The exported `ADAM_IDENTITY` block in `magi-core/lib/constitution.js` is an
 independent-reasoner identity and is **not** what this Ollama job uses. That
 block is applied to [QWEN](qwen.md). The Ollama provider path was shared
-with legacy [TIARA](tiara.md) and remains in use by [BOREAS](boreas.md).
+with legacy [TIARA](tiara.md) and stayed in use by [BOREAS](boreas.md) until 2026-12-08.
 
 **Outage (2026-10-05 → 2026-10-23, resolved)**: ADAM shares the same
 authenticated Ollama ingress path as [BOREAS](boreas.md) and likewise
