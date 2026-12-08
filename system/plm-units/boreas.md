@@ -87,7 +87,7 @@ provider, not the Mistral API.
 | Unit name | `BOREAS` (`UNIT_NAME=BOREAS`) |
 | Model | `ministral-3:8b-ctx32k` (`OLLAMA_MODEL=ministral-3:8b-ctx32k`) |
 | Context | `num_ctx 32768` (baked into the model via Modelfile) |
-| Trade mode | `TRADE_MODE=NORMAL` (live) until retirement |
+| Trade mode | `TRADE_MODE=NORMAL` — live until the 2026-12-08 retirement |
 | Budget weight (NORMAL) | `1.0` → excluded at retirement (`ollama_NORMAL` removal and `ollama` in `DEPRECATED_PROVIDERS` proposed in magi-core#751) |
 | Cloud Run job | `magi-core-boreas` — retired 2026-12-08 (removal from `deploy.yml` proposed in magi-core#751; GCP deletion pending Jun) |
 | Cloud Scheduler | `magi-scheduler-boreas`, `45 14,16,18,20 * * 1-5` UTC — retired 2026-12-08 (pause/delete pending Jun) |

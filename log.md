@@ -8,7 +8,9 @@
   −$218 realized since 2026-10-02.
 * **Docs**: `boreas.md` → `unit_status: retired`, `status: draft` (retirement
   edit, needs Jun's re-verification); roster moves to the retired table;
-  `DEPRECATED_PROVIDERS` gains `ollama`. Draft concepts edited directly:
+  the docs record that magi-core#751 (proposed, not merged or deployed as of
+  this entry) adds `ollama` to `DEPRECATED_PROVIDERS`. Draft concepts edited
+  directly:
   `cloudflare` (`magi-ollama` has no PLM consumer; deletion pending),
   `tiala-host` (new *Local LLM retirement* section with the clean-up order;
   the 2026-11-25 `llama-server` / Bonsai plan marked superseded),

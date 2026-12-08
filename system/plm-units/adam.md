@@ -32,7 +32,8 @@ ADAM was the collaborative Ollama PLM unit. Its job set `UNIT_NAME=ADAM` and
 `OLLAMA_MODEL=qwen2.5:7b`. The Ollama branch in `magi-core/src/session.js`
 builds the `[ADAM IDENTITY - COLLABORATIVE ANALYST]` prompt parameterised by
 the resolved unit name; that shared Ollama path stayed in use by
-[BOREAS](boreas.md) until BOREAS's own retirement on 2026-12-08.
+[BOREAS](boreas.md) until BOREAS's own retirement on 2026-12-08 (this
+2026-12-08 note recorded by claude/cloud — **not human-verified**).
 
 # Configuration
 
