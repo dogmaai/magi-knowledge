@@ -18,7 +18,7 @@ This whole tree is **cross-unit by definition** and therefore
 |---|---|---|---|---|---|---|
 | [MELCHIOR-1](melchior-1.md) | google | gemini-3.8-flash | 0.954 | `magi-core-gemini` | shadow (`TRADE_MODE=SHADOW`) | Systematic multi-factor analyst |
 | [CASPER](casper.md) | deepseek | deepseek-flash | 0.999 | `magi-core-deepseek` | active | Aggressive momentum hunter |
-| [QWEN](qwen.md) | qwen | qwen-plus | 0.5 base / 0.75 effective | `magi-core-qwen` | active | Independent systematic reasoner |
+| [QWEN](qwen.md) | qwen | qwen4-max | 0.5 base / 0.75 effective | `magi-core-qwen` | active | Independent systematic reasoner |
 | [TYPHON](typhon.md) | kimi | kimi-k2.6 | 0.5 base / 0.75 effective | `magi-core-kimi` | active | Contrarian deep-value analyst |
 | [PROMETHEUS](prometheus.md) | openai | gpt-5.6-luna | 0.5 | `magi-core-openai` | active | Probability-calibrated strategist |
 | [BOREAS](boreas.md) | ollama | ministral-3:8b-ctx32k | 1.0 | `magi-core-boreas` | active | Collaborative analyst (local Mistral family on TIALA) |
@@ -100,7 +100,7 @@ BigQuery ledgers were dropped the same day). `mistral` is listed
 there because SOPHIA-5 was retired on 2026-09-22 in favor of the self-hosted
 BOREAS unit; `magi-core-job` and `magi-scheduler-mistral` were removed from
 `deploy.yml`, and `getLLMProvider`/`getUnitName`/`getLLMModel` defaults moved
-to `qwen`/`QWEN`/`qwen-plus`.
+to `qwen`/`QWEN`/`qwen-plus` (`qwen4-max` since magi-core#750, 2026-12-06).
 
 # Relationship to LILITH (historical)
 
