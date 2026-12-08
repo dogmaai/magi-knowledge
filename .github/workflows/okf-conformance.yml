@@ -17,5 +17,7 @@ jobs:
         run: python scripts/okf_lint.py
       - name: LILITH-safe loader smoke test
         run: python scripts/test_lilith_safe_loader.py
+      - name: OKF v0.2 optional-family conformance tests
+        run: python scripts/test_okf_v02_conformance.py
       - name: Cross-unit detector covers unit registry
         run: python scripts/check_unit_detector_sync.py

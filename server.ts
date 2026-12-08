@@ -131,6 +131,124 @@ function parseValue(raw: string): any {
   return coerceScalar(s);
 }
 
+type FrontmatterEntry = { indent: number; content: string; lineno: number };
+
+const BLOCK_KEY_RE = /^[A-Za-z_][A-Za-z0-9_.-]*\s*:(?:\s|$)/;
+
+function splitBlockKeyValue(content: string, lineno: number): [string, string] {
+  if (!BLOCK_KEY_RE.test(content)) {
+    throw new Error(`malformed frontmatter line ${lineno}: ${JSON.stringify(content)}`);
+  }
+  const idx = content.indexOf(':');
+  return [content.slice(0, idx).trim(), content.slice(idx + 1).trim()];
+}
+
+function parseNestedMappingValue(
+  entries: FrontmatterEntry[],
+  index: number,
+  indent: number,
+  value: string
+): [any, number] {
+  if (value) {
+    return [parseValue(value), index];
+  }
+  if (index < entries.length && entries[index].indent > indent) {
+    return parseBlockNode(entries, index, entries[index].indent);
+  }
+  return [null, index];
+}
+
+function parseBlockMapping(entries: FrontmatterEntry[], index: number, indent: number): [Record<string, any>, number] {
+  const out: Record<string, any> = {};
+  while (index < entries.length) {
+    const { indent: lineIndent, content, lineno } = entries[index];
+    if (lineIndent < indent) break;
+    if (lineIndent > indent) {
+      throw new Error(`unexpected indentation at frontmatter line ${lineno}: ${JSON.stringify(content)}`);
+    }
+    if (content === '-' || content.startsWith('- ')) {
+      throw new Error(`cannot mix sequence items into a mapping at frontmatter line ${lineno}`);
+    }
+    const [key, value] = splitBlockKeyValue(content, lineno);
+    index += 1;
+    const parsed = parseNestedMappingValue(entries, index, indent, value);
+    out[key] = parsed[0];
+    index = parsed[1];
+    if (index < entries.length && entries[index].indent > indent) {
+      throw new Error(`unexpected nested block after scalar mapping value at frontmatter line ${entries[index].lineno}`);
+    }
+  }
+  return [out, index];
+}
+
+function parseBlockSequence(entries: FrontmatterEntry[], index: number, indent: number): [any[], number] {
+  const out: any[] = [];
+  while (index < entries.length) {
+    const { indent: lineIndent, content, lineno } = entries[index];
+    if (lineIndent < indent) break;
+    if (lineIndent > indent) {
+      throw new Error(`unexpected indentation at frontmatter line ${lineno}: ${JSON.stringify(content)}`);
+    }
+    if (!(content === '-' || content.startsWith('- '))) {
+      throw new Error(`cannot mix mapping entries into a sequence at frontmatter line ${lineno}`);
+    }
+
+    const rest = content.slice(1).trim();
+    index += 1;
+    if (!rest) {
+      let item: any = null;
+      if (index < entries.length && entries[index].indent > indent) {
+        const parsed = parseBlockNode(entries, index, entries[index].indent);
+        item = parsed[0];
+        index = parsed[1];
+      }
+      out.push(item);
+      continue;
+    }
+
+    if (!BLOCK_KEY_RE.test(rest)) {
+      const item = parseValue(rest);
+      if (index < entries.length && entries[index].indent > indent) {
+        throw new Error(`unexpected nested block after scalar sequence item at frontmatter line ${entries[index].lineno}`);
+      }
+      out.push(item);
+      continue;
+    }
+
+    const effectiveIndent = indent + 2;
+    const item: Record<string, any> = {};
+    const [key, value] = splitBlockKeyValue(rest, lineno);
+    const firstValue = parseNestedMappingValue(entries, index, effectiveIndent, value);
+    item[key] = firstValue[0];
+    index = firstValue[1];
+
+    while (index < entries.length && entries[index].indent === effectiveIndent) {
+      const continuation = entries[index];
+      if (continuation.content === '-' || continuation.content.startsWith('- ')) {
+        throw new Error(`unexpected nested sequence item at frontmatter line ${continuation.lineno}`);
+      }
+      const [contKey, contValue] = splitBlockKeyValue(continuation.content, continuation.lineno);
+      index += 1;
+      const parsedCont = parseNestedMappingValue(entries, index, effectiveIndent, contValue);
+      item[contKey] = parsedCont[0];
+      index = parsedCont[1];
+    }
+    if (index < entries.length && entries[index].indent > effectiveIndent) {
+      throw new Error(`unexpected indentation in sequence mapping at frontmatter line ${entries[index].lineno}`);
+    }
+    out.push(item);
+  }
+  return [out, index];
+}
+
+function parseBlockNode(entries: FrontmatterEntry[], index: number, indent: number): [any, number] {
+  const content = entries[index].content;
+  if (content === '-' || content.startsWith('- ')) {
+    return parseBlockSequence(entries, index, indent);
+  }
+  return parseBlockMapping(entries, index, indent);
+}
+
 export function parseFrontmatter(text: string): { frontmatter: Record<string, any>; body: string } {
   if (!text.startsWith('---')) {
     throw new Error("missing opening '---' frontmatter delimiter");
@@ -139,28 +257,42 @@ export function parseFrontmatter(text: string): { frontmatter: Record<string, an
   if (lines[0].trim() !== '---') {
     throw new Error("first line must be exactly '---'");
   }
-  const fm: Record<string, any> = {};
+
+  const fmLines: string[] = [];
   let bodyStart: number | null = null;
   for (let i = 1; i < lines.length; i++) {
     if (lines[i].trim() === '---') {
       bodyStart = i + 1;
       break;
     }
-    const line = lines[i];
-    if (!line.trim() || line.trimStart().startsWith('#')) {
-      continue;
-    }
-    const idx = line.indexOf(':');
-    if (idx === -1) {
-      throw new Error(`malformed frontmatter line: ${line}`);
-    }
-    const key = line.slice(0, idx).trim();
-    const value = line.slice(idx + 1);
-    fm[key] = parseValue(value);
+    fmLines.push(lines[i]);
   }
   if (bodyStart === null) {
     throw new Error("missing closing '---' frontmatter delimiter");
   }
+
+  const entries: FrontmatterEntry[] = [];
+  fmLines.forEach((line, offset) => {
+    if (!line.trim() || line.trimStart().startsWith('#')) return;
+    const indentText = line.slice(0, line.length - line.trimStart().length);
+    if (indentText.includes('\t')) {
+      throw new Error(`tab indentation is unsupported at frontmatter line ${offset + 2}`);
+    }
+    entries.push({ indent: indentText.length, content: line.trim(), lineno: offset + 2 });
+  });
+
+  let fm: Record<string, any> = {};
+  if (entries.length > 0) {
+    const parsed = parseBlockNode(entries, 0, entries[0].indent);
+    if (parsed[1] !== entries.length) {
+      throw new Error(`unexpected indentation at frontmatter line ${entries[parsed[1]].lineno}`);
+    }
+    if (!parsed[0] || typeof parsed[0] !== 'object' || Array.isArray(parsed[0])) {
+      throw new Error('frontmatter must be a mapping');
+    }
+    fm = parsed[0];
+  }
+
   const body = lines.slice(bodyStart).join('\n');
   return { frontmatter: fm, body };
 }
@@ -377,6 +509,229 @@ function loadAllData(failOnStale = false): BundlePayload {
   };
 }
 
+function addLintDiagnostic(
+  diags: LintDiagnostic[],
+  level: LintDiagnostic['level'],
+  relPath: string,
+  conceptId: string,
+  category: LintDiagnostic['category'],
+  message: string
+): void {
+  diags.push({ level, relPath, conceptId, category, message });
+}
+
+function checkUsageWindow(
+  diags: LintDiagnostic[],
+  relPath: string,
+  conceptId: string,
+  label: string,
+  value: any
+): void {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label} must be a { from, to } mapping`);
+    return;
+  }
+  const start = parseDatetime(value.from);
+  const end = parseDatetime(value.to);
+  if (!start) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.from ${JSON.stringify(value.from)} is not ISO 8601 with UTC offset`);
+  }
+  if (!end) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.to ${JSON.stringify(value.to)} is not ISO 8601 with UTC offset`);
+  }
+  if (start && end && start.getTime() > end.getTime()) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.from is after ${label}.to`);
+  }
+}
+
+function checkProvenance(
+  diags: LintDiagnostic[],
+  relPath: string,
+  conceptId: string,
+  fm: Record<string, any>
+): void {
+  if ('usage_window' in fm) {
+    checkUsageWindow(diags, relPath, conceptId, 'usage_window', fm.usage_window);
+    if (!('sources' in fm)) {
+      addLintDiagnostic(diags, 'WARN', relPath, conceptId, 'provenance', 'usage_window is present without sources');
+    }
+  }
+  if (!('sources' in fm)) return;
+  if (!Array.isArray(fm.sources)) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', 'sources must be a list of mappings');
+    return;
+  }
+
+  const seenIds = new Set<string>();
+  fm.sources.forEach((entry: any, index: number) => {
+    const label = `sources[${index}]`;
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label} must be a mapping`);
+      return;
+    }
+
+    if (typeof entry.resource !== 'string' || !entry.resource.trim()) {
+      addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.resource is required and must be a non-empty string`);
+    }
+
+    if (entry.id !== undefined && entry.id !== null) {
+      if (typeof entry.id !== 'string' || !entry.id.trim()) {
+        addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.id must be a non-empty string when present`);
+      } else if (seenIds.has(entry.id)) {
+        addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `duplicate sources id ${JSON.stringify(entry.id)}`);
+      } else {
+        seenIds.add(entry.id);
+      }
+    }
+
+    if (entry.author !== undefined && entry.author !== null && (typeof entry.author !== 'string' || !entry.author.trim())) {
+      addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.author must be a non-empty string when present`);
+    }
+
+    if ('last_modified' in entry && !parseDatetime(entry.last_modified)) {
+      addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.last_modified ${JSON.stringify(entry.last_modified)} is not ISO 8601 with UTC offset`);
+    }
+
+    if ('usage_window' in entry) {
+      checkUsageWindow(diags, relPath, conceptId, `${label}.usage_window`, entry.usage_window);
+    }
+
+    if ('usage_count' in entry) {
+      const usageCount = entry.usage_count;
+      if (typeof usageCount !== 'number' || !Number.isFinite(usageCount) || usageCount < 0) {
+        addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.usage_count must be a non-negative number`);
+      }
+      if (!('usage_window' in entry) && !('usage_window' in fm)) {
+        addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.usage_count requires a shared or per-entry usage_window`);
+      }
+    }
+  });
+}
+
+function computationFenceState(sectionBody: string): { openings: number; unterminated: boolean } {
+  let openings = 0;
+  let inFence = false;
+  for (const line of sectionBody.split('\n')) {
+    if (!line.trim().startsWith('```')) continue;
+    if (inFence) {
+      inFence = false;
+    } else {
+      openings += 1;
+      inFence = true;
+    }
+  }
+  return { openings, unterminated: inFence };
+}
+
+function computationSection(body: string): string | null {
+  const lines = body.split('\n');
+  let inFence = false;
+  let start: number | null = null;
+  let end = lines.length;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (line.trim().startsWith('```')) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+    if (start === null) {
+      if (line.trim() === '# Computation') start = index + 1;
+      continue;
+    }
+    if (line.startsWith('# ')) {
+      end = index;
+      break;
+    }
+  }
+  if (start === null) return null;
+  return lines.slice(start, end).join('\n');
+}
+
+function checkExecutorOrAttester(
+  diags: LintDiagnostic[],
+  relPath: string,
+  conceptId: string,
+  label: 'executor' | 'attester',
+  value: any
+): void {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', `${label} must be a mapping`);
+    return;
+  }
+  if (typeof value.resource !== 'string' || !value.resource.trim()) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', `${label}.resource is required and must be a non-empty string`);
+  }
+  if (label === 'executor' && 'receipt' in value) {
+    const receipt = value.receipt;
+    if (!Array.isArray(receipt) || receipt.some((item) => typeof item !== 'string' || !item.trim())) {
+      addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', 'executor.receipt must be a list of non-empty field names');
+    }
+  }
+}
+
+function checkAttestedComputation(
+  diags: LintDiagnostic[],
+  relPath: string,
+  conceptId: string,
+  fm: Record<string, any>,
+  body: string
+): void {
+  if (fm.type !== 'Attested Computation') return;
+
+  if (typeof fm.runtime !== 'string' || !fm.runtime.trim()) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', "Attested Computation requires non-empty 'runtime'");
+  }
+
+  if ('parameters' in fm) {
+    if (!Array.isArray(fm.parameters)) {
+      addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', 'parameters must be a list of { name, type, required } mappings');
+    } else {
+      fm.parameters.forEach((parameter: any, index: number) => {
+        const label = `parameters[${index}]`;
+        if (!parameter || typeof parameter !== 'object' || Array.isArray(parameter)) {
+          addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', `${label} must be a mapping`);
+          return;
+        }
+        if (typeof parameter.name !== 'string' || !parameter.name.trim()) {
+          addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', `${label}.name must be a non-empty string`);
+        }
+        if (typeof parameter.type !== 'string' || !parameter.type.trim()) {
+          addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', `${label}.type must be a non-empty string`);
+        }
+        if (typeof parameter.required !== 'boolean') {
+          addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', `${label}.required must be true or false`);
+        }
+      });
+    }
+  }
+
+  if (!('executor' in fm)) {
+    addLintDiagnostic(diags, 'WARN', relPath, conceptId, 'computation', 'Attested Computation without executor cannot describe how to run');
+  } else {
+    checkExecutorOrAttester(diags, relPath, conceptId, 'executor', fm.executor);
+  }
+  if (!('attester' in fm)) {
+    addLintDiagnostic(diags, 'WARN', relPath, conceptId, 'computation', 'Attested Computation without attester cannot be machine-attested');
+  } else {
+    checkExecutorOrAttester(diags, relPath, conceptId, 'attester', fm.attester);
+  }
+
+  if (fm.computation !== undefined && fm.computation !== null && (typeof fm.computation !== 'string' || !fm.computation.trim())) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', 'computation must be a non-empty path or URI string when present');
+  }
+
+  const section = computationSection(body);
+  const fenceState = computationFenceState(section || '');
+  if (fm.computation) {
+    if (section !== null && fenceState.openings > 0) {
+      addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', 'computation path is set, so the # Computation body fence must be omitted');
+    }
+  } else if (section === null || fenceState.openings !== 1 || fenceState.unterminated) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', 'Attested Computation without a computation path requires exactly one fenced block under # Computation');
+  }
+}
+
 export function lintSingleDocument(
   relPath: string,
   rawText: string,
@@ -554,6 +909,9 @@ export function lintSingleDocument(
       });
     }
   }
+
+  checkProvenance(diags, relPath, conceptId, fm);
+  checkAttestedComputation(diags, relPath, conceptId, fm, body);
 
   const lilithSafe = fm.lilith_safe;
   if (underSafe && lilithSafe !== true) {
@@ -1030,12 +1388,12 @@ export function exportOkfDigest(tree: 'system' | '_lilith_safe'): string {
     '',
     '---',
     '',
-    '## How to read this digest (OKF v0.1)',
+    '## How to read this digest (OKF v0.2)',
     '',
     'This is a flattened cache of one directory-tree Markdown bundle in the',
-    'Open Knowledge Format (OKF) v0.1. The repository is the source of truth;',
+    'Open Knowledge Format (OKF) v0.2. The repository is the source of truth;',
     'regenerate the digest rather than editing it.',
-    'Each concept document is Markdown with a flat YAML frontmatter block',
+    'Each concept document is Markdown with a YAML frontmatter block',
     'delimited by `---` lines, followed by the document body.',
     '`index.md`, `log.md`, and `README.md` are reserved filenames, not concepts.',
     'A concept ID is the bundle-root-relative path with the `.md` suffix removed.',
