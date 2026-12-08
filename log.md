@@ -16,8 +16,9 @@
   runtime plan superseded), `magi-model-health-check`, `plm-lifecycle-watch`.
   Stable `magi-core` and `magi-moni` get unverified pointers only.
 * **Dependency found**: magi-moni's plm-lifecycle-watch still reads Ollama
-  with `OLLAMA_AUTH_TOKEN` (magi-moni#63) — it must drop BOREAS before the
-  tunnel and the secret are deleted.
+  and binds both `OLLAMA_BASE_URL` and `OLLAMA_AUTH_TOKEN` (magi-moni#63) — it
+  must drop BOREAS and both bindings before the tunnel and either secret are
+  deleted.
 * **Out of scope**: the `magi-bridge` tunnel stays — it is still
   magi-moomoo's live fallback route.
 * **Scope**: documentation only; no `verified` entry added; no schema, guard,

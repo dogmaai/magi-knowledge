@@ -461,8 +461,11 @@ the last PLM consumer of TIALA's Ollama. The magi-core change removes the
 
 * GCP: pause and delete `magi-scheduler-boreas`, delete `magi-core-boreas`.
 * magi-moni: drop BOREAS/ollama from [plm-lifecycle-watch](plm-lifecycle-watch.md)
-  (`PLM_WATCHLIST`, the `OLLAMA_AUTH_TOKEN` binding from magi-moni#63) —
-  **before** the next two steps, or that watch breaks.
+  (`PLM_WATCHLIST`) and remove **both** `OLLAMA_BASE_URL` and
+  `OLLAMA_AUTH_TOKEN` Secret Manager bindings from magi-moni's deployment
+  configuration and the deployed service (magi-moni#63) — **before** the next
+  two steps, or that watch breaks and later magi-moni deploys or instance
+  starts can fail on the deleted secrets.
 * Secrets: delete `OLLAMA_BASE_URL` and `OLLAMA_AUTH_TOKEN` in Secret Manager
   and the host-local env-file copy ([secrets-inventory](secrets-inventory.md)).
 * Cloudflare: delete the `magi-ollama` Named Tunnel and the
