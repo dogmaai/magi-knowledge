@@ -22,8 +22,10 @@ cloud_run_job: retired — removal of magi-core-boreas + magi-scheduler-boreas f
 > was unstable — weekly `CALL_FAILED` session rates reached 86–100% in some
 > weeks (2026-10-12, 10-19, 11-16), almost all HTTP 502/524 through the
 > `magi-ollama` Cloudflare tunnel — and BOREAS contributed 14 entries and
-> −$218 of realized P&L from 2026-10-02 to 2026-12-08 (`magi_core.trades`,
-> read 2026-12-08). Last model: `ministral-3:8b-ctx32k`; the
+> −$218 of realized P&L from 2026-10-02 to 2026-12-08 (failure rates from
+> `magi_core.thoughts` — share of BOREAS sessions per week with a
+> `CALL_FAILED` row; entries and P&L from `magi_core.trades`; both read by
+> claude/cloud on 2026-12-08). Last model: `ministral-3:8b-ctx32k`; the
 > `(BOREAS, ministral-3:8b-ctx32k)` cohort ends here and historical rows keep
 > that cohort per the draft
 > [model-cohorting](/system/constitution/model-cohorting.md) rule. The

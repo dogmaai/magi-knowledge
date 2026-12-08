@@ -17,10 +17,13 @@
   Stable `magi-core`, `magi-moni` and `sophia-5` (surge `SECONDARY_JOB`
   inheritance) get unverified pointers only. The magi-core side is
   dogmaai/magi-core#751 (proposed, not deployed as of this entry).
-* **Dependency found**: magi-moni's plm-lifecycle-watch still reads Ollama
-  and binds both `OLLAMA_BASE_URL` and `OLLAMA_AUTH_TOKEN` (magi-moni#63) — it
-  must drop BOREAS and both bindings before the tunnel and either secret are
-  deleted.
+* **Dependencies found**: the deployed `magi-core-boreas` job binds both
+  Ollama secrets until Jun deletes it, and magi-moni's plm-lifecycle-watch
+  still reads Ollama and binds both `OLLAMA_BASE_URL` and `OLLAMA_AUTH_TOKEN`
+  (magi-moni#63; its version check reportedly runs unconditionally). The job
+  deletion and the magi-moni change (watchlist, version check, both bindings
+  removed from workflow and service) come before the tunnel and secret
+  deletions — order in `tiala-host`.
 * **Out of scope**: the `magi-bridge` tunnel stays — it is still
   magi-moomoo's live fallback route.
 * **Scope**: documentation only; no `verified` entry added; no schema, guard,

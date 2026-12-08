@@ -459,22 +459,30 @@ the last PLM consumer of TIALA's Ollama. The magi-core change removes the
 `magi-core-boreas` job and scheduler from `deploy.yml` and deprecates the
 `ollama` provider. Host and edge clean-up, all pending Jun:
 
-* GCP: pause and delete `magi-scheduler-boreas`, delete `magi-core-boreas`.
-* magi-moni: drop BOREAS/ollama from [plm-lifecycle-watch](plm-lifecycle-watch.md)
-  (`PLM_WATCHLIST`) and remove **both** `OLLAMA_BASE_URL` and
-  `OLLAMA_AUTH_TOKEN` Secret Manager bindings from magi-moni's deployment
-  configuration and the deployed service (magi-moni#63) — **before** the next
-  two steps, or that watch breaks and later magi-moni deploys or instance
-  starts can fail on the deleted secrets.
-* Secrets: delete `OLLAMA_BASE_URL` and `OLLAMA_AUTH_TOKEN` in Secret Manager
-  and the host-local env-file copy ([secrets-inventory](secrets-inventory.md)).
-* Cloudflare: delete the `magi-ollama` Named Tunnel and the
-  `ollama.khaos.company` DNS record ([cloudflare](cloudflare.md) §3).
-* TIALA launchd: boot out and remove `com.magi.ollama.cloudflared`,
-  `com.magi.ollama-auth-proxy` and `local.ollama-warmup`. Whether to stop
-  Ollama itself, `local.ollama-proxy` and `local.ollama-env`, and to delete
-  the `ministral-3:8b*` weights from the external SSD, waits until no local
-  client is confirmed on the host.
+1. GCP: pause `magi-scheduler-boreas` (stops BOREAS immediately).
+2. Merge and deploy the magi-core change (magi-core#751). This removes the
+   job from `deploy.yml` but does **not** delete the existing job.
+3. GCP: delete `magi-scheduler-boreas` and the `magi-core-boreas` job. The job
+   still binds `OLLAMA_BASE_URL` / `OLLAMA_AUTH_TOKEN` until it is deleted.
+4. magi-moni ([plm-lifecycle-watch](plm-lifecycle-watch.md)): drop
+   BOREAS/ollama from `PLM_WATCHLIST`; remove or guard the Ollama version
+   check so the remaining providers keep being watched (per review on
+   magi-knowledge#256, the check runs unconditionally in magi-moni
+   `921b4e5` — not re-read here); and explicitly remove **both**
+   `OLLAMA_BASE_URL` and `OLLAMA_AUTH_TOKEN` bindings from the workflow and
+   from the deployed service (omitting them from the next deploy does not
+   remove an existing binding) (magi-moni#63).
+5. Secrets: only after steps 3 and 4, delete `OLLAMA_BASE_URL` and
+   `OLLAMA_AUTH_TOKEN` and every copy recorded in
+   [secrets-inventory](secrets-inventory.md) (locations stay out of this
+   document).
+6. Cloudflare: delete the `magi-ollama` Named Tunnel and the
+   `ollama.khaos.company` DNS record ([cloudflare](cloudflare.md) §3).
+7. TIALA launchd: boot out and remove `com.magi.ollama.cloudflared`,
+   `com.magi.ollama-auth-proxy` and `local.ollama-warmup`. Whether to stop
+   Ollama itself, `local.ollama-proxy` and `local.ollama-env`, and to delete
+   the `ministral-3:8b*` weights from the external SSD, waits until no local
+   client is confirmed on the host.
 
 The moomoo bridge, OpenD and the `magi-bridge` tunnel are **not** part of
 this retirement. Removing `magi-bridge` is a separate, staged decision

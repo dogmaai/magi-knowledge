@@ -87,7 +87,7 @@ Role boundaries, so the analyzers are not confused with each other:
 | [ADAM](adam.md) | ollama | RETIRED 2026-11-16 (Jun's decision: 79.5% 30-day success rate, 68 s median response, 1 trade; TIALA's 16 GB cannot co-host `qwen2.5:7b` with BOREAS — swap exhausted) | — ([BOREAS](boreas.md) stayed the sole `ollama` unit until its own retirement) |
 | [BOREAS](boreas.md) | ollama | RETIRED 2026-12-08 (Jun's decision: unstable TIALA-hosted Ollama path — weekly `CALL_FAILED` up to 86–100%; 14 entries / −$218 since 2026-10-02; no local LLMs on TIALA any more; magi-core removal in magi-core#751, not yet deployed) | — (the `ollama` provider is being deprecated; no successor) |
 
-`DEPRECATED_PROVIDERS = {together, groq, xai, sakana, lilith, mistral, ollama}` (`ollama` added by magi-core#751, not yet deployed as of 2026-12-08) are excluded from
+`DEPRECATED_PROVIDERS = {together, groq, xai, sakana, lilith, mistral}` (deployed; magi-core#751 adds `ollama`, not yet deployed as of 2026-12-08) are excluded from
 budget-weight loading so they do not dilute active units' allocation. ZEROEL was
 retired because `xai` is in `DEPRECATED_PROVIDERS`; the disabled
 `magi-core-xai` PLM job cost approximately $47/month. `sakana` is listed there
