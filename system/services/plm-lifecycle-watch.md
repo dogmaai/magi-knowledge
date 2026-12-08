@@ -59,8 +59,8 @@ alias re-pointing, see [CASPER](/system/plm-units/casper.md#provider-model-lifec
   [plm-units](/system/plm-units/index.md) (`PLM_WATCHLIST`,
   `lib/plm-lifecycle.js`): PROMETHEUS/openai, MELCHIOR-1/google,
   CASPER/deepseek, QWEN/qwen, TYPHON/kimi, BOREAS/ollama.
-  `DEPRECATED_PROVIDERS` (together, groq, xai, sakana, lilith, mistral) are
-  excluded — no live consumer. **Pending (magi-moni):** BOREAS retired
+  `DEPRECATED_PROVIDERS` (together, groq, xai, sakana, lilith, mistral; plus
+  ollama once magi-core#751 is deployed) are excluded — no live consumer. **Pending (magi-moni):** BOREAS retired
   2026-12-08 and magi-core adds `ollama` to `DEPRECATED_PROVIDERS`; drop
   BOREAS/ollama from `PLM_WATCHLIST` and remove both the `OLLAMA_BASE_URL`
   and `OLLAMA_AUTH_TOKEN` bindings from the deployment configuration and the
