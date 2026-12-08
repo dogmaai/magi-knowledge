@@ -39,6 +39,8 @@ export interface LintDiagnostic {
   category:
     | 'okf_conformance'
     | 'trust_lifecycle'
+    | 'provenance'
+    | 'computation'
     | 'lilith_boundary'
     | 'lilith_contamination'
     | 'deprecated_link'

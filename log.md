@@ -1,5 +1,22 @@
 # Bundle Update Log
 
+## 2026-12-08 (OKF v0.2 optional-family conformance)
+* **Update by devin/cloud — not human-verified**: strengthened the local OKF
+  tooling against upstream v0.2 (`GoogleCloudPlatform/knowledge-catalog`
+  `62432a095456147ee71e70ac6e4dc0d2dea3ac30`). The zero-dependency parsers now
+  read the indented block mapping/sequence subset used by `sources`,
+  `parameters`, `executor` and `attester`; advanced YAML features remain
+  unsupported. `okf_lint.py` and the workbench validate the optional
+  provenance and Attested Computation families when present: timestamp-valued
+  keys need explicit UTC offsets, `usage_count` needs a usage window, source
+  entries need `resource`, Attested Computation needs `runtime` plus exactly
+  one computation source. Added `scripts/test_okf_v02_conformance.py` to the
+  conformance workflow. `sources[].author` is shape-checked as a non-empty
+  string rather than forced into §7 because the upstream normative text and
+  its `team:ga4-docs` example currently disagree. The export digest preamble
+  was also corrected from OKF v0.1 / flat-frontmatter wording to v0.2. No
+  existing concept content was changed.
+
 ## 2026-12-08 (QWEN switched to qwen4-max)
 * **Update by claude/cloud — not human-verified**: [QWEN](system/plm-units/qwen.md)
   (stable → draft) records the `qwen-plus` → `qwen4-max` switch from

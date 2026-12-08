@@ -73,6 +73,22 @@ stale_after: 2027-02-23T07:28:31Z                        # re-verify by this ins
 （`okf_lint.py --fail-on-stale`）では失敗します。
 背景は [index.md](index.md#knowledge-authority-trust--lifecycle) を参照してください。
 
+## OKF v0.2 optional families
+
+`okf_common.py` / workbench の zero-dependency parser は、scalar・inline
+list/mapping に加えて、OKF v0.2 の optional family が使うインデント済み
+block mapping/sequence（例: `sources`, `parameters`, `executor`,
+`attester`）を読み取ります。anchors・tags・block scalar・複数行 quoted
+string などの高度な YAML 機能は意図的にサポートしません。
+
+optional family は引き続き任意ですが、MAGI バンドル内で使う場合は
+`okf_lint.py` が上流 v0.2 に沿って構造を検証します。`sources[].resource`
+は必須、`last_modified` / `usage_window` を含む timestamp は explicit
+UTC offset 付き ISO datetime、`usage_count` には shared または per-entry
+`usage_window` が必要です。`type: Attested Computation` では `runtime`、
+typed `parameters`、`executor` / `attester` resource、および
+`computation` path または `# Computation` 下の単一 fenced block を検証します。
+
 ## Consuming the bundle
 
 SDK は不要です。任意のファイルを `cat` して読めます。エージェントは
