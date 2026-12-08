@@ -4,16 +4,17 @@ title: CHERUBIM host (MacBook Air) — logical naming
 description: Canonical logical naming for the MacBook Air connected to TIALA, with no operational role assigned yet.
 lilith_safe: false
 status: draft
-generated: { by: devin/cloud, at: 2026-12-06T03:40:47Z }
-stale_after: 2027-03-06T03:40:47Z
+generated: { by: devin/cloud, at: 2026-12-08T12:21:51Z }
+stale_after: 2027-03-08T12:21:51Z
 tags: [service, infra, cherubim, tiala, host, naming]
 repo: infra (CHERUBIM MacBook Air)
 ---
 
 # Overview
 
-**CHERUBIM** is the canonical logical name assigned by Jun on 2026-12-06 to
-the MacBook Air connected to [TIALA](tiala-host.md).
+**CHERUBIM** is the logical name Jun assigned on 2026-12-06 to the MacBook
+Air connected to [TIALA](tiala-host.md). The assignment is recorded here as a
+draft pending Jun's document review; no `verified` entry is claimed.
 
 This concept records only the public logical naming. The actual macOS
 hostname, tailnet hostname or IP, LAN details, local paths, device IDs and
@@ -29,9 +30,9 @@ public-repository writing rules in [COLLABORATION.md](../../COLLABORATION.md).
 | Infrastructure, observability or service labels | `cherubim-host` |
 | This concept document slug | `cherubim-host` |
 
-The OKF did not previously define a general hardware-host naming convention.
-This entry establishes the naming for CHERUBIM only; do not generalize it to
-other hosts without a separate reviewed decision.
+This entry does not establish a general hardware-host naming convention. It
+establishes the naming for CHERUBIM only; do not generalize it to other hosts
+without a separate reviewed decision.
 
 # Operational boundary
 

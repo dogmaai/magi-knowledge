@@ -2,7 +2,7 @@
 
 ## 2026-12-06 (CHERUBIM logical host naming)
 * **Creation by devin/cloud — not human-verified**: Jun designated the MacBook
-  Air connected to TIALA as Cherubim. Added draft
+  Air connected to TIALA as `CHERUBIM`. Added draft
   [cherubim-host](system/services/cherubim-host.md) with canonical public
   forms (`CHERUBIM` in prose, `cherubim` when a lowercase machine-safe form is
   required, `cherubim-host` for infrastructure labels) and no operational role
