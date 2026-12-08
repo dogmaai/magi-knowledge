@@ -25,10 +25,11 @@ cloud_run_job: retired — removal of magi-core-boreas + magi-scheduler-boreas f
 > −$218 of realized P&L from 2026-10-02 to 2026-12-08 (failure rates from
 > `magi_core.thoughts` — share of BOREAS sessions per week with a
 > `CALL_FAILED` row; entries and P&L from `magi_core.trades`; both read by
-> claude/cloud on 2026-12-08). Last model: `ministral-3:8b-ctx32k`; the
-> `(BOREAS, ministral-3:8b-ctx32k)` cohort ends here and historical rows keep
-> that cohort per the draft
-> [model-cohorting](/system/constitution/model-cohorting.md) rule. The
+> claude/cloud on 2026-12-08; all 9 closed rows are broker-confirmed,
+> `price_confirmed = TRUE`). Last model: `ministral-3:8b-ctx32k`. Historical
+> `thoughts` / `trades` rows stay as recorded, with their `model_version`
+> values; the draft [model-cohorting](/system/constitution/model-cohorting.md)
+> rule is not applied (Jun, 2026-11-07). The
 > companion magi-core change (dogmaai/magi-core#751 — **proposed, not merged
 > or deployed as of 2026-12-08**) removes the job and scheduler from
 > `deploy.yml`, adds `ollama` to `DEPRECATED_PROVIDERS`, removes

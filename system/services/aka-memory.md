@@ -143,8 +143,10 @@ Host-rewrite proxy fronts it for local clients, and the `ollama-auth-proxy`
 enforces the Bearer token in front of the `magi-ollama` Named Tunnel (no
 PLM consumer since [BOREAS](/system/plm-units/boreas.md) retired 2026-12-08;
 [ADAM](/system/plm-units/adam.md) retired 2026-11-16,
-[TIARA](/system/plm-units/tiara.md) is legacy; tunnel removal pending Jun —
-see [tiala-host](tiala-host.md)). Also runs OpenD (the MooMoo gateway behind
+[TIARA](/system/plm-units/tiara.md) is legacy). magi-moni's
+[plm-lifecycle-watch](plm-lifecycle-watch.md) still reads Ollama through it,
+so the tunnel stays until that read is removed; removal pending Jun — order
+in [tiala-host](tiala-host.md). Also runs OpenD (the MooMoo gateway behind
 [magi-moomoo](magi-moomoo.md)), the ttyd web terminal and Netdata.
 Netdata's `apps.plugin` was disabled 2026-10-22 (it flooded `collector.log` to
 ~40 GB with macOS `Failed to get task info` errors) and a `newsyslog.d`
