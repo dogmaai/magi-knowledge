@@ -14,7 +14,9 @@
   the 2026-11-25 `llama-server` / Bonsai plan marked superseded),
   `aka-memory`, `secrets-inventory`, `adam`, `model-consolidation` (TIALA
   runtime plan superseded), `magi-model-health-check`, `plm-lifecycle-watch`.
-  Stable `magi-core` and `magi-moni` get unverified pointers only.
+  Stable `magi-core`, `magi-moni` and `sophia-5` (surge `SECONDARY_JOB`
+  inheritance) get unverified pointers only. The magi-core side is
+  dogmaai/magi-core#751 (proposed, not deployed as of this entry).
 * **Dependency found**: magi-moni's plm-lifecycle-watch still reads Ollama
   and binds both `OLLAMA_BASE_URL` and `OLLAMA_AUTH_TOKEN` (magi-moni#63) — it
   must drop BOREAS and both bindings before the tunnel and either secret are
