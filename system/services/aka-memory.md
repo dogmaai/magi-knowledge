@@ -140,10 +140,11 @@ bad `MEMORY.md` rewrite.
 TIALA — Mac mini M4 (16 GB), 24/7, reachable over the tailnet (address in
 the private record, dogmaai/magi-core#662). Ollama serves raw on loopback; the `local.ollama-proxy`
 Host-rewrite proxy fronts it for local clients, and the `ollama-auth-proxy`
-enforces the Bearer token in front of the `magi-ollama` Named Tunnel (used
-by [BOREAS](/system/plm-units/boreas.md); [ADAM](/system/plm-units/adam.md)
-retired 2026-11-16, [TIARA](/system/plm-units/tiara.md) is
-legacy). Also runs OpenD (the MooMoo gateway behind
+enforces the Bearer token in front of the `magi-ollama` Named Tunnel (no
+PLM consumer since [BOREAS](/system/plm-units/boreas.md) retired 2026-12-08;
+[ADAM](/system/plm-units/adam.md) retired 2026-11-16,
+[TIARA](/system/plm-units/tiara.md) is legacy; tunnel removal pending Jun —
+see [tiala-host](tiala-host.md)). Also runs OpenD (the MooMoo gateway behind
 [magi-moomoo](magi-moomoo.md)), the ttyd web terminal and Netdata.
 Netdata's `apps.plugin` was disabled 2026-10-22 (it flooded `collector.log` to
 ~40 GB with macOS `Failed to get task info` errors) and a `newsyslog.d`

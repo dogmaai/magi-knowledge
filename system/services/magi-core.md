@@ -246,3 +246,18 @@ the experiment). Background, metrics and decision rules live in magi-core
 (`magi-hermes-refresh`, [pre_trade_intelligence](/system/echidna-tables/pre-trade-intelligence.md))
 is unchanged. This pointer authorizes no schema, guard, trading-mode,
 Constitution or LILITH boundary change.
+
+## BOREAS retirement pointer (unverified)
+
+Pointer added 2026-12-08 by claude/cloud. This section is **outside this
+concept's existing `verified` records and has not been verified by
+human:jun**. It does not modify the verified content above, which remains
+the baseline until Jun verifies a replacement.
+**Proposed, not deployed (as of 2026-12-08):** [BOREAS](/system/plm-units/boreas.md)
+is retired (Jun's decision; no local LLMs on TIALA any more). The magi-core
+change removes `magi-core-boreas` / `magi-scheduler-boreas` from `deploy.yml`,
+adds `ollama` to `DEPRECATED_PROVIDERS` (removing `ollama_NORMAL`), drops
+`ollama` from the ISABEL provider lists, and removes the surge detector's
+"Secondary reaction" row above: `SECONDARY_JOB` is gone, so 2+ simultaneous
+surges trigger only the QWEN primary. This pointer authorizes no schema,
+guard, trading-mode or LILITH boundary change.

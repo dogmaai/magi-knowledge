@@ -1,5 +1,28 @@
 # Bundle Update Log
 
+## 2026-12-08 (BOREAS retired; no local LLMs on TIALA)
+* **Decision (Jun, 2026-12-08)**: retire [BOREAS](system/plm-units/boreas.md)
+  and stop running local LLMs on TIALA. Evidence read the same day: weekly
+  `CALL_FAILED` session rates up to 86–100% (weeks of 10-12, 10-19, 11-16),
+  almost all HTTP 502/524 through the `magi-ollama` tunnel; 14 entries /
+  −$218 realized since 2026-10-02.
+* **Docs**: `boreas.md` → `unit_status: retired`, `status: draft` (retirement
+  edit, needs Jun's re-verification); roster moves to the retired table;
+  `DEPRECATED_PROVIDERS` gains `ollama`. Draft concepts edited directly:
+  `cloudflare` (`magi-ollama` has no PLM consumer; deletion pending),
+  `tiala-host` (new *Local LLM retirement* section with the clean-up order;
+  the 2026-11-25 `llama-server` / Bonsai plan marked superseded),
+  `aka-memory`, `secrets-inventory`, `adam`, `model-consolidation` (TIALA
+  runtime plan superseded), `magi-model-health-check`, `plm-lifecycle-watch`.
+  Stable `magi-core` and `magi-moni` get unverified pointers only.
+* **Dependency found**: magi-moni's plm-lifecycle-watch still reads Ollama
+  with `OLLAMA_AUTH_TOKEN` (magi-moni#63) — it must drop BOREAS before the
+  tunnel and the secret are deleted.
+* **Out of scope**: the `magi-bridge` tunnel stays — it is still
+  magi-moomoo's live fallback route.
+* **Scope**: documentation only; no `verified` entry added; no schema, guard,
+  trading-mode or LILITH change. Base `df0e82728cc47559d9ef843c6579025cbbd65815`.
+
 ## 2026-12-08 (QWEN switched to qwen4-max)
 * **Update by claude/cloud — not human-verified**: [QWEN](system/plm-units/qwen.md)
   (stable → draft) records the `qwen-plus` → `qwen4-max` switch from

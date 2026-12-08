@@ -22,7 +22,7 @@ The implementation is the `magi-llm-health-monitor` Cloud Run job in
 `magi-model-health-check` repo exists). Coverage note (2026-10-20, Claude
 review): the monitor probes the five hosted LLM providers only (google,
 deepseek, qwen, kimi, openai — `PROVIDERS` in `health-monitor.js`); the Ollama
-unit (BOREAS on TIALA; ADAM retired 2026-11-16), the HERMES Gemini model, and the Cohere
+unit (BOREAS on TIALA until its 2026-12-08 retirement; ADAM retired 2026-11-16), the HERMES Gemini model, and the Cohere
 models are not covered by the synthetic probes. Update (observed 2026-11-13,
 magi-core `4b57047`, not human-verified): the job also scans `llm_metrics` for
 per-provider failure streaks of the real call path (`checkMetricsStreaks`,

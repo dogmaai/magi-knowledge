@@ -1,21 +1,40 @@
 ---
 type: PLM Unit
 title: BOREAS
-description: Local Mistral-family Ollama unit (ministral-3:8b-ctx32k) on TIALA, entering live NORMAL trading per Jun's 2026-09-22 decision.
+description: RETIRED 2026-12-08 — local Mistral-family Ollama unit (last model ministral-3:8b-ctx32k) on TIALA.
 lilith_safe: false
-status: stable
-generated: { by: claude/cloud, at: 2026-10-31T07:23:42Z }
+status: draft
+generated: { by: claude/cloud, at: 2026-12-08T13:30:00Z }
 verified: [{ by: human:jun, at: 2026-10-02T00:00:00Z }, { by: human:jun, at: 2026-10-27T05:15:00Z }, { by: human:jun, at: 2026-10-31T07:25:42Z }]
 stale_after: 2027-04-30T07:25:42Z
-tags: [plm, ollama, self-hosted, mistral, ministral, proposed]
+tags: [plm, retired, ollama, self-hosted, mistral, ministral]
 provider: ollama
 model: ministral-3:8b-ctx32k
-unit_status: active
-budget_weight_normal: 1.0
-cloud_run_job: magi-core-boreas
+unit_status: retired
+budget_weight_normal: excluded
+cloud_run_job: retired — magi-core-boreas + magi-scheduler-boreas removed from deploy.yml; GCP deletion pending Jun
 ---
 
 # Overview
+
+> **Retired (2026-12-08, Jun's decision).** BOREAS is retired, and Jun also
+> decided to stop running local LLMs on TIALA. The TIALA-hosted Ollama path
+> was unstable — weekly `CALL_FAILED` session rates reached 86–100% in some
+> weeks (2026-10-12, 10-19, 11-16), almost all HTTP 502/524 through the
+> `magi-ollama` Cloudflare tunnel — and BOREAS contributed 14 entries and
+> −$218 of realized P&L from 2026-10-02 to 2026-12-08 (`magi_core.trades`,
+> read 2026-12-08). Last model: `ministral-3:8b-ctx32k`; the
+> `(BOREAS, ministral-3:8b-ctx32k)` cohort ends here and historical rows keep
+> that cohort per the draft
+> [model-cohorting](/system/constitution/model-cohorting.md) rule. The
+> `ollama` provider joins `DEPRECATED_PROVIDERS`, `ollama_NORMAL` is removed,
+> and the surge detector loses its second-opinion job (magi-core change for
+> this retirement). BOREAS's open positions stay under the account-wide exit
+> management (position-guard, `AUTO_CLOSE`). The GCP job/scheduler/secret
+> deletions, the `magi-ollama` tunnel and DNS removal and the TIALA launchd
+> clean-up are pending Jun's execution. The 2026-11-25 plan to replace
+> BOREAS's runtime with `llama-server` / Ternary Bonsai 2.5 27B on TIALA
+> ([tiala-host](/system/services/tiala-host.md)) is superseded. Recorded by claude/cloud — **not human-verified**.
 
 BOREAS is a self-hosted Ollama PLM unit running the Mistral-family
 `ministral-3:8b-ctx32k` model locally on TIALA (Mac mini M4 16 GB). It
@@ -63,10 +82,10 @@ provider, not the Mistral API.
 | Unit name | `BOREAS` (`UNIT_NAME=BOREAS`) |
 | Model | `ministral-3:8b-ctx32k` (`OLLAMA_MODEL=ministral-3:8b-ctx32k`) |
 | Context | `num_ctx 32768` (baked into the model via Modelfile) |
-| Trade mode | `TRADE_MODE=NORMAL` (live) |
-| Budget weight (NORMAL) | `1.0` (shares `ollama_NORMAL`) |
-| Cloud Run job | `magi-core-boreas` |
-| Cloud Scheduler | `magi-scheduler-boreas`, `45 14,16,18,20 * * 1-5` UTC |
+| Trade mode | `TRADE_MODE=NORMAL` (live) until retirement |
+| Budget weight (NORMAL) | `1.0` → excluded at retirement (`ollama_NORMAL` removed; `ollama` in `DEPRECATED_PROVIDERS`) |
+| Cloud Run job | `magi-core-boreas` — retired 2026-12-08 (removed from `deploy.yml`; GCP deletion pending Jun) |
+| Cloud Scheduler | `magi-scheduler-boreas`, `45 14,16,18,20 * * 1-5` UTC — retired 2026-12-08 (pause/delete pending Jun) |
 | Memory / timeout / retries | `512Mi` / `15m` / `0` |
 
 The `:45` minute keeps the standard 14/16/18/20 UTC weekday cadence without

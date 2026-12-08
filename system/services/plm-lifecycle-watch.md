@@ -60,7 +60,11 @@ alias re-pointing, see [CASPER](/system/plm-units/casper.md#provider-model-lifec
   `lib/plm-lifecycle.js`): PROMETHEUS/openai, MELCHIOR-1/google,
   CASPER/deepseek, QWEN/qwen, TYPHON/kimi, BOREAS/ollama.
   `DEPRECATED_PROVIDERS` (together, groq, xai, sakana, lilith, mistral) are
-  excluded — no live consumer.
+  excluded — no live consumer. **Pending (magi-moni):** BOREAS retired
+  2026-12-08 and magi-core adds `ollama` to `DEPRECATED_PROVIDERS`; drop
+  BOREAS/ollama from `PLM_WATCHLIST` and its `OLLAMA_AUTH_TOKEN` binding
+  before the `magi-ollama` tunnel and the secret are deleted (recorded by
+  claude/cloud, not human-verified).
 - The docs watch is heuristic: pages without dated entries can be missed,
   and the Gemini extraction is advisory (its failures degrade to a `docs
   watch failed` finding, never a crash).

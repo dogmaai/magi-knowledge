@@ -303,8 +303,12 @@ owner: Devin.
   these names. Slot occupancy and final model selection follow the
   evidence-based selection above; Jun will select the local models
   separately, so no slot↔name binding is recorded yet.
-* **Runtime plan** (Jun stated direction 2026-10-09 — a planning note,
-  not an approved determination): both slots are planned to run as
+* **Runtime plan — superseded 2026-12-08**: Jun decided to stop running
+  local LLMs on TIALA and retired [BOREAS](/system/plm-units/boreas.md); the
+  `magi-ollama` tunnel is being removed. The TIALA local-LLM runtime below no
+  longer applies, and where the slots run is open again (recorded by
+  claude/cloud, not human-verified). Original note (Jun stated direction
+  2026-10-09 — a planning note, not an approved determination): both slots were planned to run as
   local-LLM units on TIALA — the self-hosted Ollama host used
   by [BOREAS](/system/plm-units/boreas.md) (and by [ADAM](/system/plm-units/adam.md)
   until its 2026-11-16 retirement) —
