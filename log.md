@@ -1,5 +1,21 @@
 # Bundle Update Log
 
+## 2026-12-08 (QWEN switched to qwen4-max)
+* **Update by claude/cloud — not human-verified**: [QWEN](system/plm-units/qwen.md)
+  (stable → draft) records the `qwen-plus` → `qwen4-max` switch from
+  magi-core#750 (Jun asked for the switch on 2026-12-06 if the cost increase
+  was negligible; merged and auto-deployed the same day). It adds the
+  `QWEN_MODEL` override, `enable_thinking: false`, model history
+  (attribution by `llm_metrics.model`; no statistics reset, since
+  model-cohorting is not in force), the `lib/qwen-rates.js` cost
+  accounting, and the first-day result: 87.2% cache hit and $0.447
+  for 96 calls. The [registry](system/plm-units/index.md) row and the
+  `cost_usd` note in [llm_metrics](system/echidna-tables/llm-metrics.md)
+  now record that qwen rows before 2026-12-06 overstate the real cost by
+  about 2×. The registry's *Model changes and cohort identity* section,
+  which still described model-cohorting as in force, now records Jun's
+  2026-11-07 decision not to apply it.
+
 ## 2026-12-03 (OKF pin bump auto-merge)
 * **Update by claude/cloud — not human-verified**: magi-core#745 (Jun:
   "pinのbump PRは自動マージにして") makes `okf-pin-bump.yml` squash-merge its
