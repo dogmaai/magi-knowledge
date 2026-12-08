@@ -12,7 +12,9 @@
   for 96 calls. The [registry](system/plm-units/index.md) row and the
   `cost_usd` note in [llm_metrics](system/echidna-tables/llm-metrics.md)
   now record that qwen rows before 2026-12-06 overstate the real cost by
-  about 2×.
+  about 2×. The registry's *Model changes and cohort identity* section,
+  which still described model-cohorting as in force, now records Jun's
+  2026-11-07 decision not to apply it.
 
 ## 2026-12-03 (OKF pin bump auto-merge)
 * **Update by claude/cloud — not human-verified**: magi-core#745 (Jun:

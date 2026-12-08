@@ -41,13 +41,16 @@ deterministic inside `magi-isabel-cache` — see
 
 ## Model changes and cohort identity
 
-A `model` change on an active unit is a **cohort boundary**: statistics do
-not carry over to the new model. See the draft
-[model-cohorting](/system/constitution/model-cohorting.md) rule —
-aggregates key on `(unit_name, model_version)`, not `unit_name` alone.
-When a unit's model is replaced, the unit doc records the effective date so
-cohort boundaries stay reconstructable from history (e.g.
-[BOREAS](boreas.md), 2026-10-02).
+The draft [model-cohorting](/system/constitution/model-cohorting.md) rule
+proposes treating a `model` change on an active unit as a **cohort
+boundary**, with aggregates keyed on `(unit_name, model_version)`. It is
+**not in force** (Jun 2026-11-07): a model change does not reset a unit's
+statistics, and units are evaluated continuously by `unit_name`. When a
+unit's model is replaced, the unit doc still records the effective date, and
+rows are attributed to a model by their recorded model (for example
+`llm_metrics.model`), so a per-model split stays reconstructable if the rule
+is adopted later (e.g. [BOREAS](boreas.md), 2026-10-02;
+[QWEN](qwen.md), 2026-12-06).
 
 # Offline analysis units
 
