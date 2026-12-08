@@ -47,15 +47,18 @@ separate from [LILITH](lilith.md), the fine-tuned `lilith` provider.
 
 # Model history
 
-| Period | Model | Notes |
+| Model | Change | First production day |
 |---|---|---|
-| to 2026-12-04 | `qwen-plus` | Last qwen-plus row in `llm_metrics`: 2026-12-04 |
-| 2026-12-07 onwards | `qwen4-max` | [magi-core#750](https://github.com/dogmaai/magi-core/pull/750), merged and auto-deployed 2026-12-06 |
+| `qwen-plus` | default until magi-core#750 | — (last row 2026-12-04) |
+| `qwen4-max` | [magi-core#750](https://github.com/dogmaai/magi-core/pull/750), merged and auto-deployed 2026-12-06 | 2026-12-07 |
 
-Under the draft [model-cohorting](/system/constitution/model-cohorting.md)
-rule, rows from 2026-12-07 on are the new cohort `(QWEN, qwen4-max)`.
-Rollback needs no code change: set `QWEN_MODEL=qwen-plus` on the
-`magi-core-qwen` job.
+QWEN's statistics are **not** reset by this switch: the
+[model-cohorting](/system/constitution/model-cohorting.md) rule is a draft
+that is not in force (Jun 2026-11-07), so QWEN stays evaluated continuously
+by `unit_name`. To attribute a row to a model, use `llm_metrics.model` (the
+recorded request model), not the date: a rollback with `QWEN_MODEL=qwen-plus`
+on the `magi-core-qwen` job (no code change needed) is then still attributed
+correctly.
 
 # Cost accounting
 
