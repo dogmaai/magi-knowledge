@@ -496,21 +496,42 @@ Because this repository *is* the OKF source of truth, there is no
 `vendor/magi-knowledge` pin. The reviewer must distinguish the base revision
 (current specification) from the PR head (proposed specification), and must
 not validate a specification change circularly by citing only the changed
-text itself. It may run the repository gates (`okf_lint.py`,
-`test_lilith_safe_loader.py`, optional-family conformance tests when present,
-`check_unit_detector_sync.py`, `npm run lint` and `npm run build`).
+text itself.
 
 Jun extended the Anthropic egress decision to `magi-knowledge` on
-2026-12-08. The approved scope is the PR head checkout (and `origin/main` for
-comparison), PR metadata, and pre-fetched reviews/comments, **excluding
+2026-12-08. On 2026-12-09 Jun chose the safety-first design: unlike the
+magi-core workflow, Claude here gets **no shell, git, gh, npm, test, ad-hoc
+probe, or write/edit execution**. The review is static analysis plus
+deterministic context prefetched outside Claude; inability to execute those
+checks inside Claude is intentional, not a workflow bug.
+
+The approved scope is a sanitized copy of the PR head, the PR diff, base root
+documents, PR metadata, and pre-fetched reviews/comments, **excluding
 `_lilith_safe/`**. The workflow skips any PR whose diff touches
-`_lilith_safe/`, runs the full-tree Python gates outside Claude and stores
-only their command output/exit codes in `.claude-review-context/prechecks.txt`,
-then removes that directory from the review workspace before Claude starts.
-Reviewing `_lilith_safe/` content with Claude requires a
-separate explicit Jun decision and workflow change. As in magi-core, probe
-execution is limited to trusted same-repository actors, but prompt-injection
-and token-exposure risk is residual because probe code can run in the runner.
+`_lilith_safe/`. It first copies the checkout to a separate review workspace
+without `.git`, `_lilith_safe/`, symlinks, or PR-controlled agent/MCP/shell
+startup configuration. It then runs the full-tree Python gates outside Claude
+against the original checkout and writes only command names and exit codes to
+`.claude-review-context/prechecks.txt` inside the already-sanitized copy (not
+their output), so later tampering with the original checkout does not rewrite
+the review copy through checkout mutation. Claude runs through
+`anthropics/claude-code-action/base-action` there. Reviewer instructions are
+fetched from the workflow revision rather than the PR head, so a PR that edits
+the prompt does not review itself under the edited instructions. The
+base-action does not write the GitHub token into `.git/config`; Claude's file
+reads outside that workspace are blocked by Claude Code settings, `.git` reads
+are denied, and the available built-in tools are limited to Read/Glob/Grep (no
+Write/Edit). The workflow extracts Claude's final assistant message from the
+execution file and posts it as one top-level PR comment. Reviewing
+`_lilith_safe/` content with Claude requires a separate explicit Jun decision
+and workflow change.
+
+Residual boundary: the prechecks still execute PR-controlled Python gate
+scripts on the runner after snapshotting, under the same trusted
+same-repository actor assumption as the rest of this workflow. They do not
+receive the Claude OAuth token or `GH_TOKEN`, and their output is suppressed,
+but they are not a sandboxed execution proof. Treat their exit codes as CI
+evidence, not as a security boundary.
 
 The output remains reference information only: no approve/request-changes,
 no merge, no independent-review requirement satisfied, and no `verified`
