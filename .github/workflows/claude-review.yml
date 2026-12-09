@@ -57,6 +57,7 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
           pr_json="$(gh api "repos/${REPO}/pulls/${PR}")"
+          printf '%s\n' "$pr_json" > /tmp/magi-claude-pr-initial.json
           head_repo="$(jq -r '.head.repo.full_name // ""' <<< "$pr_json")"
           state="$(jq -r '.state' <<< "$pr_json")"
           # fork からの PR ではレビューしない（secret を外部コードに触れさせない）。
@@ -106,13 +107,22 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.issue.number }}
           BASE_SHA: ${{ steps.pr.outputs.base_sha }}
+          SHA: ${{ steps.pr.outputs.sha }}
           WORKFLOW_SHA: ${{ github.sha }}
         run: |
           d=.claude-review-context
           mkdir -p "$d/base"
-          gh api "repos/${REPO}/pulls/${PR}" > "$d/pr.json"
+          cp /tmp/magi-claude-pr-initial.json "$d/pr.json"
           gh api "repos/${REPO}/pulls/${PR}" \
             -H "Accept: application/vnd.github.v3.diff" > "$d/pr.diff"
+          # diff が checkout 対象の pinned head/base に対応することを確認する。
+          # force-push race で新しい差分が混入した場合は fail-closed にする。
+          current_pr="$(gh api "repos/${REPO}/pulls/${PR}")"
+          if [ "$(jq -r '.head.sha' <<< "$current_pr")" != "${SHA}" ] || \
+             [ "$(jq -r '.base.sha' <<< "$current_pr")" != "${BASE_SHA}" ]; then
+            echo "::error::PR head/base moved while fetching review context; refusing stale or inconsistent context"
+            exit 1
+          fi
           gh api "repos/${REPO}/pulls/${PR}/reviews" --paginate --jq '.[]' > "$d/reviews.jsonl"
           gh api "repos/${REPO}/pulls/${PR}/comments" --paginate --jq '.[]' > "$d/review-comments.jsonl"
           gh api "repos/${REPO}/issues/${PR}/comments" --paginate --jq '.[]' > "$d/issue-comments.jsonl"
@@ -293,20 +303,23 @@ jobs:
                   messages = json.loads(Path(path).read_text())
               except Exception:
                   messages = []
-              assistant_texts = []
+              last_text_parts = []
               for msg in messages if isinstance(messages, list) else []:
                   if not isinstance(msg, dict) or msg.get('type') != 'assistant':
                       continue
                   content = (msg.get('message') or {}).get('content', [])
+                  parts = []
                   if isinstance(content, str):
-                      assistant_texts.append(content)
+                      parts.append(content)
                   elif isinstance(content, list):
-                      assistant_texts.extend(
+                      parts.extend(
                           block.get('text', '')
                           for block in content
                           if isinstance(block, dict) and block.get('type') == 'text'
                       )
-              text = assistant_texts[-1].strip() if assistant_texts else ''
+                  if parts:
+                      last_text_parts = parts
+              text = '\n'.join(part for part in last_text_parts if part).strip()
           if not text:
               out.write_text('Claude レビューは終了しましたが、最終コメント抽出に失敗しました。`@claude review` で再依頼してください。\n')
           else:
