@@ -1,5 +1,19 @@
 # Bundle Update Log
 
+## 2026-12-10 (exit orders only in regular hours; stale exit lock release)
+* **Update by devin/cloud — not human-verified**: [L1.6](system/guards/l1-6.md)
+  and [position_guard_evals](system/echidna-tables/position-guard-evals.md)
+  (both stable → draft) describe the proposed magi-core change after the
+  2026-12-04 / 12-07 incident: the `magi-position-guard` job's 09:00 ET run
+  sent pre-market STOP_LOSS SELLs for AMAT / AMD, which never filled and
+  kept `can_sell_qty=0` until they expired. Exit orders would no longer be
+  sent outside the US regular session (`skip_reason='market_closed'`,
+  NYSE holidays and 13:00 ET early closes included), and the standalone
+  guard would cancel and re-send its own exit SELL left unfilled for 15
+  regular-session minutes, only after the broker confirms the cancel.
+  New `skip_reason` values: `market_closed`, `stale_exit_cancel_unconfirmed`,
+  `locking_order_filled`, `replaced_stale_exit:<ids>`.
+
 ## 2026-12-09 (Safety-first Claude review design)
 * **Decision and update by devin/cloud — not human-verified**: Jun chose the
   safety-first design for [Claude PR review (magi-knowledge)](COLLABORATION.md#claude-pr-review-magi-knowledge).
