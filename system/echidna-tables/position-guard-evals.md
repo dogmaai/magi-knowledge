@@ -4,8 +4,8 @@ title: position_guard_evals
 description: Per-position evaluation ledger — one row per broker-listed position per checkAndClosePositions run, so a position missing from the broker list provably leaves no trace.
 resource: https://console.cloud.google.com/bigquery?p=screen-share-459802&d=magi_core&t=position_guard_evals&page=table
 lilith_safe: false
-status: stable
-generated: { by: devin/cli, at: 2026-10-06T07:23:42Z }
+status: draft
+generated: { by: devin/cloud, at: 2026-12-10T10:00:00Z }
 verified: [{ by: human:jun, at: 2026-10-06T07:23:42Z }]
 stale_after: 2027-04-04T07:23:42Z
 tags: [echidna, bigquery, position-guard, observability, audit]
@@ -55,13 +55,36 @@ evaluated.
 | prior_tp_taken | BOOL | Whether a first TAKE_PROFIT scale-out already fired for this entry. |
 | close_reason | STRING | `STOP_LOSS` / `TAKE_PROFIT` / `TAKE_PROFIT_HIGH` / `BREAKEVEN_STOP` / NULL. |
 | outcome | STRING | `NONE` / `DEFERRED` / `ORDER_FILLED` / `ORDER_PENDING_FILL` / `ORDER_FAILED` / `ERROR`. |
-| skip_reason | STRING | e.g. `can_sell_qty_0`, `close_qty_lt_1`, or an error message (truncated). |
+| skip_reason | STRING | e.g. `can_sell_qty_0`, `close_qty_lt_1`, or an error message (truncated). Proposed with magi-core PR (see *Exit gating* below): `market_closed`, `stale_exit_cancel_unconfirmed`, `locking_order_filled` (all with `outcome='DEFERRED'`), and `replaced_stale_exit:<order ids>` on a row whose order outcome is set normally. |
 | order_id | STRING | Close order id when submitted. |
 | fill_confirmed | BOOL | Whether the close fill was broker-confirmed in the same run. |
 | trade_mode | STRING | `POSITION_GUARD` / `NORMAL` / etc. — which caller evaluated. |
 | unit_name | STRING | MAGI unit running the session (NULL-ish for the standalone guard). |
 | llm_provider | STRING | Provider key of the caller. |
 | broker | STRING | `moomoo`. |
+
+# Exit gating and stale exit locks (proposed — not human-verified)
+
+Proposed by the magi-core change that fixes the 2026-12-04 / 12-07
+pre-market stop-loss orders (AMAT 373784 / AMD 373785, AMAT 374553 /
+AMD 374554, all sent by the `magi-position-guard` job's 09:00 ET run and
+left unfilled until `CANCELLED_ALL`):
+
+* `market_closed` — a threshold was hit outside the US regular session
+  (pre-market, after-hours, weekend, NYSE holiday, or after the 13:00 ET
+  early close). The row is written, no order is sent; the next
+  in-session run retries.
+* `stale_exit_cancel_unconfirmed` — the standalone guard asked the broker
+  to cancel its own exit SELL that locked every share
+  (`can_sell_qty=0`), but could not confirm a terminal status; nothing
+  was re-sent.
+* `locking_order_filled` — the locking exit order filled before the
+  cancel took effect; the position is gone and nothing was re-sent.
+* `replaced_stale_exit:<ids>` — the locking order(s) were confirmed
+  terminal, sellable shares were re-read, and the exit was re-sent; the
+  row's `outcome` / `order_id` describe the replacement order.
+
+See [L1.6](../guards/l1-6.md) for the release rule.
 
 # Intended consumers
 
