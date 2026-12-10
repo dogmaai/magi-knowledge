@@ -1,5 +1,35 @@
 # Bundle Update Log
 
+## 2026-12-09 (Safety-first Claude review design)
+* **Decision and update by devin/cloud — not human-verified**: Jun chose the
+  safety-first design for [Claude PR review (magi-knowledge)](COLLABORATION.md#claude-pr-review-magi-knowledge).
+  The workflow now uses `anthropics/claude-code-action/base-action` instead of
+  the higher-level action, runs Claude in a sanitized copy without `.git`,
+  `_lilith_safe/`, symlinks or PR-controlled agent/MCP/shell startup
+  configuration, and denies shell / git / gh / npm / probe execution while
+  removing Write/Edit from the available tools. Full-tree Python gates run
+  outside Claude after the review snapshot is created, and only command names
+  plus exit codes are exposed in the review context. Reviewer instructions are taken from the workflow revision
+  rather than the PR head. The workflow extracts Claude's final assistant
+  message and posts it as a single PR comment. The tradeoff is intentional:
+  Claude cannot independently execute tests or probes in this repository.
+  The prechecks still execute PR-controlled gate scripts outside Claude under
+  the trusted same-repository actor assumption; they receive neither the Claude
+  OAuth token nor `GH_TOKEN`, and their output is suppressed.
+
+## 2026-12-08 (Claude PR review extended to magi-knowledge)
+* **Decision and update by devin/cloud — not human-verified**: Jun decided to
+  enable Claude PR reviews for `magi-knowledge` as well. Added the on-request
+  workflow design to [COLLABORATION.md](COLLABORATION.md#claude-pr-review-magi-knowledge),
+  added `.github/claude/**` to the independent-review path inventory, and
+  updated [secrets-inventory](system/services/secrets-inventory.md) (still
+  draft; generated/verified metadata updated by devin/cloud). The Anthropic
+  egress scope covers the PR checkout, base comparison, PR metadata and
+  pre-fetched comments **excluding `_lilith_safe/`**; PRs touching that tree
+  are skipped unless Jun separately approves a workflow change. Registering
+  the `CLAUDE_CODE_OAUTH_TOKEN` GitHub Actions secret in `magi-knowledge`
+  remains a Jun operation from Secret Manager `CLAUDE_CODE_OAUTH_TOKEN_PR_REVIEW`.
+
 ## 2026-12-08 (QWEN switched to qwen4-max)
 * **Update by claude/cloud — not human-verified**: [QWEN](system/plm-units/qwen.md)
   (stable → draft) records the `qwen-plus` → `qwen4-max` switch from

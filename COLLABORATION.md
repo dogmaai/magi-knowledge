@@ -284,7 +284,7 @@ repository before translating it into CI path filters or CODEOWNERS.
 |---|---|
 | magi-knowledge | `system/guards/**`, `system/constitution/**`, `system/plm-units/**` |
 | magi-knowledge | `_lilith_safe/**`, `scripts/lilith_safe_loader.py`, `scripts/okf_common.py`, `scripts/okf_lint.py`, `scripts/test_lilith_safe_loader.py` |
-| magi-knowledge | `scripts/okf_export.py`, `scripts/fit_distributions.py`, `scripts/ai_search_r2_sync.py`, `scripts/r2_catalog_sync.py`, `.github/workflows/**` |
+| magi-knowledge | `scripts/okf_export.py`, `scripts/fit_distributions.py`, `scripts/ai_search_r2_sync.py`, `scripts/r2_catalog_sync.py`, `.github/workflows/**`, `.github/claude/**` |
 | magi-core | `src/llm.js`, `src/paperGuards.js`, `src/session.js`, `src/positionMgmt.js`, `src/sellGuard.js` |
 | magi-core | `lib/config.js`, `lib/constitution.js`, `lib/moomoo.js`, `lib/bigquery.js`, `lib/kill-switch.js`, `lib/daily-loss.js`, `lib/sellable_qty.js`, `lib/vix.js` |
 | magi-core | `lib/confidence-band-guard.js`, `lib/short-entry-guard.js`, `lib/concerns-guard.js`, `lib/symbols.js`, `lib/excluded_symbols.js`, `.github/workflows/deploy.yml` |
@@ -481,6 +481,61 @@ probe-test code in the runner can read a token for Jun's personal
 subscription rather than a dedicated API key. The previous key
 (`ANTHROPIC_API_KEY` secret / `SM` `ANTHROPIC_API_KEY_PR_REVIEW`) is
 scheduled for retirement once the new path is confirmed.
+
+### Claude PR review (magi-knowledge)
+
+`magi-knowledge/.github/workflows/claude-review.yml` follows the same
+on-request model: a PR comment containing `@claude review` from a non-bot
+user with `OWNER`, `MEMBER` or `COLLABORATOR` association. Fork and closed
+PRs are skipped; drafts may be reviewed. The workflow uses the same Secret
+Manager source `CLAUDE_CODE_OAUTH_TOKEN_PR_REVIEW`, injected as the GitHub
+Actions secret `CLAUDE_CODE_OAUTH_TOKEN` in `magi-knowledge`, and reviews
+consume Jun's Claude subscription usage rather than API billing.
+
+Because this repository *is* the OKF source of truth, there is no
+`vendor/magi-knowledge` pin. The reviewer must distinguish the base revision
+(current specification) from the PR head (proposed specification), and must
+not validate a specification change circularly by citing only the changed
+text itself.
+
+Jun extended the Anthropic egress decision to `magi-knowledge` on
+2026-12-08. On 2026-12-09 Jun chose the safety-first design: unlike the
+magi-core workflow, Claude here gets **no shell, git, gh, npm, test, ad-hoc
+probe, or write/edit execution**. The review is static analysis plus
+deterministic context prefetched outside Claude; inability to execute those
+checks inside Claude is intentional, not a workflow bug.
+
+The approved scope is a sanitized copy of the PR head, the PR diff, base root
+documents, PR metadata, and pre-fetched reviews/comments, **excluding
+`_lilith_safe/`**. The workflow skips any PR whose diff touches
+`_lilith_safe/`. It first copies the checkout to a separate review workspace
+without `.git`, `_lilith_safe/`, symlinks, or PR-controlled agent/MCP/shell
+startup configuration. It then runs the full-tree Python gates outside Claude
+against the original checkout and writes only command names and exit codes to
+`.claude-review-context/prechecks.txt` inside the already-sanitized copy (not
+their output), so later tampering with the original checkout does not rewrite
+the review copy through checkout mutation. Claude runs through
+`anthropics/claude-code-action/base-action` there. Reviewer instructions are
+fetched from the workflow revision rather than the PR head, so a PR that edits
+the prompt does not review itself under the edited instructions. The
+base-action does not write the GitHub token into `.git/config`; Claude's file
+reads outside that workspace are blocked by Claude Code settings, `.git` reads
+are denied, and the available built-in tools are limited to Read/Glob/Grep (no
+Write/Edit). The workflow extracts Claude's final assistant message from the
+execution file and posts it as one top-level PR comment. Reviewing
+`_lilith_safe/` content with Claude requires a separate explicit Jun decision
+and workflow change.
+
+Residual boundary: the prechecks still execute PR-controlled Python gate
+scripts on the runner after snapshotting, under the same trusted
+same-repository actor assumption as the rest of this workflow. They do not
+receive the Claude OAuth token or `GH_TOKEN`, and their output is suppressed,
+but they are not a sandboxed execution proof. Treat their exit codes as CI
+evidence, not as a security boundary.
+
+The output remains reference information only: no approve/request-changes,
+no merge, no independent-review requirement satisfied, and no `verified`
+entry created.
 
 ## Drift checks: extend before adding
 
