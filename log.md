@@ -86,6 +86,22 @@
   magi-core concepts, and the causal-analysis ownership table, stay as they
   are until cutover. No GCP, table, deploy or PLM change.
 
+## 2026-12-16 (proposal: exit order gating — L1.6.EXIT)
+* **Update by devin/cloud — not human-verified**: new draft
+  [L1.6.EXIT](system/guards/l1-6-exit.md) proposes, after the 2026-12-04 /
+  12-07 pre-market STOP_LOSS SELLs for AMAT / AMD (sent by the
+  `magi-position-guard` job's 09:00 ET run, never filled, `can_sell_qty=0`
+  until they expired): no exit order outside the US regular session
+  (`skip_reason='market_closed'`, NYSE holidays and 13:00 ET early closes
+  included); the standalone guard cancels and re-sends its own exit SELL
+  left unfilled for 10 regular-session minutes, only after the broker
+  confirms the cancel with nothing filled and never while the kill switch
+  is engaged or unreadable; a per-symbol Firestore exit lease across the
+  guard and PLM SELLs; and a SIMULATE MARKET SELL sent as a LIMIT 0.5 %
+  below the bid. The stable [L1.6](system/guards/l1-6.md) and
+  [position_guard_evals](system/echidna-tables/position-guard-evals.md)
+  concepts are unchanged until Jun verifies the proposal.
+
 ## 2026-12-09 (Safety-first Claude review design)
 * **Decision and update by devin/cloud — not human-verified**: Jun chose the
   safety-first design for [Claude PR review (magi-knowledge)](COLLABORATION.md#claude-pr-review-magi-knowledge).

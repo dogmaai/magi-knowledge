@@ -23,6 +23,7 @@ historical blocks already live in `thoughts`, so nothing is lost.
 | [L0.9](l0-9.md) | HOLD / zero-quantity | Reject missing or non-positive quantities | block | risk-control |
 | [L1](l1.md) | Data Validation (データ検証層) | Required params present and valid | block | risk-control |
 | [L1.6](l1-6.md) | Sellable Quantity | Clamp exit SELL to `can_sell_qty` | block or clamp | risk-control |
+| [L1.6.EXIT](l1-6-exit.md) — draft proposal | Exit Order Gating | Automatic exits (`checkAndClosePositions`): regular session only, stale MAGI exit SELL cancel/re-send, per-symbol exit lease | defer (`DEFERRED`) | risk-control |
 | [L2.6/L2.7](l2.md) | Entry Sizing | Confidence-band and short-entry sizing (warn-only) | warn | statistical-gate |
 | [L3](l3.md) | Symbol Exclusion | Symbol on `L3_EXCLUDED_SYMBOLS` (optuna_params) | block BUY (opt-in warn via `L3_WARN_ONLY=true`) | statistical-gate |
 | [L1.5](l1-5.md) | Position Sizing (Hard Limit) | Max concurrent positions; max position % | block | risk-control |
