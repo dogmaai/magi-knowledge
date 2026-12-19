@@ -24,8 +24,9 @@ repo: dogmaai/magi-core
 
 This document carries forward the plan from magi-knowledge#220 (closed
 unmerged on 2026-11-16) and updates it against the current `main` and the
-magi-core code. **Jun's instruction (2026-12-19, Claude session):** use the
-#220 plan as the base and close magi-core#713.
+magi-core code. **Jun's instruction (2026-12-19, given in a Claude session;
+recorded by claude/cloud, not human-verified):** use the #220 plan as the base
+and close magi-core#713.
 
 The goal is unchanged from #220. MAGI's offline LLM trade-outcome analysis
 becomes **one** job that takes over two roles:
@@ -116,9 +117,9 @@ describe the code and deploy definition, not a check of the running job.
 
 | Field | Proposed value | Notes |
 |---|---|---|
-| Cloud Run job | `magi-outcome-analyzer` | A provider-neutral name. The retired `magi-fugu-analyzer` and `magi-gemini-analyzer` both tied the job name to a provider, and the closed `magi-kimi-analyzer` would have done the same |
+| Cloud Run job | `magi-outcome-analyzer` | A provider-neutral name. The retired `magi-fugu-analyzer`, the current `magi-gemini-analyzer` and the closed `magi-kimi-analyzer` proposal all tie the job name to a provider |
 | Provider / model | **Not selected** | See [Model selection](#model-selection) |
-| Schedule | Weekdays, after the US close | Reuses the `magi-gemini-analyzer-daily` slot at cutover; Jun decides the exact time |
+| Schedule | Weekdays; time not decided | The current `magi-gemini-analyzer-daily` slot is `0 14 * * 1-5` UTC, before the US open, so it covers trades up to the previous close. Keeping that slot or moving after the same-day close is Jun's decision |
 | Input | Last 90 days of live `trades` × `thoughts`, strictly ordered by timestamp | Same window as SEKHMET and the current job. SHADOW rows are excluded; confirm the filter at implementation |
 | API credential | A credential or spend cap **separate** from every live PLM unit | See [Guardrails](#guardrails). Record the secret name in [secrets-inventory](secrets-inventory.md) when it is chosen |
 | Output table | `outcome_analysis` (new, `magi_core`) | Creating a table is Jun's operation |
@@ -292,7 +293,7 @@ To be confirmed before cutover:
 | 2026-11-09 | magi-knowledge#220: proposal with a new job and table, DAPHNE unchanged, parallel run | Closed unmerged 2026-11-16 |
 | 2026-11-09 | magi-core#713 and magi-knowledge#222: `magi-kimi-analyzer` reusing `gemini_pattern_analysis`, moving DAPHNE's Gemini narrative and hint rewrites (prompt-injected) to Kimi, retiring both old jobs at once | Closed unmerged (#222 on 2026-12-08; #713 on 2026-12-19 after a reopen on 2026-12-08) |
 | 2026-12-08 | Study comment on magi-core#713: non-overlapping cloud API candidates | Candidates only; no selection |
-| 2026-12-19 | Jun: use #220 as the base; close #713 | This document |
+| 2026-12-19 | Jun's instruction (Claude session; recorded by claude/cloud, not human-verified): use #220 as the base; close #713 | This document |
 
 The two 2026-11-09 records state Jun's decision differently: #220 kept
 DAPHNE unchanged, while #222 and #713 moved it. This revision follows #220,
