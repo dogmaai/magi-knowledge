@@ -190,7 +190,9 @@ These come from SEKHMET's failure and the current baseline.
 
 # Model selection
 
-The model is chosen by comparison, not assumed.
+The model is chosen by comparison, not assumed. **The deciding issue is API
+cost** (Jun, 2026-12-19). The selection is tracked as its own task in
+magi-core#756.
 
 **Candidates.** None is approved, and model IDs, prices and availability are
 unverified until checked against the provider's own documentation at
