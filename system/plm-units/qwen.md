@@ -3,10 +3,10 @@ type: PLM Unit
 title: QWEN
 description: DashScope systematic independent reasoner using qwen4-max (qwen-plus until 2026-12-06).
 lilith_safe: false
-status: draft
+status: stable
 generated: { by: claude/cloud, at: 2026-12-08T00:00:00Z }
-verified: { by: human:jun, at: 2026-08-27T23:14:38Z }
-stale_after: 2027-02-23T23:14:38Z
+verified: [{ by: human:jun, at: 2026-08-27T23:14:38Z }, { by: human:jun, at: 2026-12-19T07:18:35Z }]
+stale_after: 2027-06-17T07:18:35Z
 tags: [plm, active, qwen, dashscope, independent, turtle]
 provider: qwen
 model: qwen4-max
