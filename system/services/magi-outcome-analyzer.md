@@ -296,8 +296,10 @@ To be confirmed before cutover:
 | 2026-12-19 | Jun's instruction (Claude session; recorded by claude/cloud, not human-verified): use #220 as the base; close #713 | This document |
 
 The two 2026-11-09 records state Jun's decision differently: #220 kept
-DAPHNE unchanged, while #222 and #713 moved it. This revision follows #220,
-as Jun instructed on 2026-12-19. The 2026-11-09 Kimi model choice is not
+DAPHNE unchanged, while #222 and #713 moved it. This revision follows #220
+because of the 2026-12-19 instruction above. That instruction is not yet
+human-verified, so this choice is **provisional** until Jun verifies this
+document. The 2026-11-09 Kimi model choice is not
 carried forward as a decision.
 
 # Unverified at time of writing
@@ -316,6 +318,12 @@ carried forward as a decision.
   * `.github/workflows/deploy.yml` (`magi-gemini-analyzer`, `magi-core-kimi`)
   * `docs/feedback-loops.md`
   * `sql/create_vw_lilith_gemini_pattern_analysis.sql`
+* SEKHMET retirement (2026-09-17) and its 16 days without output:
+  the deprecated-units table and causal-analysis ownership in
+  [plm-units/index](/system/plm-units/index.md).
+* Closures: magi-core#713 closed unmerged 2026-12-19 (GitHub PR state),
+  magi-knowledge#220 closed unmerged 2026-11-16, magi-knowledge#222 closed
+  unmerged 2026-12-08. Model-selection task: magi-core#756 (opened 2026-12-19).
 * Plan base: magi-knowledge#220 head `add40b26b5968851c975bda9d919ae8d556eedcd`.
 * Spec base: magi-knowledge main `4ab259105836273b4681a70663e3bff03f4f851f`.
 * Closed implementation: magi-core#713 head `4309420c1379250def36d8794070cb8a804c6eef`.
