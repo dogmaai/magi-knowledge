@@ -135,15 +135,20 @@ and the deprecated `fugu_sequential_patterns` structure.
 | analyzed_at | TIMESTAMP | Run time. |
 | run_status | STRING | `OK`, `FAILED` or `SKIPPED_NO_DATA`. Every run writes a row, failures included. |
 | error_message | STRING | Set when `run_status != 'OK'`. |
-| window_start / window_end | TIMESTAMP | Analyzed trade window. |
-| trade_count_win / trade_count_lose | INT64 | Trades analyzed. |
+| window_start | TIMESTAMP | Start of the analyzed trade window. |
+| window_end | TIMESTAMP | End of the analyzed trade window. |
+| trade_count_win | INT64 | WIN trades analyzed. |
+| trade_count_lose | INT64 | LOSE trades analyzed. |
 | full_analysis | STRING | Human-readable report. |
 | structured_analysis | JSON | `win_patterns`, `lose_patterns`, `causal_chains`, `regime_transitions`, `unit_summary` (keyed by `unit_name`, with `n` per unit). |
 | summary_japanese | STRING | Short summary for the notification. |
 | model_provider | STRING | Provider key. |
 | model_version | STRING | Served model reported by the API (for cohort attribution). |
 | reasoning_setting | STRING | Effort or thinking setting used, if any. |
-| prompt_tokens / cached_tokens / output_tokens / reasoning_tokens | INT64 | Usage as reported by the API. |
+| prompt_tokens | INT64 | Prompt tokens, as reported by the API. |
+| cached_tokens | INT64 | Cached prompt tokens, as reported by the API (0 if the API reports none). |
+| output_tokens | INT64 | Output tokens, as reported by the API. |
+| reasoning_tokens | INT64 | Reasoning tokens, as reported by the API (0 if the API reports none). |
 | attempts | INT64 | API attempts in this run, retries included. |
 | estimated_cost_usd | FLOAT64 | Cost of the run from published rates at run time, retries included. |
 | evaluation_run | BOOL | `true` for rows written during the [model selection](#model-selection) window. |
