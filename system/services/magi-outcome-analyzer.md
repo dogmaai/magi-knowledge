@@ -119,7 +119,7 @@ describe the code and deploy definition, not a check of the running job.
 |---|---|---|
 | Cloud Run job | `magi-outcome-analyzer` | A provider-neutral name. The retired `magi-fugu-analyzer`, the current `magi-gemini-analyzer` and the closed `magi-kimi-analyzer` proposal all tie the job name to a provider |
 | Provider / model | **Not selected** | See [Model selection](#model-selection) |
-| Schedule | Weekdays; time not decided | The current `magi-gemini-analyzer-daily` slot is `0 14 * * 1-5` UTC, before the US open, so it covers trades up to the previous close. Keeping that slot or moving after the same-day close is Jun's decision |
+| Schedule | Weekdays; time not decided | The current `magi-gemini-analyzer-daily` slot is `0 14 * * 1-5` UTC: 09:00 ET under EST (before the 09:30 open) and 10:00 ET under EDT (30 minutes after the open). It therefore covers trades resolved up to the previous close, plus, under EDT, any resolved in the first half hour. Keeping that slot or moving after the same-day close is Jun's decision |
 | Input | Last 90 days of live `trades` × `thoughts`, strictly ordered by timestamp | Same window as SEKHMET and the current job. SHADOW rows are excluded; confirm the filter at implementation |
 | API credential | A credential or spend cap **separate** from every live PLM unit | See [Guardrails](#guardrails). Record the secret name in [secrets-inventory](secrets-inventory.md) when it is chosen |
 | Output table | `outcome_analysis` (new, `magi_core`) | Creating a table is Jun's operation |
