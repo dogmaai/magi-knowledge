@@ -12,6 +12,26 @@
   magi-core's OKF drift check fail (a deployed job must map to a stable unit
   doc), so the daily pin bump has failed since 2026-12-09.
 
+## 2026-12-19 (Proposal: offline outcome analyzer, carried forward from #220)
+* **Jun's instruction (Claude session), not human-verified**: use the plan
+  from magi-knowledge#220 (closed unmerged 2026-11-16) as the base for
+  consolidating offline LLM trade-outcome analysis. magi-core#713 is closed
+  (its companion magi-knowledge#222 was closed on 2026-12-08).
+* **Docs**: new [magi-outcome-analyzer](system/services/magi-outcome-analyzer.md)
+  (draft, proposal only) and a row in `system/services/index.md`. Changes from
+  #220: the model is not selected and is chosen by a same-input comparison;
+  the API credential or budget is separate from live PLM units; the report
+  must have a named reader and decision; baseline facts were checked against
+  magi-core `0cc6ef7a1545f7f6d8c42403aedb29f6c50e3007`. The analyzer stays
+  an observer: no PLM prompt path, DAPHNE unchanged.
+* **Drift reported, not resolved**: magi-core defines
+  `vw_lilith_gemini_pattern_analysis` over `gemini_pattern_analysis`, which
+  is not described in the OKF; the current Gemini analyzer exits 0 without a
+  row on rate-limit exhaustion or empty output.
+* **Unchanged**: the stable MELCHIOR-1, gemini-pattern-analysis and
+  magi-core concepts, and the causal-analysis ownership table, stay as they
+  are until cutover. No GCP, table, deploy or PLM change.
+
 ## 2026-12-09 (Safety-first Claude review design)
 * **Decision and update by devin/cloud — not human-verified**: Jun chose the
   safety-first design for [Claude PR review (magi-knowledge)](COLLABORATION.md#claude-pr-review-magi-knowledge).
