@@ -79,6 +79,21 @@ its live deployment has not been verified by this document. The concept
 re-verified the content (including the 2026-10-28 SIMULATE/REAL condition)
 on 2026-10-31 and it returned to `stable`.
 
+> **Unverified update (2026-12-20, claude/cloud; not human-verified — the
+> frontmatter and the verified text above are unchanged):** magi-core#732
+> (merged 2026-11-23) returned the unit sessions to `TRD_ENV=SIMULATE` +
+> `ACCOUNT_TYPE=cash`. At magi-core `665c8ab`, `deploy.yml` declares exactly
+> that pair on six unit jobs (`magi-core-gemini`, `-kimi`, `-deepseek`,
+> `-openai`, `-qwen`, `-boreas`) and `ACCOUNT_TYPE=margin` nowhere, so the
+> effective account mode of those jobs is **cash** and the L0.5 cash guard
+> applies — consistent with the note in
+> [POSITION MANAGEMENT](/system/constitution/position-management.md), whose
+> evidence is now #732 rather than #631. The "seven declarations" that #679
+> changed to margin are not all present today (six jobs); which one is gone,
+> and whether margin is to return, was **not determined here** and is for
+> Jun to confirm. Live Cloud Run configuration was not inspected, and the
+> mapping table above describes the resolver, not what is deployed.
+
 # Intent
 
 Prompt-level statement of the rule the
