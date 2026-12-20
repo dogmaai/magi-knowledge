@@ -18,7 +18,7 @@ on_fail: warn (JEV_MODE=shadow) / block (JEV_MODE=enforce)
 
 > **JEV 2.0.0 proposal (2026-12-20, GPT/Codex; not human-verified).**
 > This revision documents [magi-core#766](https://github.com/dogmaai/magi-core/pull/766),
-> implementation `4a9bafd65b5ae6889ab730b8a24acf939fee5eb1`, based on magi-core
+> implementation `638cab5dd5887c14a342a36c415905d0f22b381c`, based on magi-core
 > `9206041e1bf6c7310adac816b53ac93f15b7eba9`, against OKF
 > `c69e1ff81e456adb7536fb9dfd7b9d8bc4cefce4`. The retained human verification
 > entries cover the earlier revision, not these changes. The user requested
@@ -61,7 +61,7 @@ belong to L1.6/L2.6/L2.7.
 | `JEV_THOUGHT_ACTION_UNSUPPORTED` | analysis action missing/blank or outside {BUY, SELL, HOLD} | block |
 | `JEV_THOUGHT_ACTION_MISMATCH` | BUY↔sell / SELL↔buy | block |
 | `JEV_REASONING_THIN` | analysis reasoning below minimum length | block |
-| `JEV_ANALYSIS_BAD_TIMESTAMP` | analysis timestamp missing, invalid, negative, or later than evaluation time | block |
+| `JEV_ANALYSIS_BAD_TIMESTAMP` | analysis timestamp missing, invalid, negative, or more than 5 s after evaluation time | block |
 | `JEV_CONFIDENCE_EXTREME` | confidence ≥ 0.99 (uncalibrated certainty) | escalate |
 | `JEV_THOUGHT_ID_MISMATCH` | echoed thought_id ≠ session registry | escalate |
 | `JEV_ANALYSIS_STALE` | analysis older than `JEV_MAX_ANALYSIS_AGE_MS` | escalate |
@@ -92,8 +92,10 @@ through 86,400,000 ms (24 h). Values above that ceiling fall back to the
 unchanged 30-minute default, as do invalid values. This ceiling is a new
 reviewable policy choice, not a previously human-verified limit. Exact
 cutoff age remains valid; an older analysis escalates. Timestamp comparison
-uses the same captured evaluation instant as the audit event. No future-time
-tolerance is added: a timestamp even 1 ms ahead is invalid. Numeric strings
+uses the same captured evaluation instant as the audit event. A fixed 5 s
+future-time tolerance accommodates small wall-clock corrections: exactly
+5 s ahead is valid; anything further ahead is invalid. The tolerance is
+also a new reviewable choice. Numeric strings
 remain accepted; missing, blank, boolean and container timestamps do not.
 
 If the validator itself throws, the policy follows the L0 degraded
@@ -142,7 +144,8 @@ Fields are `validator_version` (`2.0.0`), `evaluated_at` (UTC ISO timestamp),
 `max_analysis_age_ms`, `reduces_risk`, and `blocked`, plus Cloud Logging
 `severity` and a short `message`. Missing lineage identifiers and unknown
 risk reduction are null. `analysis_age_ms` is null for an unparseable
-timestamp and can be negative for a future timestamp, which is rejected.
+timestamp and can be negative for a future timestamp. Values down to
+-5,000 ms are accepted; a timestamp further ahead is rejected.
 No full reasoning, order reason, raw confidence or exception text is put
 in this JSON event. `blocked` describes JEV's decision, not the outcome of
 later guards or the broker; a shadow BLOCK verdict has `blocked=false`.

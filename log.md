@@ -6,14 +6,15 @@
   `9206041e1bf6c7310adac816b53ac93f15b7eba9`, using OKF
   `c69e1ff81e456adb7536fb9dfd7b9d8bc4cefce4`.
   Implementation: [magi-core#766](https://github.com/dogmaai/magi-core/pull/766)
-  at `4a9bafd65b5ae6889ab730b8a24acf939fee5eb1`.
+  at `638cab5dd5887c14a342a36c415905d0f22b381c`.
 * [JEV](system/guards/jev.md) becomes **draft** for the proposed new check
   semantics and structured audit. Old human verification is retained as
   historical evidence; GPT/Codex does not attest a new human review.
 * Reject coerced confidence/quantity, missing analysis action/symbol and
   invalid/future timestamps. Keep numeric strings. Propose a 24 h maximum
   analysis-age setting; invalid/over-limit values use the existing 30 min
-  default. This new ceiling and zero future-time tolerance are review items.
+  default. This new ceiling and a fixed 5 s future-time tolerance are review
+  items; the tolerance accommodates small wall-clock corrections.
 * Add one structured JSON event per JEV evaluation, including PASS and
   internal ERROR, with lineage, mode, codes, age, version and actual JEV
   blocking decision. Internal errors attempt the existing thoughts journal;
