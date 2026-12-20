@@ -322,12 +322,29 @@ posted for the head) do not trigger the notice.
 
 - Enabled with the Mistral step: `magi-knowledge`, `magi-moni`, `magi-moomoo`,
   `magi-price-tracker`, `magi-core`.
-- In `magi-core`, the Mistral step is an OKF drift check only, since
-  magi-core#701. It reports `ドリフト`, `OKF未定義` or `問題なし` against OKF
-  docs selected from the identifiers in the changed lines, and a generated
-  footer names every doc and file it did not check. It does no general code
-  review, and it posts a notice without calling Mistral when no OKF doc
-  applies. The other repositories keep the general review for now.
+- **OKF checks only, in every repository (2026-12-20, Jun's decision).**
+  The Mistral step does no general code review anywhere; bugs, security,
+  performance, naming, style and missing tests are out of its scope unless
+  they contradict the OKF.
+  - `magi-core` (since magi-core#701), `magi-moni`, `magi-moomoo` and
+    `magi-price-tracker` run the **OKF drift check**. It reports
+    `ドリフト`, `OKF未定義` or `問題なし` against OKF docs selected from the
+    identifiers in the changed lines, and a generated footer names every doc
+    and file it did not check. It posts a notice without calling Mistral
+    when no OKF doc applies or the OKF could not be read. `magi-core` reads
+    its pinned `vendor/magi-knowledge`. The other three have no pin: each
+    review shallow-clones `magi-knowledge` main, checking out `system/` and
+    the root documents only (never `_lilith_safe/`), names that revision in
+    the footer as `OKF main`, and attaches the repository's own
+    `system/services/` concept first. The selection code is a copy of
+    magi-core's `scripts/okf-drift-context.cjs`; only its
+    collaboration-section table differs, so keep the copies in step.
+  - `magi-knowledge` runs the **OKF consistency check**: it reports `矛盾`
+    or `問題なし` for contradictions between the changed text and other
+    OKF documents, unchanged parts of the same document, or other changes in
+    the same PR. Besides the diff and the post-change changed `.md` files,
+    it attaches unchanged `system/` concepts selected from the identifiers in
+    the changed lines (never `_lilith_safe/`), and names them in the footer.
 - **Output length (2026-11-07, Jun's decision; [magi-core#704](https://github.com/dogmaai/magi-core/pull/704)):** in `magi-knowledge` and
   `magi-core`, the Mistral prompt caps the review at the five most
   important findings (any further ones are reported only as a count), each
@@ -336,8 +353,8 @@ posted for the head) do not trigger the notice.
   reports nits or writes summary / recommended-action sections. These are
   prompt instructions, not enforced truncation: `max_tokens` is unchanged,
   because lowering it would make it likelier that reasoning tokens cut a
-  review short. The `magi-moni`,
-  `magi-moomoo` and `magi-price-tracker` prompts are unchanged.
+  review short. Since 2026-12-20 the `magi-moni`, `magi-moomoo` and
+  `magi-price-tracker` prompts use the same output rules as `magi-core`.
 - **Section selection ([magi-core#702](https://github.com/dogmaai/magi-core/pull/702)):**
   in `magi-core` only, the Mistral OKF drift-check step additionally selects
   sections of the pinned `COLLABORATION.md` using the exhaustive table below.
@@ -397,6 +414,15 @@ spec documents selected by diff keywords (capped at 30,000 characters total,
 Jun confirmed on 2026-11-04 (magi-core#701) that selecting these docs by the
 table names, job names and similar identifiers in the changed lines is within
 "diff keywords". The caps are unchanged. Any further egress expansion still needs Jun's explicit decision.
+
+Jun approved on 2026-12-20 (Claude Duet, the plan to make every Mistral
+step an OKF check, including the wider data sent): `magi-moni`,
+`magi-moomoo` and `magi-price-tracker` may send excerpts of
+`magi-knowledge` main selected as above (the repository's own service
+concept plus identifier matches), and `magi-knowledge` may send excerpts of
+unchanged `system/` concepts selected by identifiers, each within the same
+caps (30,000 characters total, 6,000 per doc). `_lilith_safe/` content is
+never added. Anything beyond this still needs Jun's explicit decision.
 
 Jun explicitly approved on 2026-11-04 (ChatGPT conversation;
 [Codex-transcribed record](https://github.com/dogmaai/magi-knowledge/pull/206#issuecomment-6624671578))

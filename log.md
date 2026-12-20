@@ -1,5 +1,20 @@
 # Bundle Update Log
 
+## 2026-12-20 (Mistral review limited to OKF checks in every repository)
+* **Jun's decisions (2026-12-20, Claude Duet):** "全部ドリフト確認だけにする"
+  (03:45 UTC), "OKF内の矛盾だけ確認" for magi-knowledge itself (05:54 UTC),
+  and "この計画で進める" (08:00 UTC) for the plan, including sending OKF
+  excerpts to Mistral.
+* **Changes**: [COLLABORATION.md](COLLABORATION.md#automated-pr-review-bots)
+  now says the Mistral step is an OKF check in every repository and records
+  the egress approval. This PR switches the magi-knowledge Mistral step to an
+  OKF consistency check (`scripts/okf-drift-context.cjs` copied from
+  magi-core 665c8ab, `max_tokens` 16000 → 24000 after a review on
+  magi-knowledge#261 ended with no text). Companion PRs switch magi-moni,
+  magi-moomoo and magi-price-tracker to the drift check.
+* **Unchanged**: model (`mistral-large-4`), the failure notice, the
+  review-is-reference-only rule and the independent-review requirement.
+
 ## 2026-12-20 (sync to magi-core#731 / #732 / #734 / #735 — draft, awaiting Jun)
 * **Draft by claude/cloud — not human-verified.** First read against
   magi-core `63888b2` (2026-11-25), re-checked 2026-12-20 against
