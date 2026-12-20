@@ -366,7 +366,15 @@ posted for the head) do not trigger the notice.
   | `scripts/okf-drift-context.cjs` | `Automated PR review bots` |
   | `.github/workflows/claude-review.yml` | `Claude PR review (magi-core)` |
 
-  No path outside this table selects collaboration sections; this includes
+  Since 2026-12-20 the copies of this selection in `magi-moni`,
+  `magi-moomoo` and `magi-price-tracker` use the first two rows only (they
+  have no Claude review workflow) and read `COLLABORATION.md` from
+  `magi-knowledge` main. The `magi-knowledge` copy adds
+  `.github/workflows/claude-review.yml` → `Claude PR review (magi-knowledge)`,
+  and skips section selection when the PR itself changes `COLLABORATION.md`,
+  whose post-change text is already attached.
+
+  No path outside these tables selects collaboration sections; this includes
   other scripts and workflows such as `deploy.yml`. Sections split at `##`
   and `###`, ignoring code-block headings. If multiple paths select the same
   section, it is attached once, ahead of identifier-selected docs. Identifier
