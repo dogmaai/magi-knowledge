@@ -1,5 +1,25 @@
 # Bundle Update Log
 
+## 2026-12-20 (JEV review follow-up — bound shadow ERROR journal volume)
+* Source: ChatGPT request "レビューを確認して費用に応じて修正して", transcribed
+  by GPT/Codex. This is an implementation request, not human verification of
+  this resulting revision. The JEV specification remains draft.
+  Implementation: magi-core#766 at
+  `aacff681cba2fa21a3af595d4423a438e5483fb4`.
+* Keep one structured event for every evaluation, but limit the additional
+  shadow ERROR thoughts journal to one attempt per unit/session per process
+  per 5 minutes. Failed writes also consume the budget. Use a monotonic clock
+  and a bounded 256-key cache; restarts/evictions reset budgets. Enforce and
+  ordinary non-PASS journals keep their existing behaviour.
+* Expose attempted/suppressed journaling in the JSON event so error counts
+  are retained. The mocked 100-error burst retains 100 verdicts and makes
+  1 additional guard-journal attempt rather than 100. This is an operation
+  count comparison, not measured production bill savings.
+* Skip JEV's diagnostic broker risk lookup in shadow, where it cannot change
+  the decision. Keep the 30 min fallback for invalid/over-24h settings, but
+  expose that fallback explicitly in the structured event. No trading-mode,
+  deployment, new LLM API, new job or new table change.
+
 ## 2026-12-20 (JEV 2.0.0 upgrade proposal — GPT/Codex)
 * Jun requested the investigated JEV upgrade in the ChatGPT conversation
   ("このままアップデートして欲しい"). Implementation is based on magi-core
