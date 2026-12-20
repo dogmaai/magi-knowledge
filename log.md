@@ -7,7 +7,7 @@
 * [secrets-inventory](system/services/secrets-inventory.md): the
   `GRAFANA_ML_API_TOKEN` row now records no reader (`lib/grafana-ml.js` gone
   since `553e4cb`; #763 removes the `lib/secrets.js` export and the skill
-  lines). The `GRAFANA_SA_TOKEN` row also drops the deleted `lib/grafana-ml.js`. Checked with `git grep` in magi-core (#763 head `576ec3a`),
+  lines). The `GRAFANA_SA_TOKEN` row also drops the deleted `lib/grafana-ml.js` and the retired LILITH job (only `magi-tiala-host-monitor` binds it in `deploy.yml`). Checked with `git grep` in magi-core (#763 head `576ec3a`),
   magi-moni, magi-moomoo, magi-price-tracker and magi-knowledge. The
   follow-up to bind it to the LILITH job is dropped, and the
   `GRAFANA_ML_TOKEN` alias follow-up is done by #763. The Secret Manager and
