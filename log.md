@@ -1,5 +1,29 @@
 # Bundle Update Log
 
+## 2026-12-20 (JEV 2.0.0 upgrade proposal — GPT/Codex)
+* Jun requested the investigated JEV upgrade in the ChatGPT conversation
+  ("このままアップデートして欲しい"). Implementation is based on magi-core
+  `9206041e1bf6c7310adac816b53ac93f15b7eba9`, using OKF
+  `c69e1ff81e456adb7536fb9dfd7b9d8bc4cefce4`.
+  Implementation: [magi-core#766](https://github.com/dogmaai/magi-core/pull/766)
+  at `4a9bafd65b5ae6889ab730b8a24acf939fee5eb1`.
+* [JEV](system/guards/jev.md) becomes **draft** for the proposed new check
+  semantics and structured audit. Old human verification is retained as
+  historical evidence; GPT/Codex does not attest a new human review.
+* Reject coerced confidence/quantity, missing analysis action/symbol and
+  invalid/future timestamps. Keep numeric strings. Propose a 24 h maximum
+  analysis-age setting; invalid/over-limit values use the existing 30 min
+  default. This new ceiling and zero future-time tolerance are review items.
+* Add one structured JSON event per JEV evaluation, including PASS and
+  internal ERROR, with lineage, mode, codes, age, version and actual JEV
+  blocking decision. Internal errors attempt the existing thoughts journal;
+  journal failures preserve shadow/enforce/exit decisions. No new table,
+  LLM API call, polling job or scheduler. Some audit storage volume grows.
+* The core PR keeps the existing OKF pin and default shadow mode.
+  No merge, deployment, enforce activation, production query,
+  order or live notification is performed by this task. Independent review
+  and Jun's final decisions remain required.
+
 ## 2026-12-20 (sync to magi-core#731 / #732 / #734 / #735 — draft, awaiting Jun)
 * **Draft by claude/cloud — not human-verified.** First read against
   magi-core `63888b2` (2026-11-25), re-checked 2026-12-20 against

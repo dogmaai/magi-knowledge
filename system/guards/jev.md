@@ -3,8 +3,8 @@ type: Guard Layer
 title: JEV Decision Validator
 description: Deterministic typed validator on the place_order path — cross-checks the order against the session's linked log_analysis before the shadow/broker path. Not an LLM.
 lilith_safe: false
-status: stable
-generated: { by: devin/local, at: 2026-10-03T00:00:00Z }
+status: draft
+generated: { by: gpt/codex, at: 2026-12-20T08:39:13Z }
 verified: [{ by: human:jun, at: 2026-09-22T01:09:00Z }, { by: human:jun, at: 2026-10-20T10:11:00Z }]
 stale_after: 2027-04-18T10:11:00Z
 tags: [guard, jev, validation, decision-integrity]
@@ -15,6 +15,15 @@ on_fail: warn (JEV_MODE=shadow) / block (JEV_MODE=enforce)
 > Implemented in `magi-core` (#480, #485). `JEV_MODE=shadow` (default)
 > records verdicts without stopping orders; enforcement requires a separate
 > change, Jun approval, and independent review.
+
+> **JEV 2.0.0 proposal (2026-12-20, GPT/Codex; not human-verified).**
+> This revision documents [magi-core#766](https://github.com/dogmaai/magi-core/pull/766),
+> implementation `4a9bafd65b5ae6889ab730b8a24acf939fee5eb1`, based on magi-core
+> `9206041e1bf6c7310adac816b53ac93f15b7eba9`, against OKF
+> `c69e1ff81e456adb7536fb9dfd7b9d8bc4cefce4`. The retained human verification
+> entries cover the earlier revision, not these changes. The user requested
+> the upgrade; this is not a record of Jun having reviewed the resulting
+> implementation. No deployment or mode activation has been performed.
 
 # Purpose
 
@@ -43,16 +52,16 @@ belong to L1.6/L2.6/L2.7.
 |---|---|---|
 | `JEV_SCHEMA_SYMBOL` | symbol format | block |
 | `JEV_SCHEMA_SIDE` | side ∈ {buy, sell} | block |
-| `JEV_SCHEMA_QTY` | qty finite and > 0 | block |
+| `JEV_SCHEMA_QTY` | qty finite and > 0; number or non-empty numeric string, never boolean/container | block |
 | `JEV_SCHEMA_REASON` | reason present and non-trivial | block |
-| `JEV_CONFIDENCE_INVALID` | confidence finite within [0,1] | block |
+| `JEV_CONFIDENCE_INVALID` | confidence finite within [0,1]; reject missing/null/blank/boolean/container values before numeric conversion | block |
 | `JEV_THOUGHT_MISSING` | no linked log_analysis for the symbol | block |
-| `JEV_THOUGHT_SYMBOL_MISMATCH` | analysis symbol ≠ order symbol | block |
+| `JEV_THOUGHT_SYMBOL_MISMATCH` | analysis symbol missing or ≠ order symbol | block |
 | `JEV_THOUGHT_HOLD` | analysis action HOLD but an order was placed | block |
-| `JEV_THOUGHT_ACTION_UNSUPPORTED` | analysis action outside {BUY, SELL, HOLD} | block |
+| `JEV_THOUGHT_ACTION_UNSUPPORTED` | analysis action missing/blank or outside {BUY, SELL, HOLD} | block |
 | `JEV_THOUGHT_ACTION_MISMATCH` | BUY↔sell / SELL↔buy | block |
 | `JEV_REASONING_THIN` | analysis reasoning below minimum length | block |
-| `JEV_ANALYSIS_BAD_TIMESTAMP` | analysis timestamp missing or invalid | block |
+| `JEV_ANALYSIS_BAD_TIMESTAMP` | analysis timestamp missing, invalid, negative, or later than evaluation time | block |
 | `JEV_CONFIDENCE_EXTREME` | confidence ≥ 0.99 (uncalibrated certainty) | escalate |
 | `JEV_THOUGHT_ID_MISMATCH` | echoed thought_id ≠ session registry | escalate |
 | `JEV_ANALYSIS_STALE` | analysis older than `JEV_MAX_ANALYSIS_AGE_MS` | escalate |
@@ -77,6 +86,15 @@ Verdict precedence: `BLOCK` > `ESCALATE` > `PASS`.
 
 Tunables: `JEV_MIN_REASONING_LEN` (20), `JEV_MIN_REASON_LEN` (4),
 `JEV_MAX_ANALYSIS_AGE_MS` (30 min).
+
+**Proposed bounds:** `JEV_MAX_ANALYSIS_AGE_MS` accepts values from zero
+through 86,400,000 ms (24 h). Values above that ceiling fall back to the
+unchanged 30-minute default, as do invalid values. This ceiling is a new
+reviewable policy choice, not a previously human-verified limit. Exact
+cutoff age remains valid; an older analysis escalates. Timestamp comparison
+uses the same captured evaluation instant as the audit event. No future-time
+tolerance is added: a timestamp even 1 ms ahead is invalid. Numeric strings
+remain accepted; missing, blank, boolean and container timestamps do not.
 
 If the validator itself throws, the policy follows the L0 degraded
 principle: risk-reducing orders pass, risk-increasing orders are blocked in
@@ -109,6 +127,49 @@ console only so the table is not flooded with uninformative rows. Shadow-mode
 evaluation uses these rows to measure false-positive rates before
 enforcement.
 
+## Proposed structured audit (2.0.0)
+
+Every invocation that reaches JEV with mode other than `off` emits exactly
+one JSON console event with `event=jev_verdict`, including PASS. This replaces
+the old plain-text PASS line. The pure `buildJevAuditRecord()` helper performs
+no I/O; the caller in `src/llm.js` writes the event. Cloud Run may ingest it
+as structured Cloud Logging data; actual ingestion and retention have not
+been verified by this change.
+
+Fields are `validator_version` (`2.0.0`), `evaluated_at` (UTC ISO timestamp),
+`session_id`, `unit_name`, `decision_id`, `thought_id`, `symbol`, `side`,
+`mode`, `verdict`, `violation_codes`, `analysis_age_ms`,
+`max_analysis_age_ms`, `reduces_risk`, and `blocked`, plus Cloud Logging
+`severity` and a short `message`. Missing lineage identifiers and unknown
+risk reduction are null. `analysis_age_ms` is null for an unparseable
+timestamp and can be negative for a future timestamp, which is rejected.
+No full reasoning, order reason, raw confidence or exception text is put
+in this JSON event. `blocked` describes JEV's decision, not the outcome of
+later guards or the broker; a shadow BLOCK verdict has `blocked=false`.
+
+The three normal verdicts remain PASS/BLOCK/ESCALATE. An internal exception
+uses audit verdict `ERROR`, severity ERROR and
+`violation_codes=[JEV_VALIDATOR_ERROR]`; it is not a fourth trading verdict.
+It also attempts the existing thoughts journal path: WARN_ONLY in shadow,
+BLOCKED for an enforce risk increase, WARN_ONLY for an enforce risk reduction.
+Shadow still skips operator notification. A journal exception is logged and
+does not change those allow/block decisions or prevent an exit.
+
+PASS does not add a thoughts row. There is no new BigQuery table, LLM call,
+polling job, scheduler or metric deployment. Non-PASS adds one structured
+console event alongside the existing guard journal; rare shadow validator
+errors now attempt a thoughts row as well. Log volume/storage can therefore
+increase even though LLM API usage does not.
+
+For read-only operational verification, filter Cloud Logging on
+`jsonPayload.event="jev_verdict"`, then group by mode, unit, verdict and
+violation code. Retries are separate evaluations and do not represent unique
+orders. Neither missing WARN_ONLY rows (PASS is not in thoughts) nor absent
+JEV events (an earlier guard may have rejected the request, or mode may be
+off) alone proves that JEV is stopped. Check executions/configuration and
+earlier guard logs as well. These queries are follow-up verification; no
+live log read or false-positive-rate measurement was performed here.
+
 # Constitution basis
 
 * [CONFIDENCE CALIBRATION](/system/constitution/confidence-calibration.md) —
@@ -137,14 +198,11 @@ deployed 2026-09-18 in `JEV_MODE=shadow`; first verdicts expected with the
 2026-09-21 session batch). These are known gaps or candidates, not
 spec-code violations:
 
-* **Medium** — In `shadow` mode a `validateDecision` exception journals to
-  console only — no [`thoughts`](/system/echidna-tables/thoughts.md) row — so
-  shadow-period evaluation cannot count validator failures. Candidate: emit a
-  WARN_ONLY guard-block row on validator error.
-* **Medium** — `JEV_MAX_ANALYSIS_AGE_MS` has no upper bound; a misconfigured
-  huge value silently disables `JEV_ANALYSIS_STALE`. Candidate: sanity ceiling.
-* **Low** — An analysis `ts` in the future yields a negative age and passes
-  `JEV_ANALYSIS_STALE`. Candidate: bound negative age.
+* **Addressed by the 2.0.0 proposal, pending independent/human review** —
+  shadow validator-error journaling, a 24 h analysis-age setting ceiling,
+  future/invalid timestamp rejection, strict confidence/quantity inputs and
+  required analysis action/symbol. Existing numeric-string compatibility is
+  retained. These are source/test results, not proof of production operation.
 * **Resolved 2026-09-21** — First shadow data (45 evaluations across the
   Monday session batch): 36 PASS, 9 non-PASS `WARN_ONLY` rows, 0 validator
   errors, 0 enforce leaks. All 9 violations were exit orders: 4×
@@ -153,15 +211,17 @@ spec-code violations:
   analysis, plus re-orders after a consumed analysis — correct
   anti-reuse). Jun decision: exits are never JEV-blocked → carve-out
   implemented in `magi-core#485`.
-* **High** — Integration coverage: partially addressed —
+* **High** — Integration coverage before 2.0.0: partially addressed —
   `llm-place-order.test.js` now covers the enforce reject, the exit
   carve-out journaling, and lookup fail-closed (`magi-core#485`);
-  remaining wiring paths still untested. Required before any
-  `JEV_MODE=enforce` proposal (Phase 2 gate).
-* **Awaiting Jun decision** — Candidate spec additions raised in review, not
-  implemented: a richer typed verdict record (`analysis_age_ms`, per-check
-  `checks` map, `validator_version`, `evaluated_at`) and a
-  position-consistency check. (The risk-reducing input was resolved
+  2.0.0 adds default-shadow nonblocking checks, PASS and SHADOW audit wiring,
+  off/earlier-guard exclusion, validator exceptions and journal-failure policy
+  tests. Actual runtime logs, false positives and remaining failure paths
+  still need evaluation before any `JEV_MODE=enforce` proposal (Phase 2 gate).
+* **Partially addressed in the 2.0.0 proposal** — `analysis_age_ms`,
+  `validator_version` and `evaluated_at` are now in the JSON audit event.
+  A per-check `checks` map and a position-consistency check remain candidate
+  additions awaiting Jun decision. (The risk-reducing input was resolved
   2026-09-21 — handled in the enforce path via live-position
   `isIncreasingExposure`, not as a validator input.)
 
