@@ -21,15 +21,18 @@
   deployment, new LLM API, new job or new table change.
 
 ## 2026-12-20 (JEV 2.0.0 upgrade proposal — GPT/Codex)
-* Jun requested the investigated JEV upgrade in the ChatGPT conversation
-  ("このままアップデートして欲しい"). Implementation is based on magi-core
+* Source: ChatGPT user instruction (2026-12-20), transcribed by GPT/Codex:
+  "このままアップデートして欲しい". This records the work request, not human
+  verification of this resulting revision. Implementation is based on magi-core
   `9206041e1bf6c7310adac816b53ac93f15b7eba9`, using OKF
   `c69e1ff81e456adb7536fb9dfd7b9d8bc4cefce4`.
-  Implementation: [magi-core#766](https://github.com/dogmaai/magi-core/pull/766)
-  at `638cab5dd5887c14a342a36c415905d0f22b381c`.
+  Initial implementation: [magi-core#766](https://github.com/dogmaai/magi-core/pull/766)
+  at `638cab5dd5887c14a342a36c415905d0f22b381c` (historical revision).
+  The review follow-up above records the current head `aacff681...`.
 * [JEV](system/guards/jev.md) becomes **draft** for the proposed new check
-  semantics and structured audit. Old human verification is retained as
-  historical evidence; GPT/Codex does not attest a new human review.
+  semantics and structured audit. Old human verification is retained in
+  prose as historical evidence; the current draft has no `verified` field.
+  GPT/Codex does not attest a new human review.
 * Reject coerced confidence/quantity, missing analysis action/symbol and
   invalid/future timestamps. Keep numeric strings. Propose a 24 h maximum
   analysis-age setting; invalid/over-limit values use the existing 30 min

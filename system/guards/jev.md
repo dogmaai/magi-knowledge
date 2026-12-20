@@ -5,7 +5,6 @@ description: Deterministic typed validator on the place_order path — cross-che
 lilith_safe: false
 status: draft
 generated: { by: gpt/codex, at: 2026-12-20T09:12:56Z }
-verified: [{ by: human:jun, at: 2026-09-22T01:09:00Z }, { by: human:jun, at: 2026-10-20T10:11:00Z }]
 stale_after: 2027-04-18T10:11:00Z
 tags: [guard, jev, validation, decision-integrity]
 layer: JEV
@@ -20,8 +19,11 @@ on_fail: warn (JEV_MODE=shadow) / block (JEV_MODE=enforce)
 > This revision documents [magi-core#766](https://github.com/dogmaai/magi-core/pull/766),
 > implementation `aacff681cba2fa21a3af595d4423a438e5483fb4`, based on magi-core
 > `9206041e1bf6c7310adac816b53ac93f15b7eba9`, against OKF
-> `c69e1ff81e456adb7536fb9dfd7b9d8bc4cefce4`. The retained human verification
-> entries cover the earlier revision, not these changes. The user requested
+> `c69e1ff81e456adb7536fb9dfd7b9d8bc4cefce4`. That baseline was verified by
+> human:jun at 2026-09-22T01:09:00Z and 2026-10-20T10:11:00Z. Those are
+> historical records, not verification of this proposal; the current draft
+> intentionally has no `verified` entry. Its existing `stale_after` deadline
+> is retained, not a new verification date. The user requested
 > the upgrade; this is not a record of Jun having reviewed the resulting
 > implementation. No deployment or mode activation has been performed.
 
@@ -61,7 +63,7 @@ belong to L1.6/L2.6/L2.7.
 | `JEV_THOUGHT_ACTION_UNSUPPORTED` | analysis action missing/blank or outside {BUY, SELL, HOLD} | block |
 | `JEV_THOUGHT_ACTION_MISMATCH` | BUY↔sell / SELL↔buy | block |
 | `JEV_REASONING_THIN` | analysis reasoning below minimum length | block |
-| `JEV_ANALYSIS_BAD_TIMESTAMP` | analysis timestamp missing, invalid, negative, or more than 5 s after evaluation time | block |
+| `JEV_ANALYSIS_BAD_TIMESTAMP` | epoch timestamp `ts` missing/invalid, `ts < 0`, or `ts > evaluation_time + 5000 ms` | block |
 | `JEV_CONFIDENCE_EXTREME` | confidence ≥ 0.99 (uncalibrated certainty) | escalate |
 | `JEV_THOUGHT_ID_MISMATCH` | echoed thought_id ≠ session registry | escalate |
 | `JEV_ANALYSIS_STALE` | analysis older than `JEV_MAX_ANALYSIS_AGE_MS` | escalate |
@@ -151,7 +153,8 @@ Fields are `validator_version` (`2.0.0`), `evaluated_at` (UTC ISO timestamp),
 `reduces_risk`, and `blocked`, plus Cloud Logging
 `severity` and a short `message`. Missing lineage identifiers and unknown
 risk reduction are null. `analysis_age_ms` is null for an unparseable
-timestamp and can be negative for a future timestamp. Values down to
+timestamp and equals `evaluation_time - analysis.ts`; this elapsed age,
+unlike the epoch timestamp itself, can be negative for a future timestamp. Values down to
 -5,000 ms are accepted; a timestamp further ahead is rejected.
 No full reasoning, order reason, raw confidence or exception text is put
 in this JSON event. `blocked` describes JEV's decision, not the outcome of
