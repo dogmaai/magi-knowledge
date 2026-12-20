@@ -1,5 +1,17 @@
 # Bundle Update Log
 
+## 2026-12-20 (Claude added to the collaboration ownership table)
+* **Jun's decision (2026-12-20 02:55 UTC, Claude Duet): "加える"** — answering
+  whether to add Claude to the [COLLABORATION.md](COLLABORATION.md#ownership)
+  ownership table. Claude already opened many magi-core and magi-knowledge PRs
+  and the magi-core handoff issues #744 and #757, but the table listed only
+  GPT/Codex, Devin, Antigravity and Jun. Adds a Claude row (overall project
+  management under Jun's direction, spec-vs-implementation checks, bounded
+  implementation, recording approved changes, the on-request `@claude review`
+  workflow; Claude is not the independent reviewer of its own implementation)
+  and names Claude in the document description. No change to review
+  independence, deploy rules or any workflow; Claude's automated PR reviews stay reference information only.
+
 ## 2026-12-19 (QWEN back to stable)
 * **Jun's decision (2026-12-19 07:18 UTC, Claude Duet): "Qwenは一つ止めたと思う。それであれば戻そう。"**
   [QWEN](system/plm-units/qwen.md) returns from `draft` to `stable`, with a
