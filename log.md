@@ -1,5 +1,47 @@
 # Bundle Update Log
 
+## 2026-12-20 (sync to magi-core#731 / #732 / #734 / #735 — draft, awaiting Jun)
+* **Draft by claude/cloud — not human-verified.** First read against
+  magi-core `63888b2` (2026-11-25), re-checked 2026-12-20 against
+  `665c8ab` (main; includes #731 `133fd97`, #732, #734, #735): the reservation
+  code, `deploy.yml` (no `L15_*` / `MOOMOO_URL_FALLBACK`; six unit jobs
+  `SIMULATE` + `cash`, no `margin`) and the other cited files are unchanged
+  apart from the PANIC `failClosed` path already documented in
+  [L1.5](system/guards/l1-5.md). Nothing was deployed or queried in
+  production; whether the changes run in Cloud Run was not inspected.
+  magi-core's `vendor/magi-knowledge` pin is not touched here.
+* [L1.5](system/guards/l1-5.md): rebased onto the Jun-verified 2026-12-03
+  text (#249 / #250, which already covers the in-flight exposure stages).
+  Only an unverified *Supplement* section is added — option-B lifecycle table,
+  quantity bounds, 2-min PENDING window, 10-min TTL, 5 s
+  `FILL_REFLECTION_MARGIN_MS` (**unmeasured assumption**), env defaults, and a
+  wording note on the concurrent-position count. Frontmatter unchanged
+  (`stable`).
+* [magi-core](system/services/magi-core.md): unverified pointer section —
+  optional Firestore dependency, `L15_*` / `MOOMOO_URL_FALLBACK` variables,
+  #731 changes, #734 alerts; watchdog points to
+  [magi-watchdog](system/services/magi-watchdog.md) (#242) instead of
+  repeating it. Frontmatter unchanged.
+* [position_guard_evals](system/echidna-tables/position-guard-evals.md):
+  `outcome` gains `SHADOW_NO_ORDER`; `applied_stop_pct` is tighten-only
+  (-5% floor); position-guard failure reporting. → `draft`.
+* [service_endpoints](system/echidna-tables/service-endpoints.md):
+  magi-moomoo URL cache (10 min), failure back-off (60 s),
+  `MOOMOO_URL_FALLBACK` (https only, unset by default). → `draft`.
+* [trades](system/echidna-tables/trades.md) (already `draft`):
+  `price_confirmed` only on a final fill; unconfirmed rows may hold a
+  partial `qty` that the evaluator `MERGE` replaces on confirmation
+  (`T.price_confirmed = FALSE AND S.price_confirmed = TRUE`).
+* [position-management](system/constitution/position-management.md) and
+  [cash-account-constraint](system/constitution/cash-account-constraint.md):
+  unverified notes (frontmatter unchanged). The `ACCOUNT_TYPE=cash` evidence
+  moves from #631 to #732; the -5% floor is now code-enforced; and the
+  position-management / cash-account-constraint mismatch is reconciled as
+  "effective mode of the six deployed unit jobs is cash". **For Jun:** which
+  of #679's seven declarations is gone, and whether margin is to return.
+* #734 was already catalogued in
+  [thought-embeddings](system/echidna-tables/thought-embeddings.md).
+
 ## 2026-12-20 (Claude added to the collaboration ownership table)
 * **Jun's decision (2026-12-20 02:55 UTC, Claude Duet): "加える"** — answering
   whether to add Claude to the [COLLABORATION.md](COLLABORATION.md#ownership)
