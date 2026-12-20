@@ -1,7 +1,7 @@
 ---
 type: Workflow
 title: MAGI development collaboration
-description: Shared task ownership, handoff and review rules for GPT/Codex, Devin and Antigravity.
+description: Shared task ownership, handoff and review rules for GPT/Codex, Devin, Claude and Antigravity.
 lilith_safe: false
 tags: [workflow, collaboration, development, github]
 ---
@@ -34,6 +34,7 @@ API or a permissive app setting does not itself authorize a deployment.
 | GPT / Codex | Scope tasks, inspect specs and code, implement bounded changes with tests, review Devin PRs. |
 | Devin | Implement tasks needing its established environment or integrations, run cross-service verification, review GPT PRs. |
 | Antigravity | Architecture, local debugging and review, as in the existing workflow. |
+| Claude | Overall project management with Jun (Claude Duet / Claude Code sessions): track open work across repositories, check specification against implementation and report drift, implement bounded changes with tests, record approved changes in this bundle, and run the on-request `@claude review` PR reviews. |
 | Jun | Priorities, unresolved policy decisions, final approval and deployments under repository rules. |
 
 Assignments can change with access and task needs. Use one implementation
