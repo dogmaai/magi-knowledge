@@ -4,8 +4,7 @@ title: L1.6.EXIT Exit Order Gating (proposal)
 description: Proposed rules for MAGI's automatic exits — no exit order outside the US regular session, release of MAGI's own stale exit SELL that locks every share, a per-symbol exit lease, and the SIMULATE marketable-limit SELL.
 lilith_safe: false
 status: draft
-generated: { by: devin/cloud, at: 2026-12-20T08:24:47Z }
-verified: [{ by: devin/cloud, at: 2026-12-20T08:24:47Z }]
+generated: { by: devin/cloud, at: 2026-12-20T09:25:34Z }
 stale_after: 2027-06-14T10:00:00Z
 tags: [guard, l1.6, exit, market-hours, stop-loss, moomoo, position-guard]
 layer: L1.6.EXIT
@@ -77,7 +76,12 @@ were sold on 12-08 at about −8 % and −10 % instead of −5 %.
    - held by another process → guard: `DEFERRED` /
      `exit_lease_held`; PLM SELL: not sent (`blocked_by=exit_lease`);
    - store unreachable → the exit still goes out (the stop floor must not
-     depend on Firestore) but no stale cancel / re-send;
+     depend on Firestore) but no stale cancel / re-send. In this degraded
+    mode there is no cross-process exclusion: the remaining protection is
+    the broker's `can_sell_qty` accounting plus the L1.6 clamp, so racing
+    exits can still both be sent. That fail-open choice is deliberate —
+    Firestore must never be able to block the stop floor — but it is not
+    mutual exclusion;
    - lease disabled → stale cancel / re-send only when the bridge itself
      reports `trd_env=SIMULATE`; an unset, wrong, or unreadable caller-side
      `TRD_ENV` never permits it, and a bridge-reported REAL account fails closed.

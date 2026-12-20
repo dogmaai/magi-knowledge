@@ -23,7 +23,6 @@ historical blocks already live in `thoughts`, so nothing is lost.
 | [L0.9](l0-9.md) | HOLD / zero-quantity | Reject missing or non-positive quantities | block | risk-control |
 | [L1](l1.md) | Data Validation (データ検証層) | Required params present and valid | block | risk-control |
 | [L1.6](l1-6.md) | Sellable Quantity | Clamp exit SELL to `can_sell_qty` | block or clamp | risk-control |
-| [L1.6.EXIT](l1-6-exit.md) — draft proposal | Exit Order Gating | Automatic exits (`checkAndClosePositions`): regular session only, stale MAGI exit SELL cancel/re-send, per-symbol exit lease | defer (`DEFERRED`) | risk-control |
 | [L2.6/L2.7](l2.md) | Entry Sizing | Confidence-band and short-entry sizing (warn-only) | warn | statistical-gate |
 | [L3](l3.md) | Symbol Exclusion | Symbol on `L3_EXCLUDED_SYMBOLS` (optuna_params) | block BUY (opt-in warn via `L3_WARN_ONLY=true`) | statistical-gate |
 | [L1.5](l1-5.md) | Position Sizing (Hard Limit) | Max concurrent positions; max position % | block | risk-control |
@@ -44,6 +43,14 @@ halts every unit, including
 [jev.md](jev.md)). The shadow-mode short circuit
 then applies `isConfiguredShadowMode()` and `recordShadowOrder()`; units in
 `TRADE_MODE=SHADOW` (MELCHIOR-1) never reach L-1 or below.
+
+# Draft proposals outside the active pipeline
+
+* [L1.6.EXIT](l1-6-exit.md) — proposed automatic-exit gating
+  (`checkAndClosePositions`): regular session only, stale MAGI exit SELL
+  cancel/re-send, and a per-symbol exit lease. It is a draft proposal, not
+  a trade tool-call layer, and is not part of the execution-order table
+  until Jun verifies it and the implementation is deployed.
 
 # Classes
 
