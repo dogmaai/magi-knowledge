@@ -1,0 +1,342 @@
+name: Claude PR review
+
+# PR に `@claude review` とコメントしたときだけ Claude（claude-code-base-action）が
+# OKF 準拠の独立レビューをコメントとして投稿する（手動依頼。PR の作成・push では
+# 起動しない — magi-core での 2026-10-30 Jun 決定を踏襲）。approve はしない
+# （最終判断は Jun）。
+# 外部送信: `_lilith_safe/` と `.git` を除いた PR head の作業コピー、PR diff、
+# base の root 文書、PR メタデータと既存のレビュー・コメントが Anthropic に送られうる。
+# magi-knowledge への拡張は 2026-12-08 に Jun が決定。ただし `_lilith_safe/` は
+# 今回の承認範囲外とし、差分が `_lilith_safe/` に触れる PR では起動しない。
+# 2026-12-09 の Jun 決定により、Claude には shell / git / gh / npm / probe
+# / Write / Edit を許可しない。レビューは静的解析と外部実行済み gate の exit code に限定する。
+# reviewer instructions も PR head ではなく workflow revision から読み、prompt 変更の自己審査を防ぐ。
+# このレビューは auto-review.yml の Mistral レビューと同じく参考情報であり、
+# COLLABORATION.md の独立レビュー要件を単独では満たさない。
+# 認証: GitHub secret CLAUDE_CODE_OAUTH_TOKEN（Jun の Claude サブスクに紐づく
+# `claude setup-token` のトークン。正本は Secret Manager の
+# CLAUDE_CODE_OAUTH_TOKEN_PR_REVIEW）。API 従量課金ではなくサブスク枠を消費する。
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # concurrency は job レベルに置く。workflow レベルだと `if` で弾かれる普通の
+    # コメントでも同じ group の実行中レビューがキャンセルされてしまう。
+    # 受理されたレビュー依頼どうしでは、新しい依頼が古い実行を置き換える。
+    concurrency:
+      group: claude-review-${{ github.event.issue.number }}
+      cancel-in-progress: true
+    # PR 上のコメントで、`@claude review` を含み、書き込み権限のある人間が書いたものだけ。
+    # 自分自身（github-actions[bot]）や他ボットのコメントでは起動しない。
+    if: >-
+      github.event.issue.pull_request &&
+      contains(github.event.comment.body, '@claude review') &&
+      github.event.comment.user.type != 'Bot' &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    steps:
+      - name: Resolve PR, check token and LILITH scope
+        id: pr
+        env:
+          HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+        run: |
+          if [ "${HAS_TOKEN}" != "true" ]; then
+            echo "::notice::CLAUDE_CODE_OAUTH_TOKEN not set — skipping Claude review"
+            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          pr_json="$(gh api "repos/${REPO}/pulls/${PR}")"
+          printf '%s\n' "$pr_json" > /tmp/magi-claude-pr-initial.json
+          head_repo="$(jq -r '.head.repo.full_name // ""' <<< "$pr_json")"
+          state="$(jq -r '.state' <<< "$pr_json")"
+          # fork からの PR ではレビューしない（secret を外部コードに触れさせない）。
+          if [ "${head_repo}" != "${REPO}" ] || [ "${state}" != "open" ]; then
+            echo "::notice::PR #${PR} is not an open same-repository PR — skipping"
+            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # `_lilith_safe/` は 2026-12-08 の拡張承認の範囲外。diff が触れる場合は
+          # レビューせず、別承認が必要であることを PR に残す。
+          files=/tmp/magi-claude-pr-files.txt
+          if ! gh api "repos/${REPO}/pulls/${PR}/files" --paginate \
+              --jq '.[] | .filename, (.previous_filename // empty)' > "$files"; then
+            echo "::error::failed to list PR files; refusing to open the LILITH boundary fail-open"
+            exit 1
+          fi
+          if grep -q '^_lilith_safe/' "$files"; then
+            echo "::notice::PR #${PR} touches _lilith_safe/ — skipping Claude review"
+            gh pr comment "${PR}" -R "${REPO}" --body 'Claude レビューは `_lilith_safe/` を含む PR では実行しません（Anthropic への送信範囲外）。この領域のレビューには別途 Jun の明示承認と workflow 変更が必要です。' || true
+            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          {
+            echo "skip=false"
+            echo "sha=$(jq -r '.head.sha' <<< "$pr_json")"
+            echo "base=$(jq -r '.base.ref' <<< "$pr_json")"
+            echo "base_sha=$(jq -r '.base.sha' <<< "$pr_json")"
+          } >> "$GITHUB_OUTPUT"
+          # 受付の目印（失敗してもレビューは続ける）。
+          gh api -X POST "repos/${REPO}/issues/comments/${COMMENT_ID}/reactions" \
+            -f content=eyes > /dev/null || true
+
+      - name: Checkout PR head
+        if: steps.pr.outputs.skip == 'false'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # gate 実行と context 生成のためだけに使い、Claude には渡さない。
+          # token の永続化はしない。履歴は不要なので浅い checkout にする。
+          ref: ${{ steps.pr.outputs.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Fetch PR context (read-only, outside Claude)
+        # Claude に gh / git を許可しない代わりに、PR メタデータ・diff・他ボットの
+        # レビュー・コメントをここで GET してファイルに置く。
+        if: steps.pr.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          BASE_SHA: ${{ steps.pr.outputs.base_sha }}
+          SHA: ${{ steps.pr.outputs.sha }}
+          WORKFLOW_SHA: ${{ github.sha }}
+        run: |
+          d=.claude-review-context
+          mkdir -p "$d/base"
+          cp /tmp/magi-claude-pr-initial.json "$d/pr.json"
+          gh api "repos/${REPO}/pulls/${PR}" \
+            -H "Accept: application/vnd.github.v3.diff" > "$d/pr.diff"
+          # diff が checkout 対象の pinned head/base に対応することを確認する。
+          # force-push race で新しい差分が混入した場合は fail-closed にする。
+          current_pr="$(gh api "repos/${REPO}/pulls/${PR}")"
+          if [ "$(jq -r '.head.sha' <<< "$current_pr")" != "${SHA}" ] || \
+             [ "$(jq -r '.base.sha' <<< "$current_pr")" != "${BASE_SHA}" ]; then
+            echo "::error::PR head/base moved while fetching review context; refusing stale or inconsistent context"
+            exit 1
+          fi
+          gh api "repos/${REPO}/pulls/${PR}/reviews" --paginate --jq '.[]' > "$d/reviews.jsonl"
+          gh api "repos/${REPO}/pulls/${PR}/comments" --paginate --jq '.[]' > "$d/review-comments.jsonl"
+          gh api "repos/${REPO}/issues/${PR}/comments" --paginate --jq '.[]' > "$d/issue-comments.jsonl"
+          # 仕様変更の循環正当化を避けるため、base 側 root 文書を読み取り専用で置く。
+          for path in index.md AGENTS.md README.md COLLABORATION.md log.md; do
+            encoded="$(jq -rn --arg v "$path" '$v|@uri')"
+            if ! gh api "repos/${REPO}/contents/${encoded}?ref=${BASE_SHA}" \
+                -H "Accept: application/vnd.github.raw" > "$d/base/${path}" 2>/dev/null; then
+              echo "unavailable at base ${BASE_SHA}" > "$d/base/${path}"
+            fi
+          done
+          # reviewer instructions は PR head ではなく、この workflow 実行に使われた
+          # default branch 側 revision から取る。PR が prompt 自身を変更しても、
+          # 変更後 prompt で自己審査しないため。取得できなければ fail-safe で止める。
+          encoded="$(jq -rn --arg v '.github/claude/pr-review-prompt.md' '$v|@uri')"
+          if ! gh api "repos/${REPO}/contents/${encoded}?ref=${WORKFLOW_SHA}" \
+              -H "Accept: application/vnd.github.raw" > "$d/reviewer-instructions.md"; then
+            echo "::error::reviewer instructions unavailable at workflow sha ${WORKFLOW_SHA}"
+            exit 1
+          fi
+          echo ".claude-review-context/" >> .git/info/exclude
+
+      - name: Create sanitized review workspace
+        if: steps.pr.outputs.skip == 'false'
+        run: |
+          # Claude の primary working directory を元 checkout とは分離する。
+          # `.git` が無いため git object 経由で `_lilith_safe/` を復元できず、
+          # PR-controlled な Claude/MCP/shell 設定も startup 経路に残らない。
+          workspace=/tmp/magi-claude-review-workspace
+          rm -rf "$workspace"
+          mkdir -p "$workspace"
+          tar \
+            --exclude='.git' \
+            --exclude='.gitmodules' \
+            --exclude='.claude' \
+            --exclude='.mcp.json' \
+            --exclude='.claude.json' \
+            --exclude='CLAUDE.md' \
+            --exclude='CLAUDE.local.md' \
+            --exclude='.husky' \
+            --exclude='.ripgreprc' \
+            --exclude='_lilith_safe' \
+            -cf - . | tar -xf - -C "$workspace"
+          # defense in depth: exclude 規則に依存せず明示確認する。symlink は
+          # working-directory 境界の外へ出る経路になりうるため review copy から除去する
+          # （この repo は symlink を使っていない。実行ではなく静的レビュー用の copy）。
+          find "$workspace" -type l -delete
+          rm -rf \
+            "$workspace/_lilith_safe" \
+            "$workspace/.claude" \
+            "$workspace/.husky"
+          rm -f \
+            "$workspace/.gitmodules" \
+            "$workspace/.mcp.json" \
+            "$workspace/.claude.json" \
+            "$workspace/CLAUDE.md" \
+            "$workspace/CLAUDE.local.md" \
+            "$workspace/.ripgreprc"
+          if [ -e "$workspace/.git" ] || [ -e "$workspace/_lilith_safe" ]; then
+            echo "::error::sanitized workspace still contains .git or _lilith_safe"
+            exit 1
+          fi
+
+      - name: Run full-tree OKF prechecks outside Claude
+        if: steps.pr.outputs.skip == 'false'
+        run: |
+          # `_lilith_safe/` を含むフルツリー必要な検査だけは Claude の外で実行する。
+          # sanitized copy 作成後に実行し、結果だけを review workspace に書く。PR-controlled
+          # gate script が checkout を変更しても Claude の copy には反映されない。
+          # context にはコマンドと exit code だけを残し、出力本文は置かない。
+          prechecks=/tmp/magi-claude-review-workspace/.claude-review-context/prechecks.txt
+          mkdir -p "$(dirname "$prechecks")"
+          out=/tmp/magi-okf-precheck-output.log
+          set +e
+          {
+            run_check() {
+              echo "\$ $*"
+              "$@" >"$out" 2>&1
+              rc=$?
+              echo "exit=$rc"
+            }
+            run_check timeout 120 python scripts/okf_lint.py
+            run_check timeout 120 python scripts/test_lilith_safe_loader.py
+            if [ -f scripts/test_okf_v02_conformance.py ]; then
+              run_check timeout 120 python scripts/test_okf_v02_conformance.py -q
+            fi
+            run_check timeout 120 python scripts/check_unit_detector_sync.py
+          } > "$prechecks"
+          rm -f "$out"
+          exit 0
+
+      - name: Build prompt
+        if: steps.pr.outputs.skip == 'false'
+        id: prompt
+        env:
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          SHA: ${{ steps.pr.outputs.sha }}
+          BASE: ${{ steps.pr.outputs.base }}
+          BASE_SHA: ${{ steps.pr.outputs.base_sha }}
+        run: |
+          {
+            echo 'text<<__CLAUDE_PROMPT_EOF__'
+            cat /tmp/magi-claude-review-workspace/.claude-review-context/reviewer-instructions.md
+            echo
+            echo '## CONTEXT'
+            echo "REPO=${REPO}"
+            echo "PR=${PR}"
+            echo "HEAD_SHA=${SHA}"
+            echo "BASE=${BASE}"
+            echo "BASE_SHA=${BASE_SHA}"
+            echo '__CLAUDE_PROMPT_EOF__'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Claude review
+        id: claude
+        if: steps.pr.outputs.skip == 'false'
+        # サブスクの利用上限に達すると失敗しうる。job は落とさず、下のステップで PR に知らせる。
+        continue-on-error: true
+        uses: anthropics/claude-code-action/base-action@58985842b834ed26087302ba27d07bc24ca8697a # v1.0.244
+        env:
+          # base-action はこのディレクトリを Claude の primary working directory にする。
+          # 元 checkout・`.git`・runner 上の他ファイルは working directory 外になる。
+          CLAUDE_WORKING_DIR: /tmp/magi-claude-review-workspace
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: ${{ steps.prompt.outputs.text }}
+          settings: |
+            {
+              "permissions": {
+                "blockReadsOutsideWorkingDirectories": true,
+                "disableBypassPermissionsMode": true,
+                "defaultMode": "default",
+                "deny": [
+                  "Bash",
+                  "WebFetch",
+                  "WebSearch",
+                  "Agent",
+                  "Task",
+                  "Write",
+                  "Edit",
+                  "NotebookEdit",
+                  "MultiEdit",
+                  "Read(.git/**)"
+                ]
+              }
+            }
+          # shell / git / gh / npm / probe は許可しない。利用可能な built-in tool を
+          # Read/Glob/Grep だけに制限し、Write/Edit も含めない。最終レビューは
+          # Claude の最終 assistant message として返させ、workflow が execution file から抽出する。
+          claude_args: |
+            --model claude-opus-4-5
+            --max-turns 45
+            --tools "Read,Glob,Grep"
+            --disallowedTools "mcp__*"
+            --disable-slash-commands
+
+      - name: Publish Claude review
+        if: steps.pr.outputs.skip == 'false' && steps.claude.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          # Claude に write tool を持たせないため、最終 assistant message を
+          # execution file から workflow 側で抽出して投稿する。
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          path = os.environ.get('EXECUTION_FILE', '')
+          out = Path('/tmp/magi-claude-review-comment.md')
+          text = ''
+          if path and Path(path).is_file():
+              try:
+                  messages = json.loads(Path(path).read_text())
+              except Exception:
+                  messages = []
+              last_text_parts = []
+              for msg in messages if isinstance(messages, list) else []:
+                  if not isinstance(msg, dict) or msg.get('type') != 'assistant':
+                      continue
+                  content = (msg.get('message') or {}).get('content', [])
+                  parts = []
+                  if isinstance(content, str):
+                      parts.append(content)
+                  elif isinstance(content, list):
+                      parts.extend(
+                          block.get('text', '')
+                          for block in content
+                          if isinstance(block, dict) and block.get('type') == 'text'
+                      )
+                  if parts:
+                      last_text_parts = parts
+              text = '\n'.join(part for part in last_text_parts if part).strip()
+          if not text:
+              out.write_text('Claude レビューは終了しましたが、最終コメント抽出に失敗しました。`@claude review` で再依頼してください。\n')
+          else:
+              limit = 60000
+              if len(text) > limit:
+                  text = text[:limit] + '\n\n---\n*truncated by workflow because the review exceeded the GitHub comment size limit*\n'
+              out.write_text(text + '\n')
+          PY
+          gh pr comment "${PR}" -R "${REPO}" --body-file /tmp/magi-claude-review-comment.md
+
+      - name: Report failed review
+        if: steps.pr.outputs.skip == 'false' && steps.claude.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          echo "::warning::Claude review failed (subscription usage limit or token error?)"
+          gh pr comment "${PR}" -R "${REPO}" --body "Claude レビューを完了できませんでした（サブスク利用上限・トークン失効の可能性）。時間をおいて \`@claude review\` で再依頼してください。ログ: ${RUN_URL}"

@@ -4,8 +4,8 @@ title: Secrets inventory (Grafana Cloud, Cloudflare, GitHub, GCP tokens)
 description: Single ledger of the infrastructure tokens (Grafana Cloud, Cloudflare, GitHub, GCP) referenced across the MAGI repositories — canonical env var name, auth scheme, target endpoint, required scopes, source of truth, usage sites and rotation owner. GCP Secret Manager is the only source of truth; injected env-var copies can go stale.
 lilith_safe: false
 status: draft
-generated: { by: claude/cloud, at: 2026-12-03T09:10:00Z }
-verified: [{ by: human:jun, at: 2026-09-17T17:23:06Z }, { by: devin/local, at: 2026-10-02T16:00:00Z }, { by: devin/cli, at: 2026-10-06T04:30:00Z }, { by: human:jun, at: 2026-10-06T05:36:00Z }, { by: devin/cloud, at: 2026-10-07T06:25:37Z }, { by: human:jun, at: 2026-10-20T10:11:00Z }, { by: devin/cloud, at: 2026-10-26T10:00:00Z }, { by: devin/cloud, at: 2026-11-01T04:58:00Z }]
+generated: { by: devin/cloud, at: 2026-12-08T13:39:41Z }
+verified: [{ by: human:jun, at: 2026-09-17T17:23:06Z }, { by: devin/local, at: 2026-10-02T16:00:00Z }, { by: devin/cli, at: 2026-10-06T04:30:00Z }, { by: human:jun, at: 2026-10-06T05:36:00Z }, { by: devin/cloud, at: 2026-10-07T06:25:37Z }, { by: human:jun, at: 2026-10-20T10:11:00Z }, { by: devin/cloud, at: 2026-10-26T10:00:00Z }, { by: devin/cloud, at: 2026-11-01T04:58:00Z }, { by: devin/cloud, at: 2026-12-08T13:39:41Z }]
 stale_after: 2027-04-18T10:11:00Z
 tags: [service, secrets, grafana, cloudflare, github, gcp, security]
 repo: infra (GCP project screen-share-459802, Cloudflare account c3b51b9f35d16713caab757feca638d8, Grafana stack aka / tenant 1557976)
@@ -39,20 +39,22 @@ never held one either (repo deleted 2026-10-07). `magi-ui` never held one and
 `magi-deep-research`'s injected copy was deleted with the repository on
 2026-10-07.
 
-`CLAUDE_CODE_OAUTH_TOKEN` is stored as a GitHub Actions secret in
-`magi-core` (planned 2026-10-30, Jun; not yet registered at the time of
-writing), where `.github/workflows/claude-review.yml` uses it for Claude PR
-reviews requested with an `@claude review` comment, via
+`CLAUDE_CODE_OAUTH_TOKEN` is the GitHub Actions secret name used by the
+Claude PR review workflows in `magi-core` and, after Jun's 2026-12-08
+extension decision, `magi-knowledge`. The workflows use it for reviews
+requested with an `@claude review` comment via
 `anthropics/claude-code-action` — see
-[COLLABORATION.md](../../COLLABORATION.md#claude-pr-review-magi-core). It is
-a `claude setup-token` OAuth token tied to Jun's Claude subscription, so
-reviews consume subscription usage rather than API billing. Source of truth:
-`SM` secret **`CLAUDE_CODE_OAUTH_TOKEN_PR_REVIEW`**; the GitHub secret is an
-injected copy set with `gcloud secrets versions access latest
+[COLLABORATION.md](../../COLLABORATION.md#claude-pr-review-magi-core) and
+[COLLABORATION.md](../../COLLABORATION.md#claude-pr-review-magi-knowledge).
+It is a `claude setup-token` OAuth token tied to Jun's Claude subscription,
+so reviews consume subscription usage rather than API billing. Source of
+truth: `SM` secret **`CLAUDE_CODE_OAUTH_TOKEN_PR_REVIEW`**; each GitHub
+secret is an injected copy set with `gcloud secrets versions access latest
 --secret=CLAUDE_CODE_OAUTH_TOKEN_PR_REVIEW | gh secret set
-CLAUDE_CODE_OAUTH_TOKEN -R dogmaai/magi-core`. Rotation owner: jun (re-run
-`claude setup-token` before the token expires). The workflow skips the review
-with a notice when the secret is absent.
+CLAUDE_CODE_OAUTH_TOKEN -R dogmaai/<repo>`. Rotation owner: jun (re-run
+`claude setup-token` before the token expires). Each workflow skips the
+review with a notice when the secret is absent. This ledger does not verify
+the current registration state of either injected copy.
 
 **Scheduled for retirement:** `ANTHROPIC_API_KEY` (GitHub Actions secret in
 `magi-core`, added 2026-10-21) and its source of truth `SM`

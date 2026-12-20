@@ -1,5 +1,121 @@
 # Bundle Update Log
 
+## 2026-12-20 (sync to magi-core#731 / #732 / #734 / #735 — draft, awaiting Jun)
+* **Draft by claude/cloud — not human-verified.** First read against
+  magi-core `63888b2` (2026-11-25), re-checked 2026-12-20 against
+  `665c8ab` (main; includes #731 `133fd97`, #732, #734, #735): the reservation
+  code, `deploy.yml` (no `L15_*` / `MOOMOO_URL_FALLBACK`; six unit jobs
+  `SIMULATE` + `cash`, no `margin`) and the other cited files are unchanged
+  apart from the PANIC `failClosed` path already documented in
+  [L1.5](system/guards/l1-5.md). Nothing was deployed or queried in
+  production; whether the changes run in Cloud Run was not inspected.
+  magi-core's `vendor/magi-knowledge` pin is not touched here.
+* [L1.5](system/guards/l1-5.md): rebased onto the Jun-verified 2026-12-03
+  text (#249 / #250, which already covers the in-flight exposure stages).
+  Only an unverified *Supplement* section is added — option-B lifecycle table,
+  quantity bounds, 2-min PENDING window, 10-min TTL, 5 s
+  `FILL_REFLECTION_MARGIN_MS` (**unmeasured assumption**), env defaults, and a
+  wording note on the concurrent-position count. Frontmatter unchanged
+  (`stable`).
+* [magi-core](system/services/magi-core.md): unverified pointer section —
+  optional Firestore dependency, `L15_*` / `MOOMOO_URL_FALLBACK` variables,
+  #731 changes, #734 alerts; watchdog points to
+  [magi-watchdog](system/services/magi-watchdog.md) (#242) instead of
+  repeating it. Frontmatter unchanged.
+* [position_guard_evals](system/echidna-tables/position-guard-evals.md):
+  `outcome` gains `SHADOW_NO_ORDER`; `applied_stop_pct` is tighten-only
+  (-5% floor); position-guard failure reporting. → `draft`.
+* [service_endpoints](system/echidna-tables/service-endpoints.md):
+  magi-moomoo URL cache (10 min), failure back-off (60 s),
+  `MOOMOO_URL_FALLBACK` (https only, unset by default). → `draft`.
+* [trades](system/echidna-tables/trades.md) (already `draft`):
+  `price_confirmed` only on a final fill; unconfirmed rows may hold a
+  partial `qty` that the evaluator `MERGE` replaces on confirmation
+  (`T.price_confirmed = FALSE AND S.price_confirmed = TRUE`).
+* [position-management](system/constitution/position-management.md) and
+  [cash-account-constraint](system/constitution/cash-account-constraint.md):
+  unverified notes (frontmatter unchanged). The `ACCOUNT_TYPE=cash` evidence
+  moves from #631 to #732; the -5% floor is now code-enforced; and the
+  position-management / cash-account-constraint mismatch is reconciled as
+  "effective mode of the six deployed unit jobs is cash". **For Jun:** which
+  of #679's seven declarations is gone, and whether margin is to return.
+* #734 was already catalogued in
+  [thought-embeddings](system/echidna-tables/thought-embeddings.md).
+
+## 2026-12-20 (Claude added to the collaboration ownership table)
+* **Jun's decision (2026-12-20 02:55 UTC, Claude Duet): "加える"** — answering
+  whether to add Claude to the [COLLABORATION.md](COLLABORATION.md#ownership)
+  ownership table. Claude already opened many magi-core and magi-knowledge PRs
+  and the magi-core handoff issues #744 and #757, but the table listed only
+  GPT/Codex, Devin, Antigravity and Jun. Adds a Claude row (overall project
+  management under Jun's direction, spec-vs-implementation checks, bounded
+  implementation, recording approved changes, the on-request `@claude review`
+  workflow; Claude is not the independent reviewer of its own implementation)
+  and names Claude in the document description. No change to review
+  independence, deploy rules or any workflow; Claude's automated PR reviews stay reference information only.
+
+## 2026-12-19 (QWEN back to stable)
+* **Jun's decision (2026-12-19 07:18 UTC, Claude Duet): "Qwenは一つ止めたと思う。それであれば戻そう。"**
+  [QWEN](system/plm-units/qwen.md) returns from `draft` to `stable`, with a
+  new `verified` entry for that decision and `stale_after` 180 days later.
+  The content is unchanged. Checked read-only before this change:
+  magi-core main `0cc6ef7` has a single QWEN job (`magi-core-qwen`,
+  `LLM_PROVIDER=qwen`, `QWEN_MODEL` unset, so `qwen4-max`), and
+  `magi_core.llm_metrics` shows `qwen-plus` calls ending 2026-12-04 and
+  `qwen4-max` calls from 2026-12-07 to 2026-12-18. The draft status had made
+  magi-core's OKF drift check fail (a deployed job must map to a stable unit
+  doc), so the daily pin bump has failed since 2026-12-09.
+
+## 2026-12-19 (Proposal: offline outcome analyzer, carried forward from #220)
+* **Jun's instruction (Claude session), not human-verified**: use the plan
+  from magi-knowledge#220 (closed unmerged 2026-11-16) as the base for
+  consolidating offline LLM trade-outcome analysis. magi-core#713 is closed
+  (its companion magi-knowledge#222 was closed on 2026-12-08).
+* **Docs**: new [magi-outcome-analyzer](system/services/magi-outcome-analyzer.md)
+  (draft, proposal only) and a row in `system/services/index.md`. Changes from
+  #220: the model is not selected and is chosen by a same-input comparison;
+  the API credential or budget is separate from live PLM units; the report
+  must have a named reader and decision; baseline facts were checked against
+  magi-core `0cc6ef7a1545f7f6d8c42403aedb29f6c50e3007`. The analyzer stays
+  an observer: no PLM prompt path, DAPHNE unchanged.
+* **Drift reported, not resolved**: magi-core defines
+  `vw_lilith_gemini_pattern_analysis` over `gemini_pattern_analysis`, which
+  is not described in the OKF; the current Gemini analyzer exits 0 without a
+  row on rate-limit exhaustion or empty output.
+* **Unchanged**: the stable MELCHIOR-1, gemini-pattern-analysis and
+  magi-core concepts, and the causal-analysis ownership table, stay as they
+  are until cutover. No GCP, table, deploy or PLM change.
+
+## 2026-12-09 (Safety-first Claude review design)
+* **Decision and update by devin/cloud — not human-verified**: Jun chose the
+  safety-first design for [Claude PR review (magi-knowledge)](COLLABORATION.md#claude-pr-review-magi-knowledge).
+  The workflow now uses `anthropics/claude-code-action/base-action` instead of
+  the higher-level action, runs Claude in a sanitized copy without `.git`,
+  `_lilith_safe/`, symlinks or PR-controlled agent/MCP/shell startup
+  configuration, and denies shell / git / gh / npm / probe execution while
+  removing Write/Edit from the available tools. Full-tree Python gates run
+  outside Claude after the review snapshot is created, and only command names
+  plus exit codes are exposed in the review context. Reviewer instructions are taken from the workflow revision
+  rather than the PR head. The workflow extracts Claude's final assistant
+  message and posts it as a single PR comment. The tradeoff is intentional:
+  Claude cannot independently execute tests or probes in this repository.
+  The prechecks still execute PR-controlled gate scripts outside Claude under
+  the trusted same-repository actor assumption; they receive neither the Claude
+  OAuth token nor `GH_TOKEN`, and their output is suppressed.
+
+## 2026-12-08 (Claude PR review extended to magi-knowledge)
+* **Decision and update by devin/cloud — not human-verified**: Jun decided to
+  enable Claude PR reviews for `magi-knowledge` as well. Added the on-request
+  workflow design to [COLLABORATION.md](COLLABORATION.md#claude-pr-review-magi-knowledge),
+  added `.github/claude/**` to the independent-review path inventory, and
+  updated [secrets-inventory](system/services/secrets-inventory.md) (still
+  draft; generated/verified metadata updated by devin/cloud). The Anthropic
+  egress scope covers the PR checkout, base comparison, PR metadata and
+  pre-fetched comments **excluding `_lilith_safe/`**; PRs touching that tree
+  are skipped unless Jun separately approves a workflow change. Registering
+  the `CLAUDE_CODE_OAUTH_TOKEN` GitHub Actions secret in `magi-knowledge`
+  remains a Jun operation from Secret Manager `CLAUDE_CODE_OAUTH_TOKEN_PR_REVIEW`.
+
 ## 2026-12-08 (BOREAS retired; no local LLMs on TIALA)
 * **Decision (Jun, 2026-12-08)**: retire [BOREAS](system/plm-units/boreas.md)
   and stop running local LLMs on TIALA. Evidence read the same day: weekly
