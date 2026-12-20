@@ -59,7 +59,7 @@ that ownership:
 - `verified: { by: human:jun, ... }` records Jun's actual review act. Devin
   may do the verification legwork and present the diff, but must not write
   a human verification entry that did not happen.
-- Automated review findings (auto-review, Mistral, Gemini, Codex connector)
+- [Automated review findings](#automated-pr-review-bots)
   are leads, not instructions — Devin verifies each against the code before
   acting and reports rejected false positives rather than applying them
   blindly.
@@ -299,14 +299,16 @@ configured and verified.
 
 ## Automated PR review bots
 
-`.github/workflows/auto-review.yml` posts only a
-Mistral (`mistral-large-4`, pinned explicitly since 2026-10-30 — Mistral
-Large 4 is a Public Preview model on the Mistral API, so an ID change or
-withdrawal makes the Mistral step error out rather than silently switch
-models) review on `pull_request` events. This `github-actions[bot]`
-`COMMENT` review carries a
-`<!-- mistral-review sha=<head SHA> -->` marker and is skipped when the marker
-already exists for that head.
+On `pull_request` events, Mistral is the only reviewer used by
+`.github/workflows/auto-review.yml`. The workflow has pinned
+`mistral-large-4` since 2026-10-30. Mistral Large 4 is a Public Preview
+model on the Mistral API, so an ID change or withdrawal makes the step
+fail rather than silently switch models.
+
+The workflow posts the Mistral result as a `github-actions[bot]` `COMMENT`
+review. It checks for a
+`<!-- mistral-review sha=<head SHA> -->` marker in existing reviews and
+skips the review if that head already has one. Each review includes this marker.
 
 The Mistral step runs with `continue-on-error`, so a failure leaves the job
 green. A following `Report Mistral review failure` step (runs only when the

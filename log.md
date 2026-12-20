@@ -1,12 +1,17 @@
 # Bundle Update Log
 
 ## 2026-12-20 (Remove template PR reviews and document GitHub Apps)
-* Jun retired the checklist review, automatic reviewer request and tracking
-  comment in magi-core, magi-knowledge, magi-moni, magi-moomoo and
-  magi-price-tracker. Mistral keeps its existing scope in each repository.
+* Jun's decision (2026-12-20): remove the checklist review, automatic
+  reviewer request and tracking comment. The implementation PRs are
+  [magi-core#762](https://github.com/dogmaai/magi-core/pull/762),
+  [magi-knowledge#262](https://github.com/dogmaai/magi-knowledge/pull/262),
+  [magi-moni#64](https://github.com/dogmaai/magi-moni/pull/64),
+  [magi-moomoo#106](https://github.com/dogmaai/magi-moomoo/pull/106) and
+  [magi-price-tracker#9](https://github.com/dogmaai/magi-price-tracker/pull/9).
+  Mistral keeps its existing scope in each repository.
   [COLLABORATION.md](COLLABORATION.md#automated-pr-review-bots) and
   [PROMPT.md](PROMPT.md) list SonarQube Cloud and Copilot as advisory only.
-  See [magi-core#757](https://github.com/dogmaai/magi-core/issues/757).
+  See the [review request and checks](https://github.com/dogmaai/magi-core/issues/757#issuecomment-7881886221).
 
 ## 2026-12-20 (Claude added to the collaboration ownership table)
 * **Jun's decision (2026-12-20 02:55 UTC, Claude Duet): "加える"** — answering
