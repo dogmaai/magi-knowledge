@@ -24,7 +24,7 @@
   repeating it. Frontmatter unchanged.
 * [position_guard_evals](system/echidna-tables/position-guard-evals.md):
   `outcome` gains `SHADOW_NO_ORDER`; `applied_stop_pct` is tighten-only
-  (−5% floor); position-guard failure reporting. → `draft`.
+  (-5% floor); position-guard failure reporting. → `draft`.
 * [service_endpoints](system/echidna-tables/service-endpoints.md):
   magi-moomoo URL cache (10 min), failure back-off (60 s),
   `MOOMOO_URL_FALLBACK` (https only, unset by default). → `draft`.
@@ -35,7 +35,7 @@
 * [position-management](system/constitution/position-management.md) and
   [cash-account-constraint](system/constitution/cash-account-constraint.md):
   unverified notes (frontmatter unchanged). The `ACCOUNT_TYPE=cash` evidence
-  moves from #631 to #732; the −5% floor is now code-enforced; and the
+  moves from #631 to #732; the -5% floor is now code-enforced; and the
   position-management / cash-account-constraint mismatch is reconciled as
   "effective mode of the six deployed unit jobs is cash". **For Jun:** which
   of #679's seven declarations is gone, and whether margin is to return.

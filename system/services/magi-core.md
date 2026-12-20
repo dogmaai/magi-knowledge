@@ -275,12 +275,12 @@ L1.5 reservation; unset, nothing touches Firestore. Behaviour:
 | `MOOMOO_URL_FALLBACK` | unset | `https` fallback for the magi-moomoo URL when the `service_endpoints` lookup fails — see [service_endpoints](/system/echidna-tables/service-endpoints.md#resolution-of-the-magi-moomoo-url-magi-core729-item-5). |
 
 At `665c8ab` `deploy.yml` sets none of these `L15_*` variables or
-`MOOMOO_URL_FALLBACK`. The 5 000 ms `FILL_REFLECTION_MARGIN_MS` is a code
+`MOOMOO_URL_FALLBACK`. The 5000 ms `FILL_REFLECTION_MARGIN_MS` is a code
 constant, not an environment variable.
 
 **Other behaviour changes (magi-core#731).** SHADOW sessions evaluate exits
 but never send orders (`SHADOW_NO_ORDER`); the stop-loss can only be
-tightened from −5% — see
+tightened from -5% — see
 [position_guard_evals](/system/echidna-tables/position-guard-evals.md); a
 trades row is `price_confirmed` only on a final fill — see
 [trades](/system/echidna-tables/trades.md#partial-fills-and-price_confirmed).

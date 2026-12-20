@@ -62,7 +62,7 @@ weaker.
 > configuration was not inspected. The earlier margin setting of #679 is
 > reconciled in an unverified note in
 > [CASH ACCOUNT CONSTRAINT](/system/constitution/cash-account-constraint.md);
-> whether margin is to return is Jun's call. And the "−5% hard floor, never widen" rule above
+> whether margin is to return is Jun's call. And the "-5% hard floor, never widen" rule above
 > is now enforced in code (magi-core#731): `STOP_LOSS_PCT` may only tighten
 > it, a wider value is ignored and alerted
 > (`lib/stop-loss-floor.js`); see
