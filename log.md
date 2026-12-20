@@ -1,5 +1,17 @@
 # Bundle Update Log
 
+## 2026-12-19 (QWEN back to stable)
+* **Jun's decision (2026-12-19 07:18 UTC, Claude Duet): "Qwenは一つ止めたと思う。それであれば戻そう。"**
+  [QWEN](system/plm-units/qwen.md) returns from `draft` to `stable`, with a
+  new `verified` entry for that decision and `stale_after` 180 days later.
+  The content is unchanged. Checked read-only before this change:
+  magi-core main `0cc6ef7` has a single QWEN job (`magi-core-qwen`,
+  `LLM_PROVIDER=qwen`, `QWEN_MODEL` unset, so `qwen4-max`), and
+  `magi_core.llm_metrics` shows `qwen-plus` calls ending 2026-12-04 and
+  `qwen4-max` calls from 2026-12-07 to 2026-12-18. The draft status had made
+  magi-core's OKF drift check fail (a deployed job must map to a stable unit
+  doc), so the daily pin bump has failed since 2026-12-09.
+
 ## 2026-12-19 (Proposal: offline outcome analyzer, carried forward from #220)
 * **Jun's instruction (Claude session), not human-verified**: use the plan
   from magi-knowledge#220 (closed unmerged 2026-11-16) as the base for
