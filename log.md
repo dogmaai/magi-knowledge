@@ -1,9 +1,10 @@
 # Bundle Update Log
 
 ## 2026-12-20 (Secrets ledger: GRAFANA_ML_API_TOKEN retired with magi-core#763)
-* **Jun's decision (2026-12-20, Claude Duet): update the ledger to match
-  [magi-core#763](https://github.com/dogmaai/magi-core/pull/763).** Draft by
-  claude/cloud — not human-verified; merge after #763.
+* **Jun's decision (2026-12-20 07:59 UTC, Claude Duet: "台帳の依頼文を書いて";
+  08:05 UTC: "Claudeが直す"): update the ledger to match
+  [magi-core#763](https://github.com/dogmaai/magi-core/pull/763).** The text
+  itself is a draft by claude/cloud — not human-verified; merge after #763.
 * [secrets-inventory](system/services/secrets-inventory.md): the
   `GRAFANA_ML_API_TOKEN` row now records no reader (`lib/grafana-ml.js` gone
   since `553e4cb`; #763 removes the `lib/secrets.js` export and the skill

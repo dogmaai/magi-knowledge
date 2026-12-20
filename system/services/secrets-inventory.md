@@ -168,9 +168,10 @@ Tier 1 (this ledger, no token re-issue):
   `src/sigil.js` `buildOtlpExporterConfig()` once every deployment has
   `GRAFANA_OTLP_TOKEN` bound.
 * ~~Drop the `GRAFANA_ML_TOKEN` alias from magi-core `lib/secrets.js`.~~ —
-  done by magi-core#763 (2026-12-20), which removes the whole export.
-* `GRAFANA_ML_API_TOKEN` (`SM` + `Devin org`): no consumer in any dogmaai
-  repo after magi-core#763. Deleting both copies is Jun's decision; not done.
+  done once magi-core#763 merges; it removes the whole export.
+* `GRAFANA_ML_API_TOKEN` (`SM` + `Devin org`): no consumer in magi-core,
+  magi-moni, magi-moomoo, magi-price-tracker or magi-knowledge once
+  magi-core#763 merges. Deleting both copies is Jun's decision; not done.
 * GSM secrets with no remaining consumer in any dogmaai repo after the
   2026-10-22 TIALA launchd cleanup — `MAGI_QUERY_API_KEY` (v1, 2026-02-27;
   the `magi-query-api` Cloud Run service and `market_indicators` table are
