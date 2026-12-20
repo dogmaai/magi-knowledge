@@ -299,12 +299,12 @@ configured and verified.
 
 ## Automated PR review bots
 
-`.github/workflows/auto-review.yml` posts a template checklist review and a
+`.github/workflows/auto-review.yml` posts only a
 Mistral (`mistral-large-4`, pinned explicitly since 2026-10-30 — Mistral
 Large 4 is a Public Preview model on the Mistral API, so an ID change or
 withdrawal makes the Mistral step error out rather than silently switch
-models) review on `pull_request` events. Both are
-`github-actions[bot]` `COMMENT` reviews; the Mistral review carries a
+models) review on `pull_request` events. This `github-actions[bot]`
+`COMMENT` review carries a
 `<!-- mistral-review sha=<head SHA> -->` marker and is skipped when the marker
 already exists for that head.
 
@@ -376,8 +376,17 @@ posted for the head) do not trigger the notice.
   deleted on 2026-10-07 (Jun's decision); `lilith-training` never had an
   auto-review workflow and the other three carried none either.
 
-These comments — like `gemini-code-assist` and `chatgpt-codex-connector`
-reviews — are reference information only. They never approve, never satisfy
+GitHub Apps also report on PRs outside this workflow. Alongside
+`gemini-code-assist` and `chatgpt-codex-connector`, observed examples include
+`sonarqubecloud` (SonarQube Cloud static analysis on
+[magi-core#760](https://github.com/dogmaai/magi-core/pull/760#issuecomment-7879561036))
+and `copilot-pull-request-reviewer` (reviews on
+[magi-core#750](https://github.com/dogmaai/magi-core/pull/750),
+[magi-knowledge#261](https://github.com/dogmaai/magi-knowledge/pull/261) and
+[magi-moni#53](https://github.com/dogmaai/magi-moni/pull/53)).
+
+Mistral and all these GitHub Apps provide reference information only.
+Their findings never grant approval, never satisfy
 the independent-review requirement above, and never count as `verified` on
 any document. Sensitive-path changes still need a reviewer other than the
 implementer (or Jun).
