@@ -4,8 +4,8 @@ title: L1.6.EXIT Exit Order Gating (proposal)
 description: Proposed rules for MAGI's automatic exits — no exit order outside the US regular session, release of MAGI's own stale exit SELL that locks every share, a per-symbol exit lease, and the SIMULATE marketable-limit SELL.
 lilith_safe: false
 status: draft
-generated: { by: devin/cloud, at: 2026-12-16T10:00:00Z }
-verified: [{ by: devin/cloud, at: 2026-12-16T10:00:00Z }]
+generated: { by: devin/cloud, at: 2026-12-20T08:24:47Z }
+verified: [{ by: devin/cloud, at: 2026-12-20T08:24:47Z }]
 stale_after: 2027-06-14T10:00:00Z
 tags: [guard, l1.6, exit, market-hours, stop-loss, moomoo, position-guard]
 layer: L1.6.EXIT
@@ -68,14 +68,19 @@ were sold on 12-08 at about −8 % and −10 % instead of −5 %.
    account at a time across processes: the guard holds the lease from
    the decision through cancel → confirm → re-send, and a PLM SELL holds
    it around its dispatch. Firestore transaction on
-   `exit-leases/moomoo-<TRD_ENV>__<SYMBOL>`, 2-minute TTL (a crashed
+   `exit-leases/moomoo-<bridge trd_env>-<bridge acc_id>__<SYMBOL>`
+   (the default key is built from the bridge's `account_info`, because
+   caller-side `TRD_ENV` is configuration, not broker identity;
+   `EXIT_LEASE_ACCOUNT_KEY` is an explicit override), 2-minute TTL (a crashed
    holder's lease expires), released by token so a stale holder never
    frees a newer one. Enabled only with `EXIT_LEASE_BACKEND=firestore`.
    - held by another process → guard: `DEFERRED` /
      `exit_lease_held`; PLM SELL: not sent (`blocked_by=exit_lease`);
    - store unreachable → the exit still goes out (the stop floor must not
      depend on Firestore) but no stale cancel / re-send;
-   - lease disabled → stale cancel / re-send only outside `TRD_ENV=REAL`.
+   - lease disabled → stale cancel / re-send only when the bridge itself
+     reports `trd_env=SIMULATE`; an unset, wrong, or unreadable caller-side
+     `TRD_ENV` never permits it, and a bridge-reported REAL account fails closed.
 4. **SIMULATE marketable SELL.** In `TRD_ENV=SIMULATE` the bridge sends a
    MARKET SELL as a LIMIT at the bid less `SIM_SELL_LIMIT_BUFFER_PCT`
    (default 0.5 %, clamped to 0–5 %), rounded down to the cent; falls
