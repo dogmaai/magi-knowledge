@@ -17,7 +17,8 @@ table_type: BASE TABLE
 > `SHADOW_NO_ORDER` and `applied_stop_pct` is now tighten-only
 > (magi-core#731, `133fd97`; read at `63888b2`). Re-verified by Jun on
 > 2026-12-21 (draft inventory, group B1); checked against magi-core `7158eaa`
-> `src/positionMgmt.js`.
+> `src/positionMgmt.js`. Deployment of the change is not confirmed by this
+> document.
 
 `position_guard_evals` records every position the exit-enforcement path
 evaluated — including positions where no threshold was hit (`outcome='NONE'`)
