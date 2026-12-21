@@ -1,7 +1,7 @@
 ---
 type: Workflow
 title: MAGI development collaboration
-description: Shared task ownership, handoff and review rules for GPT/Codex, Devin and Antigravity.
+description: Shared task ownership, handoff and review rules for GPT/Codex, Devin, Antigravity and Claude.
 lilith_safe: false
 tags: [workflow, collaboration, development, github]
 ---
@@ -34,6 +34,7 @@ API or a permissive app setting does not itself authorize a deployment.
 | GPT / Codex | Scope tasks, inspect specs and code, implement bounded changes with tests, review Devin PRs. |
 | Devin | Implement tasks needing its established environment or integrations, run cross-service verification, review GPT PRs. |
 | Antigravity | Architecture, local debugging and review, as in the existing workflow. |
+| Claude | Overall project management under Jun's direction (Claude Duet / Claude Code sessions): track open work across the MAGI repositories, check specification against implementation and report drift, implement bounded changes with tests, record approved changes in this bundle, and run the on-request `@claude review` workflow. Claude is not the independent reviewer of its own implementation, and decisions and approvals stay with Jun. |
 | Jun | Priorities, unresolved policy decisions, final approval and deployments under repository rules. |
 
 Assignments can change with access and task needs. Use one implementation
@@ -58,7 +59,7 @@ that ownership:
 - `verified: { by: human:jun, ... }` records Jun's actual review act. Devin
   may do the verification legwork and present the diff, but must not write
   a human verification entry that did not happen.
-- Automated review findings (auto-review, Mistral, Gemini, Codex connector)
+- [Automated review findings](#automated-pr-review-bots)
   are leads, not instructions — Devin verifies each against the code before
   acting and reports rejected false positives rather than applying them
   blindly.
@@ -284,7 +285,7 @@ repository before translating it into CI path filters or CODEOWNERS.
 |---|---|
 | magi-knowledge | `system/guards/**`, `system/constitution/**`, `system/plm-units/**` |
 | magi-knowledge | `_lilith_safe/**`, `scripts/lilith_safe_loader.py`, `scripts/okf_common.py`, `scripts/okf_lint.py`, `scripts/test_lilith_safe_loader.py` |
-| magi-knowledge | `scripts/okf_export.py`, `scripts/fit_distributions.py`, `scripts/ai_search_r2_sync.py`, `scripts/r2_catalog_sync.py`, `.github/workflows/**` |
+| magi-knowledge | `scripts/okf_export.py`, `scripts/fit_distributions.py`, `scripts/ai_search_r2_sync.py`, `scripts/r2_catalog_sync.py`, `.github/workflows/**`, `.github/claude/**` |
 | magi-core | `src/llm.js`, `src/paperGuards.js`, `src/session.js`, `src/positionMgmt.js`, `src/sellGuard.js` |
 | magi-core | `lib/config.js`, `lib/constitution.js`, `lib/moomoo.js`, `lib/bigquery.js`, `lib/kill-switch.js`, `lib/daily-loss.js`, `lib/sellable_qty.js`, `lib/vix.js` |
 | magi-core | `lib/confidence-band-guard.js`, `lib/short-entry-guard.js`, `lib/concerns-guard.js`, `lib/symbols.js`, `lib/excluded_symbols.js`, `.github/workflows/deploy.yml` |
@@ -298,14 +299,16 @@ configured and verified.
 
 ## Automated PR review bots
 
-`.github/workflows/auto-review.yml` posts a template checklist review and a
-Mistral (`mistral-large-4`, pinned explicitly since 2026-10-30 — Mistral
-Large 4 is a Public Preview model on the Mistral API, so an ID change or
-withdrawal makes the Mistral step error out rather than silently switch
-models) review on `pull_request` events. Both are
-`github-actions[bot]` `COMMENT` reviews; the Mistral review carries a
-`<!-- mistral-review sha=<head SHA> -->` marker and is skipped when the marker
-already exists for that head.
+On `pull_request` events, Mistral is the only reviewer used by
+`.github/workflows/auto-review.yml`. The workflow has pinned
+`mistral-large-4` since 2026-10-30. Mistral Large 4 is a Public Preview
+model on the Mistral API, so an ID change or withdrawal makes the step
+fail rather than silently switch models.
+
+The workflow posts the Mistral result as a `github-actions[bot]` `COMMENT`
+review. It checks for a
+`<!-- mistral-review sha=<head SHA> -->` marker in existing reviews and
+skips the review if that head already has one. Each review includes this marker.
 
 The Mistral step runs with `continue-on-error`, so a failure leaves the job
 green. A following `Report Mistral review failure` step (runs only when the
@@ -321,12 +324,33 @@ posted for the head) do not trigger the notice.
 
 - Enabled with the Mistral step: `magi-knowledge`, `magi-moni`, `magi-moomoo`,
   `magi-price-tracker`, `magi-core`.
-- In `magi-core`, the Mistral step is an OKF drift check only, since
-  magi-core#701. It reports `ドリフト`, `OKF未定義` or `問題なし` against OKF
-  docs selected from the identifiers in the changed lines, and a generated
-  footer names every doc and file it did not check. It does no general code
-  review, and it posts a notice without calling Mistral when no OKF doc
-  applies. The other repositories keep the general review for now.
+- **OKF checks only, in every repository (2026-12-20, Jun's decision).**
+  The Mistral step does no general code review anywhere; bugs, security,
+  performance, naming, style and missing tests are out of its scope unless
+  they contradict the OKF.
+  - `magi-core` (since magi-core#701), `magi-moni`, `magi-moomoo` and
+    `magi-price-tracker` run the **OKF drift check**. It reports
+    `ドリフト`, `OKF未定義` or `問題なし` against OKF docs selected from the
+    identifiers in the changed lines, and a generated footer names every doc
+    and file it did not check. It posts a notice without calling Mistral
+    when no OKF doc applies or the OKF could not be read. `magi-core` reads
+    its pinned `vendor/magi-knowledge`. The other three have no pin: each
+    review shallow-clones `magi-knowledge` main, checking out `system/` and
+    the root documents only (never `_lilith_safe/`), names that revision in
+    the footer as `OKF main`, and attaches the repository's own
+    `system/services/` concept first. The selection code is a copy of
+    magi-core's `scripts/okf-drift-context.cjs`; only its
+    collaboration-section table differs, so keep the copies in step.
+  - `magi-knowledge` runs the **OKF consistency check**: it reports `矛盾`
+    or `問題なし` for contradictions between the changed text and other
+    OKF documents, unchanged parts of the same document, or other changes in
+    the same PR. Besides the diff and the post-change changed `.md` files,
+    it attaches unchanged `system/` concepts selected from the identifiers in
+    the changed `.md` lines only, capped at 15,000 characters (never
+    `_lilith_safe/`), and names them in the footer. Code and workflow lines
+    do not select documents: on magi-knowledge#264, matches from code lines
+    filled the budget with unrelated documents and Mistral used up its
+    output limit without writing a review.
 - **Output length (2026-11-07, Jun's decision; [magi-core#704](https://github.com/dogmaai/magi-core/pull/704)):** in `magi-knowledge` and
   `magi-core`, the Mistral prompt caps the review at the five most
   important findings (any further ones are reported only as a count), each
@@ -335,8 +359,8 @@ posted for the head) do not trigger the notice.
   reports nits or writes summary / recommended-action sections. These are
   prompt instructions, not enforced truncation: `max_tokens` is unchanged,
   because lowering it would make it likelier that reasoning tokens cut a
-  review short. The `magi-moni`,
-  `magi-moomoo` and `magi-price-tracker` prompts are unchanged.
+  review short. Since 2026-12-20 the `magi-moni`, `magi-moomoo` and
+  `magi-price-tracker` prompts use the same output rules as `magi-core`.
 - **Section selection ([magi-core#702](https://github.com/dogmaai/magi-core/pull/702)):**
   in `magi-core` only, the Mistral OKF drift-check step additionally selects
   sections of the pinned `COLLABORATION.md` using the exhaustive table below.
@@ -348,7 +372,15 @@ posted for the head) do not trigger the notice.
   | `scripts/okf-drift-context.cjs` | `Automated PR review bots` |
   | `.github/workflows/claude-review.yml` | `Claude PR review (magi-core)` |
 
-  No path outside this table selects collaboration sections; this includes
+  Since 2026-12-20 the copies of this selection in `magi-moni`,
+  `magi-moomoo` and `magi-price-tracker` use the first two rows only (they
+  have no Claude review workflow) and read `COLLABORATION.md` from
+  `magi-knowledge` main. The `magi-knowledge` copy adds
+  `.github/workflows/claude-review.yml` → `Claude PR review (magi-knowledge)`,
+  and skips section selection when the PR itself changes `COLLABORATION.md`,
+  whose post-change text is already attached.
+
+  No path outside these tables selects collaboration sections; this includes
   other scripts and workflows such as `deploy.yml`. Sections split at `##`
   and `###`, ignoring code-block headings. If multiple paths select the same
   section, it is attached once, ahead of identifier-selected docs. Identifier
@@ -375,8 +407,17 @@ posted for the head) do not trigger the notice.
   deleted on 2026-10-07 (Jun's decision); `lilith-training` never had an
   auto-review workflow and the other three carried none either.
 
-These comments — like `gemini-code-assist` and `chatgpt-codex-connector`
-reviews — are reference information only. They never approve, never satisfy
+GitHub Apps also report on PRs outside this workflow. Alongside
+`gemini-code-assist` and `chatgpt-codex-connector`, observed examples include
+`sonarqubecloud` (SonarQube Cloud static analysis on
+[magi-core#760](https://github.com/dogmaai/magi-core/pull/760#issuecomment-7879561036))
+and `copilot-pull-request-reviewer` (reviews on
+[magi-core#750](https://github.com/dogmaai/magi-core/pull/750),
+[magi-knowledge#261](https://github.com/dogmaai/magi-knowledge/pull/261) and
+[magi-moni#53](https://github.com/dogmaai/magi-moni/pull/53)).
+
+Mistral and all these GitHub Apps provide reference information only.
+Their findings never grant approval, never satisfy
 the independent-review requirement above, and never count as `verified` on
 any document. Sensitive-path changes still need a reviewer other than the
 implementer (or Jun).
@@ -396,6 +437,15 @@ spec documents selected by diff keywords (capped at 30,000 characters total,
 Jun confirmed on 2026-11-04 (magi-core#701) that selecting these docs by the
 table names, job names and similar identifiers in the changed lines is within
 "diff keywords". The caps are unchanged. Any further egress expansion still needs Jun's explicit decision.
+
+Jun approved on 2026-12-20 (Claude Duet, the plan to make every Mistral
+step an OKF check, including the wider data sent): `magi-moni`,
+`magi-moomoo` and `magi-price-tracker` may send excerpts of
+`magi-knowledge` main selected as above (the repository's own service
+concept plus identifier matches), and `magi-knowledge` may send excerpts of
+unchanged `system/` concepts selected by identifiers, each within the same
+caps (30,000 characters total, 6,000 per doc). `_lilith_safe/` content is
+never added. Anything beyond this still needs Jun's explicit decision.
 
 Jun explicitly approved on 2026-11-04 (ChatGPT conversation;
 [Codex-transcribed record](https://github.com/dogmaai/magi-knowledge/pull/206#issuecomment-6624671578))
@@ -481,6 +531,61 @@ probe-test code in the runner can read a token for Jun's personal
 subscription rather than a dedicated API key. The previous key
 (`ANTHROPIC_API_KEY` secret / `SM` `ANTHROPIC_API_KEY_PR_REVIEW`) is
 scheduled for retirement once the new path is confirmed.
+
+### Claude PR review (magi-knowledge)
+
+`magi-knowledge/.github/workflows/claude-review.yml` follows the same
+on-request model: a PR comment containing `@claude review` from a non-bot
+user with `OWNER`, `MEMBER` or `COLLABORATOR` association. Fork and closed
+PRs are skipped; drafts may be reviewed. The workflow uses the same Secret
+Manager source `CLAUDE_CODE_OAUTH_TOKEN_PR_REVIEW`, injected as the GitHub
+Actions secret `CLAUDE_CODE_OAUTH_TOKEN` in `magi-knowledge`, and reviews
+consume Jun's Claude subscription usage rather than API billing.
+
+Because this repository *is* the OKF source of truth, there is no
+`vendor/magi-knowledge` pin. The reviewer must distinguish the base revision
+(current specification) from the PR head (proposed specification), and must
+not validate a specification change circularly by citing only the changed
+text itself.
+
+Jun extended the Anthropic egress decision to `magi-knowledge` on
+2026-12-08. On 2026-12-09 Jun chose the safety-first design: unlike the
+magi-core workflow, Claude here gets **no shell, git, gh, npm, test, ad-hoc
+probe, or write/edit execution**. The review is static analysis plus
+deterministic context prefetched outside Claude; inability to execute those
+checks inside Claude is intentional, not a workflow bug.
+
+The approved scope is a sanitized copy of the PR head, the PR diff, base root
+documents, PR metadata, and pre-fetched reviews/comments, **excluding
+`_lilith_safe/`**. The workflow skips any PR whose diff touches
+`_lilith_safe/`. It first copies the checkout to a separate review workspace
+without `.git`, `_lilith_safe/`, symlinks, or PR-controlled agent/MCP/shell
+startup configuration. It then runs the full-tree Python gates outside Claude
+against the original checkout and writes only command names and exit codes to
+`.claude-review-context/prechecks.txt` inside the already-sanitized copy (not
+their output), so later tampering with the original checkout does not rewrite
+the review copy through checkout mutation. Claude runs through
+`anthropics/claude-code-action/base-action` there. Reviewer instructions are
+fetched from the workflow revision rather than the PR head, so a PR that edits
+the prompt does not review itself under the edited instructions. The
+base-action does not write the GitHub token into `.git/config`; Claude's file
+reads outside that workspace are blocked by Claude Code settings, `.git` reads
+are denied, and the available built-in tools are limited to Read/Glob/Grep (no
+Write/Edit). The workflow extracts Claude's final assistant message from the
+execution file and posts it as one top-level PR comment. Reviewing
+`_lilith_safe/` content with Claude requires a separate explicit Jun decision
+and workflow change.
+
+Residual boundary: the prechecks still execute PR-controlled Python gate
+scripts on the runner after snapshotting, under the same trusted
+same-repository actor assumption as the rest of this workflow. They do not
+receive the Claude OAuth token or `GH_TOKEN`, and their output is suppressed,
+but they are not a sandboxed execution proof. Treat their exit codes as CI
+evidence, not as a security boundary.
+
+The output remains reference information only: no approve/request-changes,
+no merge, no independent-review requirement satisfied, and no `verified`
+entry created.
 
 ## Drift checks: extend before adding
 

@@ -1,5 +1,266 @@
 # Bundle Update Log
 
+## 2026-12-20 (Mistral review limited to OKF checks in every repository)
+* **Jun's decisions (2026-12-20, Claude Duet):** "全部ドリフト確認だけにする"
+  (03:45 UTC), "OKF内の矛盾だけ確認" for magi-knowledge itself (05:54 UTC),
+  and "この計画で進める" (08:00 UTC) for the plan, including sending OKF
+  excerpts to Mistral.
+* **Changes**: [COLLABORATION.md](COLLABORATION.md#automated-pr-review-bots)
+  now says the Mistral step is an OKF check in every repository and records
+  the egress approval. This PR switches the magi-knowledge Mistral step to an
+  OKF consistency check (`scripts/okf-drift-context.cjs` copied from
+  magi-core 665c8ab, `max_tokens` 16000 → 24000 after a review on
+  magi-knowledge#261 ended with no text; related documents are chosen from
+  changed `.md` lines only and capped at 15,000 characters, after the first
+  two consistency checks on this PR also ended with no text — Jun's choice
+  on 2026-12-21, "減らす修正を足す"). Companion PRs switch magi-moni,
+  magi-moomoo and magi-price-tracker to the drift check.
+* **Unchanged**: model (`mistral-large-4`), the failure notice, the
+  review-is-reference-only rule and the independent-review requirement.
+
+## 2026-12-20 (Secrets ledger: GRAFANA_ML_API_TOKEN retired with magi-core#763)
+* **Jun's decision (2026-12-20 07:59 UTC, Claude Duet: "台帳の依頼文を書いて";
+  08:05 UTC: "Claudeが直す"): update the ledger to match
+  [magi-core#763](https://github.com/dogmaai/magi-core/pull/763).** The text
+  itself is a draft by claude/cloud — not human-verified. Merged after
+  #763 (`c89a591`, 2026-12-21).
+* [secrets-inventory](system/services/secrets-inventory.md): the
+  `GRAFANA_ML_API_TOKEN` row now records no reader (`lib/grafana-ml.js` gone
+  since `553e4cb`; #763 removes the `lib/secrets.js` export and the skill
+  lines). The `GRAFANA_SA_TOKEN` row also drops the deleted `lib/grafana-ml.js` and the retired LILITH job (only `magi-tiala-host-monitor` binds it in `deploy.yml`). Checked with `git grep` in magi-core (#763 head `576ec3a`),
+  magi-moni, magi-moomoo, magi-price-tracker and magi-knowledge. The
+  follow-up to bind it to the LILITH job is dropped, and the
+  `GRAFANA_ML_TOKEN` alias follow-up is done by #763. The Secret Manager and
+  Devin org copies are kept; deleting them is Jun's decision.
+* `TOGETHER_API_KEY` (also removed by #763) is an LLM provider key, which this
+  ledger leaves out of scope, and no OKF document lists it, so nothing else
+  changes.
+
+## 2026-12-20 (Remove template PR reviews and document GitHub Apps)
+* Jun's decision (2026-12-20): remove the checklist review, automatic
+  reviewer request and tracking comment. The implementation PRs are
+  [magi-core#762](https://github.com/dogmaai/magi-core/pull/762),
+  [magi-knowledge#262](https://github.com/dogmaai/magi-knowledge/pull/262),
+  [magi-moni#64](https://github.com/dogmaai/magi-moni/pull/64),
+  [magi-moomoo#106](https://github.com/dogmaai/magi-moomoo/pull/106) and
+  [magi-price-tracker#9](https://github.com/dogmaai/magi-price-tracker/pull/9).
+  Mistral keeps its existing scope in each repository.
+  [COLLABORATION.md](COLLABORATION.md#automated-pr-review-bots) and
+  [PROMPT.md](PROMPT.md) list SonarQube Cloud and Copilot as advisory only.
+  See the [review request and checks](https://github.com/dogmaai/magi-core/issues/757#issuecomment-7881886221).
+
+## 2026-12-20 (JEV review follow-up — bound shadow ERROR journal volume)
+* Source: ChatGPT request "レビューを確認して費用に応じて修正して", transcribed
+  by GPT/Codex. This is an implementation request, not human verification of
+  this resulting revision. The JEV specification remains draft.
+  Implementation: magi-core#766 at
+  `aacff681cba2fa21a3af595d4423a438e5483fb4`.
+* Keep one structured event for every evaluation, but limit the additional
+  shadow ERROR thoughts journal to one attempt per unit/session per process
+  per 5 minutes. Failed writes also consume the budget. Use a monotonic clock
+  and a bounded 256-key cache; restarts/evictions reset budgets. Enforce and
+  ordinary non-PASS journals keep their existing behaviour.
+* Expose attempted/suppressed journaling in the JSON event so error counts
+  are retained. The mocked 100-error burst retains 100 verdicts and makes
+  1 additional guard-journal attempt rather than 100. This is an operation
+  count comparison, not measured production bill savings.
+* Skip JEV's diagnostic broker risk lookup in shadow, where it cannot change
+  the decision. Keep the 30 min fallback for invalid/over-24h settings, but
+  expose that fallback explicitly in the structured event. No trading-mode,
+  deployment, new LLM API, new job or new table change.
+
+## 2026-12-20 (JEV 2.0.0 upgrade proposal — GPT/Codex)
+* Source: ChatGPT user instruction (2026-12-20), transcribed by GPT/Codex:
+  "このままアップデートして欲しい". This records the work request, not human
+  verification of this resulting revision. Implementation is based on magi-core
+  `9206041e1bf6c7310adac816b53ac93f15b7eba9`, using OKF
+  `c69e1ff81e456adb7536fb9dfd7b9d8bc4cefce4`.
+  Initial implementation: [magi-core#766](https://github.com/dogmaai/magi-core/pull/766)
+  at `638cab5dd5887c14a342a36c415905d0f22b381c` (historical revision).
+  The review follow-up above records the current head `aacff681...`.
+* [JEV](system/guards/jev.md) becomes **draft** for the proposed new check
+  semantics and structured audit. Old human verification is retained in
+  prose as historical evidence; the current draft has no `verified` field.
+  GPT/Codex does not attest a new human review.
+* Reject coerced confidence/quantity, missing analysis action/symbol and
+  invalid/future timestamps. Keep numeric strings. Propose a 24 h maximum
+  analysis-age setting; invalid/over-limit values use the existing 30 min
+  default. This new ceiling and a fixed 5 s future-time tolerance are review
+  items; the tolerance accommodates small wall-clock corrections.
+* Add one structured JSON event per JEV evaluation, including PASS and
+  internal ERROR, with lineage, mode, codes, age, version and actual JEV
+  blocking decision. Internal errors attempt the existing thoughts journal;
+  journal failures preserve shadow/enforce/exit decisions. No new table,
+  LLM API call, polling job or scheduler. Some audit storage volume grows.
+* The core PR keeps the existing OKF pin and default shadow mode.
+  No merge, deployment, enforce activation, production query,
+  order or live notification is performed by this task. Independent review
+  and Jun's final decisions remain required.
+
+## 2026-12-20 (sync to magi-core#731 / #732 / #734 / #735 — draft, awaiting Jun)
+* **Draft by claude/cloud — not human-verified.** First read against
+  magi-core `63888b2` (2026-11-25), re-checked 2026-12-20 against
+  `665c8ab` (main; includes #731 `133fd97`, #732, #734, #735): the reservation
+  code, `deploy.yml` (no `L15_*` / `MOOMOO_URL_FALLBACK`; six unit jobs
+  `SIMULATE` + `cash`, no `margin`) and the other cited files are unchanged
+  apart from the PANIC `failClosed` path already documented in
+  [L1.5](system/guards/l1-5.md). Nothing was deployed or queried in
+  production; whether the changes run in Cloud Run was not inspected.
+  magi-core's `vendor/magi-knowledge` pin is not touched here.
+* [L1.5](system/guards/l1-5.md): rebased onto the Jun-verified 2026-12-03
+  text (#249 / #250, which already covers the in-flight exposure stages).
+  Only an unverified *Supplement* section is added — option-B lifecycle table,
+  quantity bounds, 2-min PENDING window, 10-min TTL, 5 s
+  `FILL_REFLECTION_MARGIN_MS` (**unmeasured assumption**), env defaults, and a
+  wording note on the concurrent-position count. Frontmatter unchanged
+  (`stable`).
+* [magi-core](system/services/magi-core.md): unverified pointer section —
+  optional Firestore dependency, `L15_*` / `MOOMOO_URL_FALLBACK` variables,
+  #731 changes, #734 alerts; watchdog points to
+  [magi-watchdog](system/services/magi-watchdog.md) (#242) instead of
+  repeating it. Frontmatter unchanged.
+* [position_guard_evals](system/echidna-tables/position-guard-evals.md):
+  `outcome` gains `SHADOW_NO_ORDER`; `applied_stop_pct` is tighten-only
+  (-5% floor); position-guard failure reporting. → `draft`.
+* [service_endpoints](system/echidna-tables/service-endpoints.md):
+  magi-moomoo URL cache (10 min), failure back-off (60 s),
+  `MOOMOO_URL_FALLBACK` (https only, unset by default). → `draft`.
+* [trades](system/echidna-tables/trades.md) (already `draft`):
+  `price_confirmed` only on a final fill; unconfirmed rows may hold a
+  partial `qty` that the evaluator `MERGE` replaces on confirmation
+  (`T.price_confirmed = FALSE AND S.price_confirmed = TRUE`).
+* [position-management](system/constitution/position-management.md) and
+  [cash-account-constraint](system/constitution/cash-account-constraint.md):
+  unverified notes (frontmatter unchanged). The `ACCOUNT_TYPE=cash` evidence
+  moves from #631 to #732; the -5% floor is now code-enforced; and the
+  position-management / cash-account-constraint mismatch is reconciled as
+  "effective mode of the six deployed unit jobs is cash". **For Jun:** which
+  of #679's seven declarations is gone, and whether margin is to return.
+* #734 was already catalogued in
+  [thought-embeddings](system/echidna-tables/thought-embeddings.md).
+
+## 2026-12-20 (Claude added to the collaboration ownership table)
+* **Jun's decision (2026-12-20 02:55 UTC, Claude Duet): "加える"** — answering
+  whether to add Claude to the [COLLABORATION.md](COLLABORATION.md#ownership)
+  ownership table. Claude already opened many magi-core and magi-knowledge PRs
+  and the magi-core handoff issues #744 and #757, but the table listed only
+  GPT/Codex, Devin, Antigravity and Jun. Adds a Claude row (overall project
+  management under Jun's direction, spec-vs-implementation checks, bounded
+  implementation, recording approved changes, the on-request `@claude review`
+  workflow; Claude is not the independent reviewer of its own implementation)
+  and names Claude in the document description. No change to review
+  independence, deploy rules or any workflow; Claude's automated PR reviews stay reference information only.
+
+## 2026-12-20 (proposal: exit order gating — L1.6.EXIT)
+* **Update by devin/cloud — not human-verified**: the draft
+  [L1.6.EXIT](system/guards/l1-6-exit.md) proposal, first opened in the
+  2026-12-16 PR and revised on 2026-12-20, responds to the 2026-12-04 /
+  12-07 pre-market STOP_LOSS SELLs for AMAT / AMD (sent by the
+  `magi-position-guard` job's 09:00 ET run, never filled, `can_sell_qty=0`
+  until they expired): no exit order outside the US regular session
+  (`skip_reason='market_closed'`, NYSE holidays and 13:00 ET early closes
+  included); the standalone guard cancels and re-sends its own exit SELL
+  left unfilled for 10 regular-session minutes, only after the broker
+  confirms the cancel with nothing filled and never while the kill switch
+  is engaged or unreadable; a per-symbol Firestore exit lease across the
+  guard and PLM SELLs; and a SIMULATE MARKET SELL sent as a LIMIT 0.5 %
+  below the bid. The stable [L1.6](system/guards/l1-6.md) and
+  [position_guard_evals](system/echidna-tables/position-guard-evals.md)
+  concepts are unchanged until Jun verifies the proposal.
+
+## 2026-12-19 (QWEN back to stable)
+* **Jun's decision (2026-12-19 07:18 UTC, Claude Duet): "Qwenは一つ止めたと思う。それであれば戻そう。"**
+  [QWEN](system/plm-units/qwen.md) returns from `draft` to `stable`, with a
+  new `verified` entry for that decision and `stale_after` 180 days later.
+  The content is unchanged. Checked read-only before this change:
+  magi-core main `0cc6ef7` has a single QWEN job (`magi-core-qwen`,
+  `LLM_PROVIDER=qwen`, `QWEN_MODEL` unset, so `qwen4-max`), and
+  `magi_core.llm_metrics` shows `qwen-plus` calls ending 2026-12-04 and
+  `qwen4-max` calls from 2026-12-07 to 2026-12-18. The draft status had made
+  magi-core's OKF drift check fail (a deployed job must map to a stable unit
+  doc), so the daily pin bump has failed since 2026-12-09.
+
+## 2026-12-19 (Proposal: offline outcome analyzer, carried forward from #220)
+* **Jun's instruction (Claude session), not human-verified**: use the plan
+  from magi-knowledge#220 (closed unmerged 2026-11-16) as the base for
+  consolidating offline LLM trade-outcome analysis. magi-core#713 is closed
+  (its companion magi-knowledge#222 was closed on 2026-12-08).
+* **Docs**: new [magi-outcome-analyzer](system/services/magi-outcome-analyzer.md)
+  (draft, proposal only) and a row in `system/services/index.md`. Changes from
+  #220: the model is not selected and is chosen by a same-input comparison;
+  the API credential or budget is separate from live PLM units; the report
+  must have a named reader and decision; baseline facts were checked against
+  magi-core `0cc6ef7a1545f7f6d8c42403aedb29f6c50e3007`. The analyzer stays
+  an observer: no PLM prompt path, DAPHNE unchanged.
+* **Drift reported, not resolved**: magi-core defines
+  `vw_lilith_gemini_pattern_analysis` over `gemini_pattern_analysis`, which
+  is not described in the OKF; the current Gemini analyzer exits 0 without a
+  row on rate-limit exhaustion or empty output.
+* **Unchanged**: the stable MELCHIOR-1, gemini-pattern-analysis and
+  magi-core concepts, and the causal-analysis ownership table, stay as they
+  are until cutover. No GCP, table, deploy or PLM change.
+
+## 2026-12-09 (Safety-first Claude review design)
+* **Decision and update by devin/cloud — not human-verified**: Jun chose the
+  safety-first design for [Claude PR review (magi-knowledge)](COLLABORATION.md#claude-pr-review-magi-knowledge).
+  The workflow now uses `anthropics/claude-code-action/base-action` instead of
+  the higher-level action, runs Claude in a sanitized copy without `.git`,
+  `_lilith_safe/`, symlinks or PR-controlled agent/MCP/shell startup
+  configuration, and denies shell / git / gh / npm / probe execution while
+  removing Write/Edit from the available tools. Full-tree Python gates run
+  outside Claude after the review snapshot is created, and only command names
+  plus exit codes are exposed in the review context. Reviewer instructions are taken from the workflow revision
+  rather than the PR head. The workflow extracts Claude's final assistant
+  message and posts it as a single PR comment. The tradeoff is intentional:
+  Claude cannot independently execute tests or probes in this repository.
+  The prechecks still execute PR-controlled gate scripts outside Claude under
+  the trusted same-repository actor assumption; they receive neither the Claude
+  OAuth token nor `GH_TOKEN`, and their output is suppressed.
+
+## 2026-12-08 (Claude PR review extended to magi-knowledge)
+* **Decision and update by devin/cloud — not human-verified**: Jun decided to
+  enable Claude PR reviews for `magi-knowledge` as well. Added the on-request
+  workflow design to [COLLABORATION.md](COLLABORATION.md#claude-pr-review-magi-knowledge),
+  added `.github/claude/**` to the independent-review path inventory, and
+  updated [secrets-inventory](system/services/secrets-inventory.md) (still
+  draft; generated/verified metadata updated by devin/cloud). The Anthropic
+  egress scope covers the PR checkout, base comparison, PR metadata and
+  pre-fetched comments **excluding `_lilith_safe/`**; PRs touching that tree
+  are skipped unless Jun separately approves a workflow change. Registering
+  the `CLAUDE_CODE_OAUTH_TOKEN` GitHub Actions secret in `magi-knowledge`
+  remains a Jun operation from Secret Manager `CLAUDE_CODE_OAUTH_TOKEN_PR_REVIEW`.
+
+## 2026-12-08 (BOREAS retired; no local LLMs on TIALA)
+* **Decision (Jun, 2026-12-08)**: retire [BOREAS](system/plm-units/boreas.md)
+  and stop running local LLMs on TIALA. Evidence read the same day: weekly
+  `CALL_FAILED` session rates up to 86–100% (weeks of 10-12, 10-19, 11-16),
+  almost all HTTP 502/524 through the `magi-ollama` tunnel; 14 entries /
+  −$218 realized since 2026-10-02.
+* **Docs**: `boreas.md` → `unit_status: retired`, `status: draft` (retirement
+  edit, needs Jun's re-verification); roster moves to the retired table;
+  the docs record that magi-core#751 (proposed, not merged or deployed as of
+  this entry) adds `ollama` to `DEPRECATED_PROVIDERS`. Draft concepts edited
+  directly:
+  `cloudflare` (`magi-ollama` has no PLM consumer; deletion pending),
+  `tiala-host` (new *Local LLM retirement* section with the clean-up order;
+  the 2026-11-25 `llama-server` / Bonsai plan marked superseded),
+  `aka-memory`, `secrets-inventory`, `adam`, `model-consolidation` (TIALA
+  runtime plan superseded), `magi-model-health-check`, `plm-lifecycle-watch`.
+  Stable `magi-core`, `magi-moni` and `sophia-5` (surge `SECONDARY_JOB`
+  inheritance) get unverified pointers only. The magi-core side is
+  dogmaai/magi-core#751 (proposed, not deployed as of this entry).
+* **Dependencies found**: the deployed `magi-core-boreas` job binds both
+  Ollama secrets until Jun deletes it, and magi-moni's plm-lifecycle-watch
+  still reads Ollama and binds both `OLLAMA_BASE_URL` and `OLLAMA_AUTH_TOKEN`
+  (magi-moni#63; its version check reportedly runs unconditionally). The job
+  deletion and the magi-moni change (watchlist, version check, both bindings
+  removed from workflow and service) come before the tunnel and secret
+  deletions — order in `tiala-host`.
+* **Out of scope**: the `magi-bridge` tunnel stays — it is still
+  magi-moomoo's live fallback route.
+* **Scope**: documentation only; no `verified` entry added; no schema, guard,
+  trading-mode or LILITH change. Base `df0e82728cc47559d9ef843c6579025cbbd65815`.
+
 ## 2026-12-08 (OKF v0.2 optional-family conformance)
 * **Update by devin/cloud — not human-verified**: strengthened the local OKF
   tooling against upstream v0.2 (`GoogleCloudPlatform/knowledge-catalog`
@@ -32,6 +293,14 @@
   about 2×. The registry's *Model changes and cohort identity* section,
   which still described model-cohorting as in force, now records Jun's
   2026-11-07 decision not to apply it.
+
+## 2026-12-06 (CHERUBIM logical host naming)
+* **Creation by devin/cloud — not human-verified**: Jun designated the MacBook
+  Air connected to TIALA as `CHERUBIM`. Added draft
+  [cherubim-host](system/services/cherubim-host.md) with canonical public
+  forms (`CHERUBIM` in prose, `cherubim` when a lowercase machine-safe form is
+  required, `cherubim-host` for infrastructure labels) and no operational role
+  assignment. Host-private identifiers stay outside this public repository.
 
 ## 2026-12-03 (OKF pin bump auto-merge)
 * **Update by claude/cloud — not human-verified**: magi-core#745 (Jun:

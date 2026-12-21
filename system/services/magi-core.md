@@ -246,3 +246,67 @@ the experiment). Background, metrics and decision rules live in magi-core
 (`magi-hermes-refresh`, [pre_trade_intelligence](/system/echidna-tables/pre-trade-intelligence.md))
 is unchanged. This pointer authorizes no schema, guard, trading-mode,
 Constitution or LILITH boundary change.
+
+## Order-chain and monitoring changes of 2026-11-23…25 (unverified)
+
+Pointer added 2026-11-25 by claude/cloud, re-read 2026-12-20 at magi-core
+`665c8ab` (includes #731 `133fd97`, #732, #734, #735). This section is **outside this concept's
+existing `verified` records and has not been verified by human:jun**. It
+does not modify the verified content above, which remains the baseline until
+Jun verifies a replacement. Whether these changes are deployed was not
+inspected.
+
+**Optional Firestore dependency (L1.5 option B).** The "Depends on" list
+above does not include Firestore. With `L15_RESERVATION_BACKEND=firestore`
+magi-core uses a Firestore transaction (`@google-cloud/firestore`, default
+database `arc-sig-experiment` in `screen-share-459802`) for the account-wide
+L1.5 reservation; unset, nothing touches Firestore. Behaviour:
+[L1.5](/system/guards/l1-5.md#in-flight-exposure-magi-core729-4).
+
+| Variable | Default | Effect |
+|---|---|---|
+| `L15_RESERVATION` | on | `off` disables the L1.5 in-flight reservation entirely. |
+| `L15_RESERVATION_BACKEND` | unset | `firestore` selects option B; unset keeps option A (`order_intents` + broker working orders). |
+| `L15_ACCOUNT_KEY` | `moomoo-<TRD_ENV>` | Firestore document id (one budget per broker account). |
+| `L15_FIRESTORE_PROJECT` | `screen-share-459802` | Firestore project. |
+| `L15_FIRESTORE_DATABASE` | `arc-sig-experiment` | Firestore database id. |
+| `L15_FIRESTORE_COLLECTION` | `l15-reservations` | Collection holding the account document. |
+| `L15_RESERVATION_TTL_MS` | `600000` | Reservation lifetime (10 min). |
+| `MOOMOO_URL_FALLBACK` | unset | `https` fallback for the magi-moomoo URL when the `service_endpoints` lookup fails — see [service_endpoints](/system/echidna-tables/service-endpoints.md#resolution-of-the-magi-moomoo-url-magi-core729-item-5). |
+
+At `665c8ab` `deploy.yml` sets none of these `L15_*` variables or
+`MOOMOO_URL_FALLBACK`. The 5000 ms `FILL_REFLECTION_MARGIN_MS` is a code
+constant, not an environment variable.
+
+**Other behaviour changes (magi-core#731).** SHADOW sessions evaluate exits
+but never send orders (`SHADOW_NO_ORDER`); the stop-loss can only be
+tightened from -5% — see
+[position_guard_evals](/system/echidna-tables/position-guard-evals.md); a
+trades row is `price_confirmed` only on a final fill — see
+[trades](/system/echidna-tables/trades.md#partial-fills-and-price_confirmed).
+`magi-position-guard` now exits non-zero and sends an `ALERT` when a scan or
+a protective close fails.
+
+**Embedding coverage (magi-core#734).** The evaluator's `EMBED_GAP` alert is
+replaced by `EMBED_LAG` / `EMBED_BACKLOG` / `EMBED_COVERAGE` /
+`EMBED_CHECK_FAILED`; see
+[thought_embeddings](/system/echidna-tables/thought-embeddings.md#coverage-monitoring).
+
+**`magi-watchdog` (magi-core#735).** Documented in
+[magi-watchdog](magi-watchdog.md) (one NYSE trading day, guard-only stop vs
+system stop); not repeated here.
+
+## BOREAS retirement pointer (unverified)
+
+Pointer added 2026-12-08 by claude/cloud. This section is **outside this
+concept's existing `verified` records and has not been verified by
+human:jun**. It does not modify the verified content above, which remains
+the baseline until Jun verifies a replacement.
+**Proposed, not deployed (as of 2026-12-08):** [BOREAS](/system/plm-units/boreas.md)
+is retired (Jun's decision; no local LLMs on TIALA any more). The magi-core
+change removes `magi-core-boreas` / `magi-scheduler-boreas` from `deploy.yml`,
+adds `ollama` to `DEPRECATED_PROVIDERS` (removing `ollama_NORMAL`), drops
+`ollama` from the ISABEL provider lists, and removes the surge detector's
+"Secondary reaction" row above: `SECONDARY_JOB` is gone, so 2+ simultaneous
+surges trigger only the QWEN primary. This pointer authorizes no schema,
+guard, trading-mode or LILITH boundary change.

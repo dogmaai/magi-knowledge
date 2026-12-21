@@ -18,6 +18,7 @@ callers don't hard-code endpoints.
 | [aka-memory](aka-memory.md) | dogmaai/magi-moni | AKA long-term memory on TIALA + daily GCS backup. |
 | [magi-deep-research](magi-deep-research.md) | Devin Automation + `magi-core/scripts/upload-deep-research.mjs` (`dogmaai/magi-deep-research` repo deleted 2026-10-07) | Weekday daily Deep Research brief via Devin Automation. |
 | [magi-model-health-check](magi-model-health-check.md) | `dogmaai/magi-core` (`magi-llm-health-monitor` Cloud Run job, `health-monitor.js` — no standalone repo) | Periodic provider/model health checks. |
+| [magi-outcome-analyzer](magi-outcome-analyzer.md) (**proposed**) | `dogmaai/magi-core` (proposed Cloud Run job, **not implemented**) | PROPOSED: a single human-facing trade-outcome analyzer (generic WIN/LOSE patterns + causal analysis) to replace `magi-gemini-analyzer` at cutover. Model not selected. |
 | [plm-lifecycle-watch](plm-lifecycle-watch.md) | `dogmaai/magi-moni` (`/monitor/plm-lifecycle` endpoint, `lib/plm-lifecycle.js`) | PLM API update/deprecation watch: model-list presence, served-model drift, docs notices, Ollama version. |
 | [magi-watchdog](magi-watchdog.md) | `dogmaai/magi-core` (`magi-watchdog` Cloud Run job, `watchdog.js`) | Daily trade-activity monitor: system stop vs guard/HOLD outcome on NYSE trading days. |
 
@@ -36,6 +37,7 @@ callers don't hard-code endpoints.
 | [secrets-inventory](secrets-inventory.md) | infra (GCP Secret Manager, Grafana, Cloudflare, GitHub) | Ledger of the Grafana Cloud / Cloudflare / GitHub / GCP tokens: canonical name, scopes, source of truth, usage sites, rotation owner. |
 | [hermes-observability](hermes-observability.md) | dogmaai/magi-core (`grafana/`) | Grafana Cloud dashboard `magi-hermes-intelligence` — HERMES health, freshness, output and per-run failure telemetry. |
 | [tiala-host](tiala-host.md) | infra (TIALA Mac mini M4) | Launchd job inventory of the always-on TIALA host — bridge, Ollama, OpenClaw, memory backups, observability, Devin worker; 2026-10-22 cleanup record. |
+| [cherubim-host](cherubim-host.md) | infra (CHERUBIM MacBook Air) | Canonical logical naming for the MacBook Air connected to TIALA; no operational role assigned yet. |
 | magi-vpc private bridge path | infra (GCP VPC + GCE + WireGuard) | Direct VPC Egress → `bridge-gw` VM → WireGuard to TIALA — the preferred [magi-moomoo](magi-moomoo.md) bridge route since 2026-09 (Cloudflare tunnel retained as fallback; see magi-moomoo.md#bridge-routing). |
 
 # Data backbone
