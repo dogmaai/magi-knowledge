@@ -19,6 +19,54 @@
 * Known drift kept open: magi-core#759 leaves held exit SELLs out of the L1.7
   daily-loss sum; Jun decided on 2026-12-20 to fix the code, so L1.7 stays as
   written.
+## 2026-12-20 (Mistral review limited to OKF checks in every repository)
+* **Jun's decisions (2026-12-20, Claude Duet):** "全部ドリフト確認だけにする"
+  (03:45 UTC), "OKF内の矛盾だけ確認" for magi-knowledge itself (05:54 UTC),
+  and "この計画で進める" (08:00 UTC) for the plan, including sending OKF
+  excerpts to Mistral.
+* **Changes**: [COLLABORATION.md](COLLABORATION.md#automated-pr-review-bots)
+  now says the Mistral step is an OKF check in every repository and records
+  the egress approval. This PR switches the magi-knowledge Mistral step to an
+  OKF consistency check (`scripts/okf-drift-context.cjs` copied from
+  magi-core 665c8ab, `max_tokens` 16000 → 24000 after a review on
+  magi-knowledge#261 ended with no text; related documents are chosen from
+  changed `.md` lines only and capped at 15,000 characters, after the first
+  two consistency checks on this PR also ended with no text — Jun's choice
+  on 2026-12-21, "減らす修正を足す"). Companion PRs switch magi-moni,
+  magi-moomoo and magi-price-tracker to the drift check.
+* **Unchanged**: model (`mistral-large-4`), the failure notice, the
+  review-is-reference-only rule and the independent-review requirement.
+
+## 2026-12-20 (Secrets ledger: GRAFANA_ML_API_TOKEN retired with magi-core#763)
+* **Jun's decision (2026-12-20 07:59 UTC, Claude Duet: "台帳の依頼文を書いて";
+  08:05 UTC: "Claudeが直す"): update the ledger to match
+  [magi-core#763](https://github.com/dogmaai/magi-core/pull/763).** The text
+  itself is a draft by claude/cloud — not human-verified. Merged after
+  #763 (`c89a591`, 2026-12-21).
+* [secrets-inventory](system/services/secrets-inventory.md): the
+  `GRAFANA_ML_API_TOKEN` row now records no reader (`lib/grafana-ml.js` gone
+  since `553e4cb`; #763 removes the `lib/secrets.js` export and the skill
+  lines). The `GRAFANA_SA_TOKEN` row also drops the deleted `lib/grafana-ml.js` and the retired LILITH job (only `magi-tiala-host-monitor` binds it in `deploy.yml`). Checked with `git grep` in magi-core (#763 head `576ec3a`),
+  magi-moni, magi-moomoo, magi-price-tracker and magi-knowledge. The
+  follow-up to bind it to the LILITH job is dropped, and the
+  `GRAFANA_ML_TOKEN` alias follow-up is done by #763. The Secret Manager and
+  Devin org copies are kept; deleting them is Jun's decision.
+* `TOGETHER_API_KEY` (also removed by #763) is an LLM provider key, which this
+  ledger leaves out of scope, and no OKF document lists it, so nothing else
+  changes.
+
+## 2026-12-20 (Remove template PR reviews and document GitHub Apps)
+* Jun's decision (2026-12-20): remove the checklist review, automatic
+  reviewer request and tracking comment. The implementation PRs are
+  [magi-core#762](https://github.com/dogmaai/magi-core/pull/762),
+  [magi-knowledge#262](https://github.com/dogmaai/magi-knowledge/pull/262),
+  [magi-moni#64](https://github.com/dogmaai/magi-moni/pull/64),
+  [magi-moomoo#106](https://github.com/dogmaai/magi-moomoo/pull/106) and
+  [magi-price-tracker#9](https://github.com/dogmaai/magi-price-tracker/pull/9).
+  Mistral keeps its existing scope in each repository.
+  [COLLABORATION.md](COLLABORATION.md#automated-pr-review-bots) and
+  [PROMPT.md](PROMPT.md) list SonarQube Cloud and Copilot as advisory only.
+  See the [review request and checks](https://github.com/dogmaai/magi-core/issues/757#issuecomment-7881886221).
 
 ## 2026-12-20 (JEV review follow-up — bound shadow ERROR journal volume)
 * Source: ChatGPT request "レビューを確認して費用に応じて修正して", transcribed
@@ -200,6 +248,37 @@
   are skipped unless Jun separately approves a workflow change. Registering
   the `CLAUDE_CODE_OAUTH_TOKEN` GitHub Actions secret in `magi-knowledge`
   remains a Jun operation from Secret Manager `CLAUDE_CODE_OAUTH_TOKEN_PR_REVIEW`.
+
+## 2026-12-08 (BOREAS retired; no local LLMs on TIALA)
+* **Decision (Jun, 2026-12-08)**: retire [BOREAS](system/plm-units/boreas.md)
+  and stop running local LLMs on TIALA. Evidence read the same day: weekly
+  `CALL_FAILED` session rates up to 86–100% (weeks of 10-12, 10-19, 11-16),
+  almost all HTTP 502/524 through the `magi-ollama` tunnel; 14 entries /
+  −$218 realized since 2026-10-02.
+* **Docs**: `boreas.md` → `unit_status: retired`, `status: draft` (retirement
+  edit, needs Jun's re-verification); roster moves to the retired table;
+  the docs record that magi-core#751 (proposed, not merged or deployed as of
+  this entry) adds `ollama` to `DEPRECATED_PROVIDERS`. Draft concepts edited
+  directly:
+  `cloudflare` (`magi-ollama` has no PLM consumer; deletion pending),
+  `tiala-host` (new *Local LLM retirement* section with the clean-up order;
+  the 2026-11-25 `llama-server` / Bonsai plan marked superseded),
+  `aka-memory`, `secrets-inventory`, `adam`, `model-consolidation` (TIALA
+  runtime plan superseded), `magi-model-health-check`, `plm-lifecycle-watch`.
+  Stable `magi-core`, `magi-moni` and `sophia-5` (surge `SECONDARY_JOB`
+  inheritance) get unverified pointers only. The magi-core side is
+  dogmaai/magi-core#751 (proposed, not deployed as of this entry).
+* **Dependencies found**: the deployed `magi-core-boreas` job binds both
+  Ollama secrets until Jun deletes it, and magi-moni's plm-lifecycle-watch
+  still reads Ollama and binds both `OLLAMA_BASE_URL` and `OLLAMA_AUTH_TOKEN`
+  (magi-moni#63; its version check reportedly runs unconditionally). The job
+  deletion and the magi-moni change (watchlist, version check, both bindings
+  removed from workflow and service) come before the tunnel and secret
+  deletions — order in `tiala-host`.
+* **Out of scope**: the `magi-bridge` tunnel stays — it is still
+  magi-moomoo's live fallback route.
+* **Scope**: documentation only; no `verified` entry added; no schema, guard,
+  trading-mode or LILITH change. Base `df0e82728cc47559d9ef843c6579025cbbd65815`.
 
 ## 2026-12-08 (QWEN switched to qwen4-max)
 * **Update by claude/cloud — not human-verified**: [QWEN](system/plm-units/qwen.md)

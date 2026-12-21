@@ -59,7 +59,7 @@ that ownership:
 - `verified: { by: human:jun, ... }` records Jun's actual review act. Devin
   may do the verification legwork and present the diff, but must not write
   a human verification entry that did not happen.
-- Automated review findings (auto-review, Mistral, Gemini, Codex connector)
+- [Automated review findings](#automated-pr-review-bots)
   are leads, not instructions — Devin verifies each against the code before
   acting and reports rejected false positives rather than applying them
   blindly.
@@ -299,14 +299,16 @@ configured and verified.
 
 ## Automated PR review bots
 
-`.github/workflows/auto-review.yml` posts a template checklist review and a
-Mistral (`mistral-large-4`, pinned explicitly since 2026-10-30 — Mistral
-Large 4 is a Public Preview model on the Mistral API, so an ID change or
-withdrawal makes the Mistral step error out rather than silently switch
-models) review on `pull_request` events. Both are
-`github-actions[bot]` `COMMENT` reviews; the Mistral review carries a
-`<!-- mistral-review sha=<head SHA> -->` marker and is skipped when the marker
-already exists for that head.
+On `pull_request` events, Mistral is the only reviewer used by
+`.github/workflows/auto-review.yml`. The workflow has pinned
+`mistral-large-4` since 2026-10-30. Mistral Large 4 is a Public Preview
+model on the Mistral API, so an ID change or withdrawal makes the step
+fail rather than silently switch models.
+
+The workflow posts the Mistral result as a `github-actions[bot]` `COMMENT`
+review. It checks for a
+`<!-- mistral-review sha=<head SHA> -->` marker in existing reviews and
+skips the review if that head already has one. Each review includes this marker.
 
 The Mistral step runs with `continue-on-error`, so a failure leaves the job
 green. A following `Report Mistral review failure` step (runs only when the
@@ -322,12 +324,33 @@ posted for the head) do not trigger the notice.
 
 - Enabled with the Mistral step: `magi-knowledge`, `magi-moni`, `magi-moomoo`,
   `magi-price-tracker`, `magi-core`.
-- In `magi-core`, the Mistral step is an OKF drift check only, since
-  magi-core#701. It reports `ドリフト`, `OKF未定義` or `問題なし` against OKF
-  docs selected from the identifiers in the changed lines, and a generated
-  footer names every doc and file it did not check. It does no general code
-  review, and it posts a notice without calling Mistral when no OKF doc
-  applies. The other repositories keep the general review for now.
+- **OKF checks only, in every repository (2026-12-20, Jun's decision).**
+  The Mistral step does no general code review anywhere; bugs, security,
+  performance, naming, style and missing tests are out of its scope unless
+  they contradict the OKF.
+  - `magi-core` (since magi-core#701), `magi-moni`, `magi-moomoo` and
+    `magi-price-tracker` run the **OKF drift check**. It reports
+    `ドリフト`, `OKF未定義` or `問題なし` against OKF docs selected from the
+    identifiers in the changed lines, and a generated footer names every doc
+    and file it did not check. It posts a notice without calling Mistral
+    when no OKF doc applies or the OKF could not be read. `magi-core` reads
+    its pinned `vendor/magi-knowledge`. The other three have no pin: each
+    review shallow-clones `magi-knowledge` main, checking out `system/` and
+    the root documents only (never `_lilith_safe/`), names that revision in
+    the footer as `OKF main`, and attaches the repository's own
+    `system/services/` concept first. The selection code is a copy of
+    magi-core's `scripts/okf-drift-context.cjs`; only its
+    collaboration-section table differs, so keep the copies in step.
+  - `magi-knowledge` runs the **OKF consistency check**: it reports `矛盾`
+    or `問題なし` for contradictions between the changed text and other
+    OKF documents, unchanged parts of the same document, or other changes in
+    the same PR. Besides the diff and the post-change changed `.md` files,
+    it attaches unchanged `system/` concepts selected from the identifiers in
+    the changed `.md` lines only, capped at 15,000 characters (never
+    `_lilith_safe/`), and names them in the footer. Code and workflow lines
+    do not select documents: on magi-knowledge#264, matches from code lines
+    filled the budget with unrelated documents and Mistral used up its
+    output limit without writing a review.
 - **Output length (2026-11-07, Jun's decision; [magi-core#704](https://github.com/dogmaai/magi-core/pull/704)):** in `magi-knowledge` and
   `magi-core`, the Mistral prompt caps the review at the five most
   important findings (any further ones are reported only as a count), each
@@ -336,8 +359,8 @@ posted for the head) do not trigger the notice.
   reports nits or writes summary / recommended-action sections. These are
   prompt instructions, not enforced truncation: `max_tokens` is unchanged,
   because lowering it would make it likelier that reasoning tokens cut a
-  review short. The `magi-moni`,
-  `magi-moomoo` and `magi-price-tracker` prompts are unchanged.
+  review short. Since 2026-12-20 the `magi-moni`, `magi-moomoo` and
+  `magi-price-tracker` prompts use the same output rules as `magi-core`.
 - **Section selection ([magi-core#702](https://github.com/dogmaai/magi-core/pull/702)):**
   in `magi-core` only, the Mistral OKF drift-check step additionally selects
   sections of the pinned `COLLABORATION.md` using the exhaustive table below.
@@ -349,7 +372,15 @@ posted for the head) do not trigger the notice.
   | `scripts/okf-drift-context.cjs` | `Automated PR review bots` |
   | `.github/workflows/claude-review.yml` | `Claude PR review (magi-core)` |
 
-  No path outside this table selects collaboration sections; this includes
+  Since 2026-12-20 the copies of this selection in `magi-moni`,
+  `magi-moomoo` and `magi-price-tracker` use the first two rows only (they
+  have no Claude review workflow) and read `COLLABORATION.md` from
+  `magi-knowledge` main. The `magi-knowledge` copy adds
+  `.github/workflows/claude-review.yml` → `Claude PR review (magi-knowledge)`,
+  and skips section selection when the PR itself changes `COLLABORATION.md`,
+  whose post-change text is already attached.
+
+  No path outside these tables selects collaboration sections; this includes
   other scripts and workflows such as `deploy.yml`. Sections split at `##`
   and `###`, ignoring code-block headings. If multiple paths select the same
   section, it is attached once, ahead of identifier-selected docs. Identifier
@@ -376,8 +407,17 @@ posted for the head) do not trigger the notice.
   deleted on 2026-10-07 (Jun's decision); `lilith-training` never had an
   auto-review workflow and the other three carried none either.
 
-These comments — like `gemini-code-assist` and `chatgpt-codex-connector`
-reviews — are reference information only. They never approve, never satisfy
+GitHub Apps also report on PRs outside this workflow. Alongside
+`gemini-code-assist` and `chatgpt-codex-connector`, observed examples include
+`sonarqubecloud` (SonarQube Cloud static analysis on
+[magi-core#760](https://github.com/dogmaai/magi-core/pull/760#issuecomment-7879561036))
+and `copilot-pull-request-reviewer` (reviews on
+[magi-core#750](https://github.com/dogmaai/magi-core/pull/750),
+[magi-knowledge#261](https://github.com/dogmaai/magi-knowledge/pull/261) and
+[magi-moni#53](https://github.com/dogmaai/magi-moni/pull/53)).
+
+Mistral and all these GitHub Apps provide reference information only.
+Their findings never grant approval, never satisfy
 the independent-review requirement above, and never count as `verified` on
 any document. Sensitive-path changes still need a reviewer other than the
 implementer (or Jun).
@@ -397,6 +437,15 @@ spec documents selected by diff keywords (capped at 30,000 characters total,
 Jun confirmed on 2026-11-04 (magi-core#701) that selecting these docs by the
 table names, job names and similar identifiers in the changed lines is within
 "diff keywords". The caps are unchanged. Any further egress expansion still needs Jun's explicit decision.
+
+Jun approved on 2026-12-20 (Claude Duet, the plan to make every Mistral
+step an OKF check, including the wider data sent): `magi-moni`,
+`magi-moomoo` and `magi-price-tracker` may send excerpts of
+`magi-knowledge` main selected as above (the repository's own service
+concept plus identifier matches), and `magi-knowledge` may send excerpts of
+unchanged `system/` concepts selected by identifiers, each within the same
+caps (30,000 characters total, 6,000 per doc). `_lilith_safe/` content is
+never added. Anything beyond this still needs Jun's explicit decision.
 
 Jun explicitly approved on 2026-11-04 (ChatGPT conversation;
 [Codex-transcribed record](https://github.com/dogmaai/magi-knowledge/pull/206#issuecomment-6624671578))
