@@ -44,6 +44,14 @@ halts every unit, including
 then applies `isConfiguredShadowMode()` and `recordShadowOrder()`; units in
 `TRADE_MODE=SHADOW` (MELCHIOR-1) never reach L-1 or below.
 
+# Draft proposals outside the active pipeline
+
+* [L1.6.EXIT](l1-6-exit.md) — proposed automatic-exit gating
+  (`checkAndClosePositions`): regular session only, stale MAGI exit SELL
+  cancel/re-send, and a per-symbol exit lease. It is a draft proposal, not
+  a trade tool-call layer, and is not part of the execution-order table
+  until Jun verifies it and the implementation is deployed.
+
 # Classes
 
 Reclassified 2026-10-02 (Jun-approved, Issue #99 Fable review item D — "reduce
