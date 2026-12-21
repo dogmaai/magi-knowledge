@@ -110,7 +110,11 @@ jobs:
           SHA: ${{ steps.pr.outputs.sha }}
           WORKFLOW_SHA: ${{ github.sha }}
         run: |
-          d=.claude-review-context
+          # base/index.md などの copy を checkout 内に置くと、full-tree lint が
+          # reserved index.md 規則で失敗する。context は最初から /tmp に置き、
+          # sanitized workspace へだけ複製する。
+          d=/tmp/magi-claude-review-context
+          rm -rf "$d"
           mkdir -p "$d/base"
           cp /tmp/magi-claude-pr-initial.json "$d/pr.json"
           gh api "repos/${REPO}/pulls/${PR}" \
@@ -143,7 +147,6 @@ jobs:
             echo "::error::reviewer instructions unavailable at workflow sha ${WORKFLOW_SHA}"
             exit 1
           fi
-          echo ".claude-review-context/" >> .git/info/exclude
 
       - name: Create sanitized review workspace
         if: steps.pr.outputs.skip == 'false'
@@ -165,7 +168,9 @@ jobs:
             --exclude='.husky' \
             --exclude='.ripgreprc' \
             --exclude='_lilith_safe' \
+            --exclude='.claude-review-context' \
             -cf - . | tar -xf - -C "$workspace"
+          cp -a /tmp/magi-claude-review-context "$workspace/.claude-review-context"
           # defense in depth: exclude 規則に依存せず明示確認する。symlink は
           # working-directory 境界の外へ出る経路になりうるため review copy から除去する
           # （この repo は symlink を使っていない。実行ではなく静的レビュー用の copy）。
