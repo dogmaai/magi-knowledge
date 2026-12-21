@@ -19,6 +19,7 @@
 * Known drift kept open: magi-core#759 leaves held exit SELLs out of the L1.7
   daily-loss sum; Jun decided on 2026-12-20 to fix the code, so L1.7 stays as
   written.
+
 ## 2026-12-20 (Mistral review limited to OKF checks in every repository)
 * **Jun's decisions (2026-12-20, Claude Duet):** "全部ドリフト確認だけにする"
   (03:45 UTC), "OKF内の矛盾だけ確認" for magi-knowledge itself (05:54 UTC),
