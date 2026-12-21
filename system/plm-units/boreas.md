@@ -12,7 +12,7 @@ provider: ollama
 model: ministral-3:8b-ctx32k
 unit_status: retired
 budget_weight_normal: excluded
-cloud_run_job: retired — removal of magi-core-boreas + magi-scheduler-boreas from deploy.yml proposed in magi-core#751; GCP deletion pending Jun
+cloud_run_job: retired — magi-core-boreas + magi-scheduler-boreas removed from deploy.yml by magi-core#751 (deployed 2026-12-21); GCP deletion pending Jun
 ---
 
 # Overview
@@ -30,11 +30,13 @@ cloud_run_job: retired — removal of magi-core-boreas + magi-scheduler-boreas f
 > `thoughts` / `trades` rows stay as recorded, with their `model_version`
 > values; the draft [model-cohorting](/system/constitution/model-cohorting.md)
 > rule is not applied (Jun, 2026-11-07). The
-> companion magi-core change (dogmaai/magi-core#751 — **proposed, not merged
-> or deployed as of 2026-12-08**) removes the job and scheduler from
-> `deploy.yml`, adds `ollama` to `DEPRECATED_PROVIDERS`, removes
-> `ollama_NORMAL` and drops the surge detector's second-opinion job; until it
-> is deployed, the running job and scheduler still execute BOREAS. BOREAS's open positions stay under the account-wide exit
+> companion magi-core change (dogmaai/magi-core#751 — merged 2026-12-21 as `93ad651`, deployed by `deploy.yml` run 814 (`c89a591`, 08:35–08:43 UTC))
+> removes the job and scheduler from `deploy.yml`, adds `ollama` to
+> `DEPRECATED_PROVIDERS`, removes `ollama_NORMAL` and drops the surge
+> detector's second-opinion job. A deploy does not delete existing Cloud Run
+> resources: until Jun pauses `magi-scheduler-boreas` or deletes the job, the
+> already-deployed job and scheduler still execute BOREAS (scheduler
+> `ENABLED` and job present on 2026-12-21 09:15 UTC). BOREAS's open positions stay under the account-wide exit
 > management (position-guard, `AUTO_CLOSE`). The GCP job/scheduler/secret
 > deletions, the `magi-ollama` tunnel and DNS removal and the TIALA launchd
 > clean-up are pending Jun's execution. The 2026-11-25 plan to replace
@@ -88,8 +90,8 @@ provider, not the Mistral API.
 | Model | `ministral-3:8b-ctx32k` (`OLLAMA_MODEL=ministral-3:8b-ctx32k`) |
 | Context | `num_ctx 32768` (baked into the model via Modelfile) |
 | Trade mode | `TRADE_MODE=NORMAL` — retired 2026-12-08; the deployed job keeps running in NORMAL until `magi-scheduler-boreas` is paused or the job is deleted (Jun) |
-| Budget weight (NORMAL) | `1.0` → excluded at retirement (`ollama_NORMAL` removal and `ollama` in `DEPRECATED_PROVIDERS` proposed in magi-core#751) |
-| Cloud Run job | `magi-core-boreas` — retired 2026-12-08 (removal from `deploy.yml` proposed in magi-core#751; GCP deletion pending Jun) |
+| Budget weight (NORMAL) | `1.0` → excluded at retirement (`ollama_NORMAL` removed and `ollama` added to `DEPRECATED_PROVIDERS` by magi-core#751, deployed 2026-12-21) |
+| Cloud Run job | `magi-core-boreas` — retired 2026-12-08 (removed from `deploy.yml` by magi-core#751, deployed 2026-12-21; the existing job and its deletion are pending Jun) |
 | Cloud Scheduler | `magi-scheduler-boreas`, `45 14,16,18,20 * * 1-5` UTC — retired 2026-12-08 (pause/delete pending Jun) |
 | Memory / timeout / retries | `512Mi` / `15m` / `0` |
 

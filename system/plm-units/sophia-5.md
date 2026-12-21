@@ -64,8 +64,7 @@ Pointer added 2026-12-08 by claude/cloud, **not verified by human:jun**; the
 verified content above stays the baseline. [BOREAS](boreas.md), which took
 over this unit's scheduled-PLM slot and the surge detector's
 `SECONDARY_JOB` (`magi-core-boreas`), was retired on 2026-12-08. The
-companion magi-core change (dogmaai/magi-core#751, proposed, not deployed as
-of 2026-12-08) removes `SECONDARY_JOB`, so 2+ simultaneous surges trigger
+companion magi-core change (dogmaai/magi-core#751, merged 2026-12-21 as `93ad651`, deployed by `deploy.yml` run 814 (`c89a591`, 08:35–08:43 UTC)) removes `SECONDARY_JOB`, so 2+ simultaneous surges trigger
 only the QWEN primary, and leaves the Mistral-family slot without a
 successor. This pointer authorizes no schema, guard, trading-mode or LILITH
 boundary change.

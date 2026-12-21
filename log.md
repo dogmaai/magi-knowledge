@@ -1,5 +1,24 @@
 # Bundle Update Log
 
+## 2026-12-21 (BOREAS retirement: magi-core#751 merged and deployed)
+* **Deploy**: dogmaai/magi-core#751 merged as `93ad651`. Its own `deploy.yml`
+  run (812) stopped at the "target SHA is still latest main" guard because
+  #762/#763 landed during the run; run 814 deployed `c89a591`, which contains
+  #751, successfully (2026-12-21 08:35–08:43 UTC).
+* **Docs**: the "proposed, not merged or deployed" notes in `boreas.md`,
+  `plm-units/index.md`, `secrets-inventory.md`, `plm-lifecycle-watch.md`,
+  `tiala-host.md` (clean-up step 2 done) and the unverified pointers in
+  `magi-core.md` and `sophia-5.md` now record the merge and deploy.
+  `DEPRECATED_PROVIDERS` now includes `ollama` in production.
+* **Still pending Jun**: a deploy does not delete existing Cloud Run
+  resources — `magi-scheduler-boreas` was still `ENABLED` and the
+  `magi-core-boreas` job still present on 2026-12-21 09:15 UTC, so BOREAS keeps
+  running until the scheduler is paused (clean-up step 1). Steps 3–7 in
+  `tiala-host` are unchanged.
+* **Scope**: documentation only; no `verified` entry added, no status change,
+  no schema/guard/trading/LILITH change. Recorded by claude/cloud, not
+  human-verified. Base `b3deb736913a2f98f2629ba73a5d51883559ae46`.
+
 ## 2026-12-20 (Mistral review limited to OKF checks in every repository)
 * **Jun's decisions (2026-12-20, Claude Duet):** "全部ドリフト確認だけにする"
   (03:45 UTC), "OKF内の矛盾だけ確認" for magi-knowledge itself (05:54 UTC),

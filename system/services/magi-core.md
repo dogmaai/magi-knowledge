@@ -302,7 +302,7 @@ Pointer added 2026-12-08 by claude/cloud. This section is **outside this
 concept's existing `verified` records and has not been verified by
 human:jun**. It does not modify the verified content above, which remains
 the baseline until Jun verifies a replacement.
-**Proposed, not deployed (as of 2026-12-08):** [BOREAS](/system/plm-units/boreas.md)
+**Merged and deployed (dogmaai/magi-core#751, merged 2026-12-21 as `93ad651`, deployed by `deploy.yml` run 814 (`c89a591`, 08:35–08:43 UTC)):** [BOREAS](/system/plm-units/boreas.md)
 is retired (Jun's decision; no local LLMs on TIALA any more). The magi-core
 change removes `magi-core-boreas` / `magi-scheduler-boreas` from `deploy.yml`,
 adds `ollama` to `DEPRECATED_PROVIDERS` (removing `ollama_NORMAL`), drops
