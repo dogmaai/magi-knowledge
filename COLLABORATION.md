@@ -351,6 +351,11 @@ posted for the head) do not trigger the notice.
     do not select documents: on magi-knowledge#264, matches from code lines
     filled the budget with unrelated documents and Mistral used up its
     output limit without writing a review.
+    The post-change files are attached smallest first, and `log.md` is
+    sent as diff only (2026-12-21, Jun's choice): its new entries are
+    already in the diff, and its first 8,000 characters used up the file
+    budget on magi-knowledge#269, leaving five changed documents
+    unattached. Files that do not fit are named in the footer.
 - **Output length (2026-11-07, Jun's decision; [magi-core#704](https://github.com/dogmaai/magi-core/pull/704)):** in `magi-knowledge` and
   `magi-core`, the Mistral prompt caps the review at the five most
   important findings (any further ones are reported only as a count), each

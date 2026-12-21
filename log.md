@@ -1,5 +1,21 @@
 # Bundle Update Log
 
+## 2026-12-21 (Mistral consistency check: attach changed files smallest first, log.md as diff only)
+* **Jun's choice (2026-12-21 10:16 UTC, Claude Duet): "案A".** On
+  magi-knowledge#269 the consistency check wrote a review but left five
+  changed documents unchecked: the post-change files are attached in API
+  order, `log.md` comes first, and its first 8,000 characters (entries that
+  are already in the diff) used up most of the 24,000-character file budget.
+* **Changes**: the magi-knowledge Mistral step no longer attaches the full
+  text of `log.md` (it says so in the context instead) and attaches the
+  other changed `.md` files smallest first. Changed files cut at the
+  per-file cap are now named in the footer as partly sent. On #269 this
+  leaves one document unattached instead of five, with no more data sent.
+  [COLLABORATION.md](COLLABORATION.md#automated-pr-review-bots) records
+  this.
+* **Unchanged**: the caps (24,000 characters for changed files, 8,000 per
+  file; 15,000 for related documents), the model and the prompt.
+
 ## 2026-12-20 (Mistral review limited to OKF checks in every repository)
 * **Jun's decisions (2026-12-20, Claude Duet):** "全部ドリフト確認だけにする"
   (03:45 UTC), "OKF内の矛盾だけ確認" for magi-knowledge itself (05:54 UTC),
