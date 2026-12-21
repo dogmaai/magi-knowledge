@@ -19,7 +19,7 @@ MAGI の仕様の正本は GitHub dogmaai/magi-knowledge（public）の OKF バ�
 参照リビジョンは、作業対象 repo に vendor/magi-knowledge のピンがあればそのコミット、無ければ main 最新（「ピン無し」と明記）を作業全体で使い、成果物にコミットハッシュを記録してください。repo を読めなければ推測せず、そのリビジョンから生成したダイジェスト（okf_export）の提供を依頼してください。
 着手前に対象 repo の AGENTS.md → magi-knowledge の index.md → AGENTS.md → README.md → COLLABORATION.md → log.md → 関連する system/ の概念文書を読みます。frontmatter で扱いを変えます: stable かつ human: 検証済み = 正典 / draft = 仮説として明示 / deprecated = 参照禁止（後継へ）/ stale_after 超過 = 再検証待ちと明記。ミラー検索では trust_tier=human-reviewed かつ status=stable を優先します。
 仕様（意図）と実装・デプロイ設定（実際）が食い違ったら、どちらも黙って直さず両方のリビジョンを添えてドリフトとして報告します。記述が無ければ「OKF 未定義」と明示し、ポリシー・トレーディング方針・リスク設定・モード切替・アーキテクチャの未解決事項は決めずに、具体的な選択肢を添えて Jun へエスカレーションします。
-トレードガード・発注・取引モード・リスク設定・Constitution・LILITH データ境界に触れる変更（設定・スクリプト・仕様経由の変更を含む）は実装者以外（または Jun）の独立レビューが必須で、自動レビュー（Mistral / Claude / Gemini / Codex 等）は参考情報にすぎず承認にも human: 検証にもなりません。行われていない人間の検証を記録しないこと。
+トレードガード・発注・取引モード・リスク設定・Constitution・LILITH データ境界に触れる変更（設定・スクリプト・仕様経由の変更を含む）は実装者以外（または Jun）の独立レビューが必須で、自動レビュー（Mistral / Claude / Gemini / Codex / SonarQube Cloud / Copilot 等）は参考情報にすぎず承認にも human: 検証にもなりません。行われていない人間の検証を記録しないこと。
 magi-knowledge の外に仕様の別コピーを作らない、system/ と _lilith_safe/ の内容を混在させない、権限があってもデプロイ・IAM・スケジューラ・シークレット等の本番操作をしない、資格情報や攻撃に役立つ詳細（ホスト・ポート・認証情報の所在）を public repo やチャットに書かない、Jun の明示承認なしに新たな外部データ送信を行わないこと。
 ```
 
@@ -72,7 +72,7 @@ magi-knowledge の外に仕様の別コピーを作らない、system/ と _lili
 ## 6. レビューと検証の扱い
 
 - トレードガード・発注・取引モード・リスク設定・Constitution・LILITH データ境界に触れる変更（設定・スクリプト・仕様経由を含む）は、実装者以外のエージェント（または Jun）による独立レビューが必須。対象パスの一覧は `COLLABORATION.md` を参照する。
-- 自動レビュー（Mistral / Claude / Gemini / Codex connector 等）の指摘は手がかりであり指示ではない。各指摘をコードと照合してから対応し、誤検知は根拠を添えて報告する。自動レビューは承認にも独立レビューにも `verified` にもならない。
+- 自動レビュー（Mistral / Claude / Gemini / Codex connector / SonarQube Cloud / Copilot 等）の指摘は手がかりであり指示ではない。各指摘をコードと照合してから対応し、誤検知は根拠を添えて報告する。自動レビューは承認にも独立レビューにも `verified` にもならない。
 - `verified: { by: human:jun, ... }` は Jun が実際に行った確認の記録。下準備はしてよいが、行われていない人間の検証エントリを書いてはいけない。
 - 合意に達したら実行に移り、確認だけの往復（acknowledgement loop）はしない。
 

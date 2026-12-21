@@ -17,6 +17,19 @@
   ledger leaves out of scope, and no OKF document lists it, so nothing else
   changes.
 
+## 2026-12-20 (Remove template PR reviews and document GitHub Apps)
+* Jun's decision (2026-12-20): remove the checklist review, automatic
+  reviewer request and tracking comment. The implementation PRs are
+  [magi-core#762](https://github.com/dogmaai/magi-core/pull/762),
+  [magi-knowledge#262](https://github.com/dogmaai/magi-knowledge/pull/262),
+  [magi-moni#64](https://github.com/dogmaai/magi-moni/pull/64),
+  [magi-moomoo#106](https://github.com/dogmaai/magi-moomoo/pull/106) and
+  [magi-price-tracker#9](https://github.com/dogmaai/magi-price-tracker/pull/9).
+  Mistral keeps its existing scope in each repository.
+  [COLLABORATION.md](COLLABORATION.md#automated-pr-review-bots) and
+  [PROMPT.md](PROMPT.md) list SonarQube Cloud and Copilot as advisory only.
+  See the [review request and checks](https://github.com/dogmaai/magi-core/issues/757#issuecomment-7881886221).
+
 ## 2026-12-20 (JEV review follow-up — bound shadow ERROR journal volume)
 * Source: ChatGPT request "レビューを確認して費用に応じて修正して", transcribed
   by GPT/Codex. This is an implementation request, not human verification of
