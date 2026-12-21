@@ -10,7 +10,10 @@
   the egress approval. This PR switches the magi-knowledge Mistral step to an
   OKF consistency check (`scripts/okf-drift-context.cjs` copied from
   magi-core 665c8ab, `max_tokens` 16000 → 24000 after a review on
-  magi-knowledge#261 ended with no text). Companion PRs switch magi-moni,
+  magi-knowledge#261 ended with no text; related documents are chosen from
+  changed `.md` lines only and capped at 15,000 characters, after the first
+  two consistency checks on this PR also ended with no text — Jun's choice
+  on 2026-12-21, "減らす修正を足す"). Companion PRs switch magi-moni,
   magi-moomoo and magi-price-tracker to the drift check.
 * **Unchanged**: model (`mistral-large-4`), the failure notice, the
   review-is-reference-only rule and the independent-review requirement.

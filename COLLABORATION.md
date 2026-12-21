@@ -344,7 +344,11 @@ posted for the head) do not trigger the notice.
     OKF documents, unchanged parts of the same document, or other changes in
     the same PR. Besides the diff and the post-change changed `.md` files,
     it attaches unchanged `system/` concepts selected from the identifiers in
-    the changed lines (never `_lilith_safe/`), and names them in the footer.
+    the changed `.md` lines only, capped at 15,000 characters (never
+    `_lilith_safe/`), and names them in the footer. Code and workflow lines
+    do not select documents: on magi-knowledge#264, matches from code lines
+    filled the budget with unrelated documents and Mistral used up its
+    output limit without writing a review.
 - **Output length (2026-11-07, Jun's decision; [magi-core#704](https://github.com/dogmaai/magi-core/pull/704)):** in `magi-knowledge` and
   `magi-core`, the Mistral prompt caps the review at the five most
   important findings (any further ones are reported only as a count), each

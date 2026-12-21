@@ -225,8 +225,10 @@ jobs:
               fileContext += `\n\n[添付省略（予算超過）: ${skippedFiles.join(', ')}]`;
             }
 
-            // OKF 内の矛盾を見るため、変更行の識別子（テーブル名・環境変数名・
-            // ジョブ名）を含む、変更していない system/ の文書を上限付きで添える。
+            // OKF 内の矛盾を見るため、変更した .md の行の識別子（テーブル名・
+            // 環境変数名・ジョブ名）を含む、変更していない system/ の文書を
+            // 上限付きで添える。コードやワークフローの行からは選ばない
+            // （無関係な文書が増え、Mistral が出力上限まで考え込むため。#264）。
             // 変更した文書は上の [変更後ファイル] で全文を添えているので除く。
             // _lilith_safe/ は readOkfConcepts が読まないため送らない。
             const {
@@ -239,13 +241,19 @@ jobs:
             const changedSet = new Set(files.map((f) => f.filename));
             let relatedDocs = [];
             try {
-              relatedDocs = rankOkfDocs(diffResp.data, readOkfConcepts(process.env.GITHUB_WORKSPACE))
+              const mdDiff = diffResp.data
+                .split(/^(?=diff --git )/m)
+                .filter((section) => /^diff --git a\/\S+ b\/\S+\.md$/m.test(section.split('\n')[0]))
+                .join('');
+              relatedDocs = mdDiff ? rankOkfDocs(mdDiff, readOkfConcepts(process.env.GITHUB_WORKSPACE)) : [];
+              relatedDocs = relatedDocs
                 .filter((d) => !changedSet.has(d));
             } catch (e) {
               console.log(`OKF identifier scan failed (${e.message}) — changed files only`);
             }
-            // 上限は Jun の承認範囲（COLLABORATION.md）。変更には Jun の判断が必要。
-            const PER_DOC = 6000, TOTAL = 30000;
+            // 上限は Jun の承認範囲（合計 30000・1 文書 6000、COLLABORATION.md）の内側。
+            // diff と変更 .md の全文も送るため、関連文書は合計 15000 字に抑える。
+            const PER_DOC = 6000, TOTAL = 15000;
             const { context: okfContext, attachedDocs, truncatedDocs, omittedDocs, unavailableDocs } = buildOkfContext({
               root: process.env.GITHUB_WORKSPACE,
               sections: changedSet.has('COLLABORATION.md') ? [] : selectCollaborationSections(diffResp.data),
