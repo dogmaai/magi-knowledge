@@ -1,5 +1,23 @@
 # Bundle Update Log
 
+## 2026-12-20 (Secrets ledger: GRAFANA_ML_API_TOKEN retired with magi-core#763)
+* **Jun's decision (2026-12-20 07:59 UTC, Claude Duet: "台帳の依頼文を書いて";
+  08:05 UTC: "Claudeが直す"): update the ledger to match
+  [magi-core#763](https://github.com/dogmaai/magi-core/pull/763).** The text
+  itself is a draft by claude/cloud — not human-verified. Merged after
+  #763 (`c89a591`, 2026-12-21).
+* [secrets-inventory](system/services/secrets-inventory.md): the
+  `GRAFANA_ML_API_TOKEN` row now records no reader (`lib/grafana-ml.js` gone
+  since `553e4cb`; #763 removes the `lib/secrets.js` export and the skill
+  lines). The `GRAFANA_SA_TOKEN` row also drops the deleted `lib/grafana-ml.js` and the retired LILITH job (only `magi-tiala-host-monitor` binds it in `deploy.yml`). Checked with `git grep` in magi-core (#763 head `576ec3a`),
+  magi-moni, magi-moomoo, magi-price-tracker and magi-knowledge. The
+  follow-up to bind it to the LILITH job is dropped, and the
+  `GRAFANA_ML_TOKEN` alias follow-up is done by #763. The Secret Manager and
+  Devin org copies are kept; deleting them is Jun's decision.
+* `TOGETHER_API_KEY` (also removed by #763) is an LLM provider key, which this
+  ledger leaves out of scope, and no OKF document lists it, so nothing else
+  changes.
+
 ## 2026-12-20 (Remove template PR reviews and document GitHub Apps)
 * Jun's decision (2026-12-20): remove the checklist review, automatic
   reviewer request and tracking comment. The implementation PRs are
