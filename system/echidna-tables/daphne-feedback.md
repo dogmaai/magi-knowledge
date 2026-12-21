@@ -4,10 +4,10 @@ title: daphne_feedback
 description: DAPHNE loss-pattern (LP) classification of LOSE trades with a static causal/non-causal flag.
 resource: https://console.cloud.google.com/bigquery?p=screen-share-459802&d=magi_core&t=daphne_feedback&page=table
 lilith_safe: false
-status: draft
+status: stable
 generated: { by: codex/cloud, at: 2026-10-29T12:02:14Z }
-verified: { by: human:jun, at: 2026-09-17T17:36:54Z }
-stale_after: 2027-03-17T17:36:54Z
+verified: [{ by: human:jun, at: 2026-09-17T17:36:54Z }, { by: human:jun, at: 2026-12-21T07:44:00Z }]
+stale_after: 2027-06-19T07:44:00Z
 tags: [echidna, bigquery, daphne, causal, feedback]
 dataset: magi_core
 table_type: BASE TABLE
@@ -25,9 +25,8 @@ to write the why-lost narrative and to rewrite ineffective hints.
 **Backend correction (2026-10-29):** the implementation already uses AI Studio;
 the former Vertex wording was stale. Jun has also instructed that remaining
 Gemini generation paths use [AI Studio only](/system/services/gemini-ai-studio.md).
-This document is draft while that update is reviewed. The human verification
-entry above records the earlier table concept, not verification of the new
-implementation or its deployment. The schema and SQL classification are unchanged.
+Jun re-verified this revision on 2026-12-21 (draft inventory, group B1). The
+schema and SQL classification are unchanged.
 
 # Schema
 

@@ -1,5 +1,25 @@
 # Bundle Update Log
 
+## 2026-12-21 (draft inventory group B1 — re-verify nine docs and return them to stable)
+* Source: Jun's decision "B1だけ昇格" (2026-12-21 07:44 UTC) on the draft
+  inventory of `system/` (49 drafts; B1 = docs Jun had verified before, then
+  demoted to draft by small AI revisions). Prepared by Claude; the new
+  `verified: human:jun` entries take effect when Jun reviews and merges.
+* `guards/l1-7`, `guards/l2`, `guards/l3`, `echidna-tables/order-intents`,
+  `echidna-tables/sessions`, `echidna-tables/llm-metrics`,
+  `echidna-tables/service-endpoints`, `echidna-tables/daphne-feedback`,
+  `echidna-tables/position-guard-evals`: `status: draft` → `stable`, add
+  `{ by: human:jun, at: 2026-12-21T07:44:00Z }`, `stale_after` →
+  `2027-06-19T07:44:00Z`. Clears the stale warning on sessions, llm-metrics
+  and service-endpoints.
+* Content: only the "not human-verified / draft until Jun re-verifies" notes
+  in service-endpoints, position-guard-evals and daphne-feedback, and the L2/L3
+  live-unit count (six at magi-core#565 → five since ADAM's retirement;
+  magi-core `7158eaa` deploy.yml). Claims checked against magi-core `7158eaa`.
+* Known drift kept open: magi-core#759 leaves held exit SELLs out of the L1.7
+  daily-loss sum; Jun decided on 2026-12-20 to fix the code, so L1.7 stays as
+  written.
+
 ## 2026-12-20 (JEV review follow-up — bound shadow ERROR journal volume)
 * Source: ChatGPT request "レビューを確認して費用に応じて修正して", transcribed
   by GPT/Codex. This is an implementation request, not human verification of

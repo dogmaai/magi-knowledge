@@ -4,20 +4,19 @@ title: service_endpoints
 description: Dynamic service discovery — current URL for each MAGI microservice.
 resource: https://console.cloud.google.com/bigquery?p=screen-share-459802&d=magi_core&t=service_endpoints&page=table
 lilith_safe: false
-status: draft
+status: stable
 generated: { by: claude/cloud, at: 2026-11-25T02:50:00Z }
-verified: { by: human:jun, at: 2026-06-19T01:02:48Z }
-stale_after: 2026-12-16T01:02:48Z
+verified: [{ by: human:jun, at: 2026-06-19T01:02:48Z }, { by: human:jun, at: 2026-12-21T07:44:00Z }]
+stale_after: 2027-06-19T07:44:00Z
 tags: [echidna, bigquery, service-discovery, ops]
 dataset: magi_core
 table_type: BASE TABLE
 ---
 
-> Revision note (2026-11-25, claude/cloud — **not human-verified**): added
-> the magi-moomoo URL cache / back-off / fallback below (magi-core#731,
-> `133fd97`; read at `63888b2`). Doc is `draft` until Jun re-verifies; the
-> retained `verified` entry covers the earlier revision, and
-> `stale_after` is unchanged.
+> Revision note (2026-11-25, claude/cloud): added the magi-moomoo URL
+> cache / back-off / fallback below (magi-core#731, `133fd97`; read at
+> `63888b2`). Re-verified by Jun on 2026-12-21 (draft inventory, group B1);
+> checked against magi-core `7158eaa` `lib/moomoo.js`.
 
 Service-discovery table: maps a service name to its current (Cloud Run) URL so
 callers resolve endpoints at runtime instead of hard-coding them.
