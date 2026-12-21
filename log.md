@@ -13,6 +13,54 @@
   [PROMPT.md](PROMPT.md) list SonarQube Cloud and Copilot as advisory only.
   See the [review request and checks](https://github.com/dogmaai/magi-core/issues/757#issuecomment-7881886221).
 
+## 2026-12-20 (JEV review follow-up — bound shadow ERROR journal volume)
+* Source: ChatGPT request "レビューを確認して費用に応じて修正して", transcribed
+  by GPT/Codex. This is an implementation request, not human verification of
+  this resulting revision. The JEV specification remains draft.
+  Implementation: magi-core#766 at
+  `aacff681cba2fa21a3af595d4423a438e5483fb4`.
+* Keep one structured event for every evaluation, but limit the additional
+  shadow ERROR thoughts journal to one attempt per unit/session per process
+  per 5 minutes. Failed writes also consume the budget. Use a monotonic clock
+  and a bounded 256-key cache; restarts/evictions reset budgets. Enforce and
+  ordinary non-PASS journals keep their existing behaviour.
+* Expose attempted/suppressed journaling in the JSON event so error counts
+  are retained. The mocked 100-error burst retains 100 verdicts and makes
+  1 additional guard-journal attempt rather than 100. This is an operation
+  count comparison, not measured production bill savings.
+* Skip JEV's diagnostic broker risk lookup in shadow, where it cannot change
+  the decision. Keep the 30 min fallback for invalid/over-24h settings, but
+  expose that fallback explicitly in the structured event. No trading-mode,
+  deployment, new LLM API, new job or new table change.
+
+## 2026-12-20 (JEV 2.0.0 upgrade proposal — GPT/Codex)
+* Source: ChatGPT user instruction (2026-12-20), transcribed by GPT/Codex:
+  "このままアップデートして欲しい". This records the work request, not human
+  verification of this resulting revision. Implementation is based on magi-core
+  `9206041e1bf6c7310adac816b53ac93f15b7eba9`, using OKF
+  `c69e1ff81e456adb7536fb9dfd7b9d8bc4cefce4`.
+  Initial implementation: [magi-core#766](https://github.com/dogmaai/magi-core/pull/766)
+  at `638cab5dd5887c14a342a36c415905d0f22b381c` (historical revision).
+  The review follow-up above records the current head `aacff681...`.
+* [JEV](system/guards/jev.md) becomes **draft** for the proposed new check
+  semantics and structured audit. Old human verification is retained in
+  prose as historical evidence; the current draft has no `verified` field.
+  GPT/Codex does not attest a new human review.
+* Reject coerced confidence/quantity, missing analysis action/symbol and
+  invalid/future timestamps. Keep numeric strings. Propose a 24 h maximum
+  analysis-age setting; invalid/over-limit values use the existing 30 min
+  default. This new ceiling and a fixed 5 s future-time tolerance are review
+  items; the tolerance accommodates small wall-clock corrections.
+* Add one structured JSON event per JEV evaluation, including PASS and
+  internal ERROR, with lineage, mode, codes, age, version and actual JEV
+  blocking decision. Internal errors attempt the existing thoughts journal;
+  journal failures preserve shadow/enforce/exit decisions. No new table,
+  LLM API call, polling job or scheduler. Some audit storage volume grows.
+* The core PR keeps the existing OKF pin and default shadow mode.
+  No merge, deployment, enforce activation, production query,
+  order or live notification is performed by this task. Independent review
+  and Jun's final decisions remain required.
+
 ## 2026-12-20 (sync to magi-core#731 / #732 / #734 / #735 — draft, awaiting Jun)
 * **Draft by claude/cloud — not human-verified.** First read against
   magi-core `63888b2` (2026-11-25), re-checked 2026-12-20 against
@@ -66,6 +114,23 @@
   workflow; Claude is not the independent reviewer of its own implementation)
   and names Claude in the document description. No change to review
   independence, deploy rules or any workflow; Claude's automated PR reviews stay reference information only.
+
+## 2026-12-20 (proposal: exit order gating — L1.6.EXIT)
+* **Update by devin/cloud — not human-verified**: the draft
+  [L1.6.EXIT](system/guards/l1-6-exit.md) proposal, first opened in the
+  2026-12-16 PR and revised on 2026-12-20, responds to the 2026-12-04 /
+  12-07 pre-market STOP_LOSS SELLs for AMAT / AMD (sent by the
+  `magi-position-guard` job's 09:00 ET run, never filled, `can_sell_qty=0`
+  until they expired): no exit order outside the US regular session
+  (`skip_reason='market_closed'`, NYSE holidays and 13:00 ET early closes
+  included); the standalone guard cancels and re-sends its own exit SELL
+  left unfilled for 10 regular-session minutes, only after the broker
+  confirms the cancel with nothing filled and never while the kill switch
+  is engaged or unreadable; a per-symbol Firestore exit lease across the
+  guard and PLM SELLs; and a SIMULATE MARKET SELL sent as a LIMIT 0.5 %
+  below the bid. The stable [L1.6](system/guards/l1-6.md) and
+  [position_guard_evals](system/echidna-tables/position-guard-evals.md)
+  concepts are unchanged until Jun verifies the proposal.
 
 ## 2026-12-19 (QWEN back to stable)
 * **Jun's decision (2026-12-19 07:18 UTC, Claude Duet): "Qwenは一つ止めたと思う。それであれば戻そう。"**
@@ -128,6 +193,37 @@
   are skipped unless Jun separately approves a workflow change. Registering
   the `CLAUDE_CODE_OAUTH_TOKEN` GitHub Actions secret in `magi-knowledge`
   remains a Jun operation from Secret Manager `CLAUDE_CODE_OAUTH_TOKEN_PR_REVIEW`.
+
+## 2026-12-08 (BOREAS retired; no local LLMs on TIALA)
+* **Decision (Jun, 2026-12-08)**: retire [BOREAS](system/plm-units/boreas.md)
+  and stop running local LLMs on TIALA. Evidence read the same day: weekly
+  `CALL_FAILED` session rates up to 86–100% (weeks of 10-12, 10-19, 11-16),
+  almost all HTTP 502/524 through the `magi-ollama` tunnel; 14 entries /
+  −$218 realized since 2026-10-02.
+* **Docs**: `boreas.md` → `unit_status: retired`, `status: draft` (retirement
+  edit, needs Jun's re-verification); roster moves to the retired table;
+  the docs record that magi-core#751 (proposed, not merged or deployed as of
+  this entry) adds `ollama` to `DEPRECATED_PROVIDERS`. Draft concepts edited
+  directly:
+  `cloudflare` (`magi-ollama` has no PLM consumer; deletion pending),
+  `tiala-host` (new *Local LLM retirement* section with the clean-up order;
+  the 2026-11-25 `llama-server` / Bonsai plan marked superseded),
+  `aka-memory`, `secrets-inventory`, `adam`, `model-consolidation` (TIALA
+  runtime plan superseded), `magi-model-health-check`, `plm-lifecycle-watch`.
+  Stable `magi-core`, `magi-moni` and `sophia-5` (surge `SECONDARY_JOB`
+  inheritance) get unverified pointers only. The magi-core side is
+  dogmaai/magi-core#751 (proposed, not deployed as of this entry).
+* **Dependencies found**: the deployed `magi-core-boreas` job binds both
+  Ollama secrets until Jun deletes it, and magi-moni's plm-lifecycle-watch
+  still reads Ollama and binds both `OLLAMA_BASE_URL` and `OLLAMA_AUTH_TOKEN`
+  (magi-moni#63; its version check reportedly runs unconditionally). The job
+  deletion and the magi-moni change (watchlist, version check, both bindings
+  removed from workflow and service) come before the tunnel and secret
+  deletions — order in `tiala-host`.
+* **Out of scope**: the `magi-bridge` tunnel stays — it is still
+  magi-moomoo's live fallback route.
+* **Scope**: documentation only; no `verified` entry added; no schema, guard,
+  trading-mode or LILITH change. Base `df0e82728cc47559d9ef843c6579025cbbd65815`.
 
 ## 2026-12-08 (QWEN switched to qwen4-max)
 * **Update by claude/cloud — not human-verified**: [QWEN](system/plm-units/qwen.md)
