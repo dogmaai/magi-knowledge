@@ -4,10 +4,10 @@ title: sessions
 description: Per-run session summary — equity, PnL, provider, trade count.
 resource: https://console.cloud.google.com/bigquery?p=screen-share-459802&d=magi_core&t=sessions&page=table
 lilith_safe: false
-status: draft
+status: stable
 generated: { by: claude/cloud, at: 2026-11-25T03:37:03Z }
-verified: { by: human:jun, at: 2026-06-19T01:02:48Z }
-stale_after: 2026-12-16T01:02:48Z
+verified: [{ by: human:jun, at: 2026-06-19T01:02:48Z }, { by: human:jun, at: 2026-12-21T07:44:00Z }]
+stale_after: 2027-06-19T07:44:00Z
 tags: [echidna, bigquery, sessions]
 dataset: magi_core
 table_type: BASE TABLE

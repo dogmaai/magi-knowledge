@@ -4,20 +4,21 @@ title: position_guard_evals
 description: Per-position evaluation ledger — one row per broker-listed position per checkAndClosePositions run, so a position missing from the broker list provably leaves no trace.
 resource: https://console.cloud.google.com/bigquery?p=screen-share-459802&d=magi_core&t=position_guard_evals&page=table
 lilith_safe: false
-status: draft
+status: stable
 generated: { by: claude/cloud, at: 2026-11-25T02:45:00Z }
-verified: [{ by: human:jun, at: 2026-10-06T07:23:42Z }]
-stale_after: 2027-04-04T07:23:42Z
+verified: [{ by: human:jun, at: 2026-10-06T07:23:42Z }, { by: human:jun, at: 2026-12-21T07:44:00Z }]
+stale_after: 2027-06-19T07:44:00Z
 tags: [echidna, bigquery, position-guard, observability, audit]
 dataset: magi_core
 table_type: BASE TABLE
 ---
 
-> Revision note (2026-11-25, claude/cloud — **not human-verified**): the
-> `outcome` list gains `SHADOW_NO_ORDER` and `applied_stop_pct` is now
-> tighten-only (magi-core#731, `133fd97`; read at `63888b2`). Doc is `draft`
-> until Jun re-verifies; the retained `verified` entries cover the earlier
-> revision. Deployment of the change is not confirmed by this document.
+> Revision note (2026-11-25, claude/cloud): the `outcome` list gains
+> `SHADOW_NO_ORDER` and `applied_stop_pct` is now tighten-only
+> (magi-core#731, `133fd97`; read at `63888b2`). Re-verified by Jun on
+> 2026-12-21 (draft inventory, group B1); checked against magi-core `7158eaa`
+> `src/positionMgmt.js`. Deployment of the change is not confirmed by this
+> document.
 
 `position_guard_evals` records every position the exit-enforcement path
 evaluated — including positions where no threshold was hit (`outcome='NONE'`)
