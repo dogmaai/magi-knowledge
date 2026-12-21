@@ -15,7 +15,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - name: Mistral code review
+      - name: Mistral OKF consistency check
         id: mistral_review
         if: success()
         continue-on-error: true
@@ -108,6 +108,47 @@ jobs:
               fileContext += `\n\n[添付省略（予算超過）: ${skippedFiles.join(', ')}]`;
             }
 
+            // OKF 内の矛盾を見るため、変更した .md の行の識別子（テーブル名・
+            // 環境変数名・ジョブ名）を含む、変更していない system/ の文書を
+            // 上限付きで添える。コードやワークフローの行からは選ばない
+            // （無関係な文書が増え、Mistral が出力上限まで考え込むため。#264）。
+            // 変更した文書は上の [変更後ファイル] で全文を添えているので除く。
+            // _lilith_safe/ は readOkfConcepts が読まないため送らない。
+            const {
+              buildCoverageNote,
+              buildOkfContext,
+              rankOkfDocs,
+              readOkfConcepts,
+              selectCollaborationSections,
+            } = require(`${process.env.GITHUB_WORKSPACE}/scripts/okf-drift-context.cjs`);
+            const changedSet = new Set(files.map((f) => f.filename));
+            let relatedDocs = [];
+            try {
+              const mdDiff = diffResp.data
+                .split(/^(?=diff --git )/m)
+                .filter((section) => /^diff --git a\/\S+ b\/\S+\.md$/m.test(section.split('\n')[0]))
+                .join('');
+              relatedDocs = mdDiff ? rankOkfDocs(mdDiff, readOkfConcepts(process.env.GITHUB_WORKSPACE)) : [];
+              relatedDocs = relatedDocs
+                .filter((d) => !changedSet.has(d));
+            } catch (e) {
+              console.log(`OKF identifier scan failed (${e.message}) — changed files only`);
+            }
+            // 上限は Jun の承認範囲（合計 30000・1 文書 6000、COLLABORATION.md）の内側。
+            // diff と変更 .md の全文も送るため、関連文書は合計 15000 字に抑える。
+            const PER_DOC = 6000, TOTAL = 15000;
+            const { context: okfContext, attachedDocs, truncatedDocs, omittedDocs, unavailableDocs } = buildOkfContext({
+              root: process.env.GITHUB_WORKSPACE,
+              sections: changedSet.has('COLLABORATION.md') ? [] : selectCollaborationSections(diffResp.data),
+              docs: relatedDocs,
+              perDoc: PER_DOC, total: TOTAL, now: new Date().toISOString(),
+              prefix: '\n\n[参考情報: 変更していない関連 OKF 文書]',
+            });
+            const coverageNote = buildCoverageNote({
+              pin: pr.head.sha.slice(0, 10), pinLabel: 'PR head', attached: attachedDocs, truncatedDocs, omittedDocs, unavailableDocs,
+              partialFiles: diffResp.data.length > MAX ? ['(diff は 30000 文字で切り詰め)'] : [], omittedFiles: skippedFiles,
+            });
+
             // 現在日付を明示 — これがないと文書内の日付をモデル自身の知識の
             // 「現在」と比較し「未来日」として誤指摘する（恒例の幻覚）。
             const reviewDate = new Date().toISOString().slice(0, 10);
@@ -124,10 +165,10 @@ jobs:
                 model: process.env.MISTRAL_MODEL,
                 temperature: 0.2,
                 // 推論モデルは thinking チャンクも max_tokens を消費するため余裕を持たせる
-                max_tokens: 16000,
+                max_tokens: 24000,
                 messages: [
-                  { role: 'system', content: 'あなたは厳格で中立的なコードレビュアーです。以下のPull Requestのdiffをレビューし、日本語のMarkdownで回答してください。姿勢: 変更を正当化せず、リスクと問題点の特定を最優先とする。各指摘には対象ファイル・該当箇所・根拠を必ず示し、推測に基づく指摘は「要確認」と明記する。nit（命名・スタイル・言い回し等の主観的事項）は報告しない。根拠のある問題は「中」以上、軽微だが実害のある問題は「低」とする。リポジトリ固有の前提: (1) このリポジトリは OKF 仕様バンドルの正本であり、文書は仕様そのもの。(2) 文書は他リポジトリの実装 PR（magi-core#NNN 等）のマージ済み挙動を記録する — PR 番号付きの実装記述は出荷記録として扱い、実装コードを参照できないことを理由に「捏造・未検証」と断定して指摘しない。ただし記述内の値や記述同士の矛盾・照合不能な主張は「要確認」として挙げてよい。(3) レビュー実施日は user メッセージ先頭の日付。文書内の日付を自分の知識上の現在日付と比較して「未来」と断定しない — このバンドルの暦運用を優先する。(4) 差分にない文脈（同一ファイル内の他節・他文書）の内容を推測して指摘しない — [変更後ファイル] ブロックが添付されていればそれを根拠にできる。(5) 簡潔に書く: 指摘は重要度の高いものから最大 5 件。6 件目以降は列挙せず「他 N 件（重要度別の件数）」と1行で書く。同じ原因の指摘は1件にまとめる。各項目は 3 行以内、引用は 1 箇所 80 字以内の抜粋にする。PR や文書の要約、diff の説明は書かない。構成（この1見出しのみ）: ## 指摘事項 — 各項目を「重要度（高/中/低） / ファイルと該当箇所 / 内容（1〜2文）。対応案があれば1文」の箇条書き1項目で書く。問題がなければ「なし」とだけ書いてください。' },
-                  { role: 'user', content: `PRタイトル: ${pr.title}\nレビュー実施日(UTC): ${reviewDate}\n\n${diff}${fileContext}` }
+                  { role: 'system', content: 'あなたは MAGI の OKF 仕様バンドル（このリポジトリ）の中の矛盾だけを確認する査読者です。Pull Request の diff、[変更後ファイル]、添付の `[OKF: <path>]` 文書（変更していない関連文書）を読み、日本語の Markdown で報告してください。一般的なレビューはしません。文体、言い回し、命名、書式、構成、網羅性の不足は、矛盾を生む場合を除いて指摘しません。\n\n判定は次の2分類です。\n- **矛盾**: 変更後の記述が、(a) 添付した別の OKF 文書、(b) 同じ文書の変更していない部分、(c) 同じ PR 内の別の変更 のいずれかと食い違う（値、閾値、テーブル名、ジョブ名、環境変数、スケジュール、ユニットの状態、status と verified の組み合わせ、リンク先の状態など）。両方の記述を、それぞれ 80 字以内の抜粋で示す。\n- **問題なし**: 矛盾がない。\n\n規則:\n1. 添付していない文書の内容や存在を推測しない。添付文書と diff にある記述だけを根拠にする。\n2. どちらの記述が正しいかを決めない。食い違いを示すだけにする。\n3. 文書は他リポジトリの実装 PR（magi-core#NNN 等）のマージ済み挙動を記録する。PR 番号付きの記述を、実装を参照できないことを理由に誤りと断定しない。\n4. `status: draft` の文書は仮説として扱う。draft 文書との食い違いは「draft との食い違い」と明記する。\n5. レビュー実施日は user メッセージ先頭の日付。文書内の日付を自分の知識上の現在日付と比較して「未来」と断定しない。\n6. 簡潔に書く。指摘は重要なものから最大 5 件。6 件目以降は列挙せず「他 N 件」と1行で書く。同じ原因の指摘は1件にまとめる。各項目は 3 行以内。要約や diff の説明は書かない。\n\n出力形式（この2見出しのみ）:\n## 判定\n`矛盾あり` / `問題なし` のどちらか。\n## 指摘\n各項目を「変更箇所: ファイルと該当箇所 / 食い違う相手: ファイルと該当箇所 / 内容（1〜2文）」の箇条書き1項目で書く。指摘がなければ「なし」とだけ書く。' },
+                  { role: 'user', content: `PRタイトル: ${pr.title}\nレビュー実施日(UTC): ${reviewDate}\n\n${diff}${fileContext}${okfContext}` }
                 ]
               })
             });
@@ -169,7 +210,7 @@ jobs:
               repo: repo.repo,
               pull_number: pr.number,
               event: 'COMMENT',
-              body: `${marker}\n## 🧠 Mistral レビュー (\`${process.env.MISTRAL_MODEL}\`)\n\n${reviewText}`
+              body: `${marker}\n## 🧠 Mistral OKF 矛盾確認 (\`${process.env.MISTRAL_MODEL}\`)\n\n${reviewText}\n\n${coverageNote}`
             });
             console.log('Mistral review posted');
 
