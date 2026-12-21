@@ -86,3 +86,16 @@ The TIALA Ollama service's PLM consumer is now BOREAS alone —
 TIARA is legacy. The `magi-ollama` Named Tunnel path is unchanged. This
 pointer authorizes no schema, guard, trading-mode or LILITH boundary
 change.
+
+## TIALA Ollama retirement pointer (unverified)
+
+Pointer added 2026-12-08 by claude/cloud, **not verified by human:jun**; the
+verified content above stays the baseline. TIALA's Ollama no longer has a
+PLM consumer: [BOREAS](/system/plm-units/boreas.md) was retired on
+2026-12-08 (Jun's decision to stop running local LLMs on TIALA). magi-moni
+still reads Ollama through [plm-lifecycle-watch](plm-lifecycle-watch.md);
+that read (including the Ollama version check, which reportedly runs
+unconditionally) and both its `OLLAMA_BASE_URL` and `OLLAMA_AUTH_TOKEN`
+bindings must be removed (workflow and deployed service) before the
+`magi-ollama` tunnel and either secret are deleted. This pointer authorizes no
+schema, guard, trading-mode or LILITH boundary change.
