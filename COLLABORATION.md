@@ -285,7 +285,7 @@ the implementer's vendor, does not count. Automated review bots stay
 advisory (see [Automated PR review bots](#automated-pr-review-bots)). The
 review record names the reviewer, the head SHA reviewed and where the review
 is posted; a review that an agent posts from Jun's `dogmaai` account says
-which agent wrote it. Under this proposal the recorded review of
+which agent wrote it. Under this proposal, the recorded review of
 [magi-core#766](https://github.com/dogmaai/magi-core/pull/766) (a second
 GPT/Codex agent started by the implementing GPT/Codex agent) would not count.
 

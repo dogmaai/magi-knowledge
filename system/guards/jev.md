@@ -124,8 +124,8 @@ unchanged 30-minute default, as do invalid values. This ceiling is a
 human-verified limit. Exact
 cutoff age remains valid; an older analysis escalates. Timestamp comparison
 uses the same captured evaluation instant as the audit event. A fixed 5 s
-future-time tolerance accommodates small wall-clock corrections: exactly
-5 s ahead is valid; anything further ahead is invalid. The tolerance is
+future-time tolerance accommodates small wall-clock corrections: up to
+and including 5 s ahead is valid; anything further ahead is invalid. The tolerance is
 also pending Jun's decision. Numeric strings
 remain accepted; missing, blank, boolean and container timestamps do not.
 An explicitly invalid or over-limit age setting is visible in each audit
@@ -242,7 +242,7 @@ live log read or false-positive-rate measurement was performed here.
 
 # Before returning to stable
 
-None of these read-only checks has been run yet. Use the period from
+None of these read-only checks have been run yet. Use the period from
 2026-12-20T09:27Z (first 2.0.0 deploy).
 
 1. Cloud Logging, `jsonPayload.event="jev_verdict"`: count by unit, mode,
