@@ -1,5 +1,47 @@
 # Bundle Update Log
 
+## 2026-12-22 (JEV 2.0.0 decisions and the independence rule)
+* **Jun's request (2026-12-22 08:55 UTC, Claude Duet): "PMとして判断して"** —
+  the PM (claude/cloud) decides the six items that
+  [magi-knowledge#273](https://github.com/dogmaai/magi-knowledge/pull/273)
+  left pending; Jun's merge of this change confirms them. The text is a draft
+  by claude/cloud — not human-verified.
+* [JEV](system/guards/jev.md): keep the running values (24 h ceiling with
+  30 min fallback, 5 s future tolerance, one shadow ERROR journal attempt per
+  5 min). The magi-core#766 review does not count as independent; Devin does a
+  retrospective review of `9206041..111346e` (not done yet). The two
+  ChatGPT-request lines below stay unconfirmed until Jun checks his ChatGPT
+  history. `status` stays `draft`.
+* [COLLABORATION.md](COLLABORATION.md#changes-requiring-independent-review):
+  the independence rule (Jun, or an agent from a different vendor than the
+  implementer) is now in force.
+* #273 itself was merged by Jun (2026-12-22 07:51:55 UTC, his confirmation at
+  08:55 UTC) without an independent review on record. The independent review
+  of this change also covers the #273 diff (`b3deb73..5a7ccff`).
+
+## 2026-12-22 (JEV 2.0.0: record the deployment, list pending decisions, propose the independence rule)
+* **Jun's decision (2026-12-22 03:17 UTC, Claude Duet): "A〜Eまとめて"** —
+  one PR for the five OKF follow-ups to
+  [magi-core#766](https://github.com/dogmaai/magi-core/pull/766) /
+  [magi-knowledge#267](https://github.com/dogmaai/magi-knowledge/pull/267).
+  The text is a draft by claude/cloud — not human-verified.
+* [JEV](system/guards/jev.md) stays **draft**. It now records that #766 was
+  merged (2026-12-20T09:26:32Z, `111346e`) and deployed (09:27Z) and runs in
+  the default `shadow`; lists the values Jun has not confirmed (24 h ceiling
+  with 30 min fallback, 5 s future tolerance, 5 min shadow ERROR journal
+  budget) and the open review question; adds the read-only checks to run
+  before Jun verifies it back to `stable`; names the trading-policy and L0.5
+  checks that also run before JEV; and documents the existing `readJevConfig`
+  fallbacks. Checked against magi-core `c89a591` (JEV code unchanged since
+  `111346e`); no production log or Cloud Run setting was read.
+* The two 2026-12-20 JEV entries below quote Jun's requests from a ChatGPT
+  conversation without a UTC time; the bundle has no confirmation from Jun.
+  They are now marked as unconfirmed transcriptions.
+* [COLLABORATION.md](COLLABORATION.md#changes-requiring-independent-review):
+  proposed rule for who counts as an independent reviewer, **pending Jun's
+  decision** (not in force until he confirms it; decided in the entry
+  above).
+
 ## 2026-12-21 (Claude review context kept out of the lint tree)
 * **Update by devin/cloud — not human-verified**: fixed the first live
   [Claude PR review](COLLABORATION.md#claude-pr-review-magi-knowledge) workflow
@@ -63,7 +105,8 @@
 
 ## 2026-12-20 (JEV review follow-up — bound shadow ERROR journal volume)
 * Source: ChatGPT request "レビューを確認して費用に応じて修正して", transcribed
-  by GPT/Codex. This is an implementation request, not human verification of
+  by GPT/Codex (unconfirmed transcription: no UTC time and no confirmation
+  from Jun in this bundle — 2026-12-22 note). This is an implementation request, not human verification of
   this resulting revision. The JEV specification remains draft.
   Implementation: magi-core#766 at
   `aacff681cba2fa21a3af595d4423a438e5483fb4`.
@@ -83,7 +126,8 @@
 
 ## 2026-12-20 (JEV 2.0.0 upgrade proposal — GPT/Codex)
 * Source: ChatGPT user instruction (2026-12-20), transcribed by GPT/Codex:
-  "このままアップデートして欲しい". This records the work request, not human
+  "このままアップデートして欲しい" (unconfirmed transcription: no UTC time and
+  no confirmation from Jun in this bundle — 2026-12-22 note). This records the work request, not human
   verification of this resulting revision. Implementation is based on magi-core
   `9206041e1bf6c7310adac816b53ac93f15b7eba9`, using OKF
   `c69e1ff81e456adb7536fb9dfd7b9d8bc4cefce4`.
