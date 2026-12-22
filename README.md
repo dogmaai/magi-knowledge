@@ -78,8 +78,9 @@ stale_after: 2027-02-23T07:28:31Z                        # re-verify by this ins
 `okf_common.py` / workbench の zero-dependency parser は、scalar・inline
 list/mapping に加えて、OKF v0.2 の optional family が使うインデント済み
 block mapping/sequence（例: `sources`, `parameters`, `executor`,
-`attester`）を読み取ります。anchors・tags・block scalar・複数行 quoted
-string などの高度な YAML 機能は意図的にサポートしません。
+`attester`）を読み取ります。anchors / aliases・tags・block scalar・複数行 quoted
+string などの高度な YAML 機能は意図的にサポートしません。anchors と aliases は
+文字列として保持せず、parse error として拒否します。
 
 optional family は引き続き任意ですが、MAGI バンドル内で使う場合は
 `okf_lint.py` が上流 v0.2 に沿って構造を検証します。`sources[].resource`

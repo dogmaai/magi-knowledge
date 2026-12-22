@@ -2,6 +2,8 @@
 """Regression tests for the bundle's zero-dep OKF v0.2 parser and lint rules."""
 from __future__ import annotations
 
+import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -47,6 +49,34 @@ FROM finance.recognized_revenue
 WHERE fiscal_year = @year
 ```
 """
+
+TAB_INDENTED_DOC = "---\nparent:\n\tchild: 1\n---\n"
+ANCHOR_DOC = "---\na: &x 1\n---\n"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def assert_workbench_parser_error(testcase, text: str, message: str) -> None:
+    source = json.dumps(text)
+    script = (
+        "import { parseFrontmatter } from './scripts/okf_frontmatter.mjs';\n"
+        f"const text = {source};\n"
+        "try {\n"
+        "  parseFrontmatter(text);\n"
+        "  console.log('NO_ERROR');\n"
+        "  process.exit(1);\n"
+        "} catch (error) {\n"
+        "  console.log(`ERR:${error.message}`);\n"
+        "}\n"
+    )
+    result = subprocess.run(
+        ["node", "--input-type=module", "--eval", script],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    testcase.assertEqual(result.returncode, 0, result.stderr)
+    testcase.assertIn(message, result.stdout)
 
 
 class TestBlockYamlParser(unittest.TestCase):
@@ -113,6 +143,20 @@ class TestBlockYamlParser(unittest.TestCase):
                 "  unexpected: nesting\n"
                 "---\n"
             )
+
+    def test_tab_indentation_is_rejected_by_python_parser(self):
+        with self.assertRaisesRegex(ValueError, "tab indentation is unsupported"):
+            parse_frontmatter(TAB_INDENTED_DOC)
+
+    def test_tab_indentation_is_rejected_by_workbench_parser(self):
+        assert_workbench_parser_error(self, TAB_INDENTED_DOC, "tab indentation is unsupported")
+
+    def test_anchor_is_rejected_by_python_parser(self):
+        with self.assertRaisesRegex(ValueError, "anchors and aliases are unsupported"):
+            parse_frontmatter(ANCHOR_DOC)
+
+    def test_anchor_is_rejected_by_workbench_parser(self):
+        assert_workbench_parser_error(self, ANCHOR_DOC, "anchors and aliases are unsupported")
 
 
 class TestProvenanceLint(unittest.TestCase):

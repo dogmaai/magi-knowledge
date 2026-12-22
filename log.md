@@ -267,7 +267,12 @@
   `62432a095456147ee71e70ac6e4dc0d2dea3ac30`). The zero-dependency parsers now
   read the indented block mapping/sequence subset used by `sources`,
   `parameters`, `executor` and `attester`; advanced YAML features remain
-  unsupported. `okf_lint.py` and the workbench validate the optional
+  unsupported. Review follow-up: tab indentation is rejected consistently in
+  both parsers, and anchors / aliases are parse errors rather than plain
+  strings. The workbench parser lives in dependency-free
+  `scripts/okf_frontmatter.mjs` so the conformance test can execute the same
+  implementation with the runner's Node runtime. `okf_lint.py` and the
+  workbench validate the optional
   provenance and Attested Computation families when present: timestamp-valued
   keys need explicit UTC offsets, `usage_count` needs a usage window, source
   entries need `resource`, Attested Computation needs `runtime` plus exactly

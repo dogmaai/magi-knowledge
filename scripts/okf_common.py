@@ -7,7 +7,8 @@ YAML subset OKF uses in practice: scalars, inline lists/mappings, and indented
 block mappings/sequences such as ``sources`` and ``parameters``. That keeps the
 bundle consumable in any environment (CI, training containers) with no pip
 install and no supply-chain surface. Advanced YAML features (anchors, tags,
-block scalars, multi-line quoted strings) are deliberately unsupported.
+block scalars, multi-line quoted strings) are deliberately unsupported. Anchors
+and aliases are rejected rather than silently preserved as plain strings.
 """
 from __future__ import annotations
 
@@ -80,8 +81,17 @@ def _split_top_level(inner: str) -> list[str]:
     return parts
 
 
+def _reject_anchor_or_alias(s: str) -> None:
+    if not s or s.startswith(("\"", "'")):
+        return
+    first_token = s.split(None, 1)[0]
+    if first_token.startswith(("&", "*")):
+        raise ValueError("YAML anchors and aliases are unsupported")
+
+
 def _parse_value(raw: str):
     s = raw.strip()
+    _reject_anchor_or_alias(s)
     if s.startswith("[") and s.endswith("]"):
         return _parse_inline_list(s)
     if s.startswith("{") and s.endswith("}"):
@@ -238,7 +248,7 @@ def parse_frontmatter(text: str) -> tuple[dict, str]:
     for offset, line in enumerate(fm_lines, start=2):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
-        indent_text = line[: len(line) - len(line.lstrip(" "))]
+        indent_text = line[: len(line) - len(line.lstrip())]
         if "\t" in indent_text:
             raise ValueError(f"tab indentation is unsupported at frontmatter line {offset}")
         indent = len(indent_text)
