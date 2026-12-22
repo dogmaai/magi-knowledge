@@ -47,7 +47,8 @@
   magi-knowledge#269 the consistency check wrote a review but left five
   changed documents unchecked: the post-change files are attached in API
   order, `log.md` comes first, and its first 8,000 characters (entries that
-  are already in the diff) used up most of the 24,000-character file budget.
+  are already in the diff) took a third of the 24,000-character file budget,
+  so five documents did not fit.
 * **Changes**: the magi-knowledge Mistral step no longer attaches the full
   text of `log.md` (it says so in the context instead) and attaches the
   other changed `.md` files smallest first. Changed files cut at the
