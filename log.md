@@ -1,5 +1,27 @@
 # Bundle Update Log
 
+## 2026-12-22 (JEV 2.0.0: record the deployment, list pending decisions, propose the independence rule)
+* **Jun's decision (2026-12-22 03:17 UTC, Claude Duet): "A〜Eまとめて"** —
+  one PR for the five OKF follow-ups to
+  [magi-core#766](https://github.com/dogmaai/magi-core/pull/766) /
+  [magi-knowledge#267](https://github.com/dogmaai/magi-knowledge/pull/267).
+  The text is a draft by claude/cloud — not human-verified.
+* [JEV](system/guards/jev.md) stays **draft**. It now records that #766 was
+  merged (2026-12-20T09:26:32Z, `111346e`) and deployed (09:27Z) and runs in
+  the default `shadow`; lists the values Jun has not confirmed (24 h ceiling
+  with 30 min fallback, 5 s future tolerance, 5 min shadow ERROR journal
+  budget) and the open review question; adds the read-only checks to run
+  before Jun verifies it back to `stable`; names the trading-policy and L0.5
+  checks that also run before JEV; and documents the existing `readJevConfig`
+  fallbacks. Checked against magi-core `c89a591` (JEV code unchanged since
+  `111346e`); no production log or Cloud Run setting was read.
+* The two 2026-12-20 JEV entries below quote Jun's requests from a ChatGPT
+  conversation without a UTC time; the bundle has no confirmation from Jun.
+  They are now marked as unconfirmed transcriptions.
+* [COLLABORATION.md](COLLABORATION.md#changes-requiring-independent-review):
+  proposed rule for who counts as an independent reviewer, **pending Jun's
+  decision** (not in force until he confirms it).
+
 ## 2026-12-20 (Mistral review limited to OKF checks in every repository)
 * **Jun's decisions (2026-12-20, Claude Duet):** "全部ドリフト確認だけにする"
   (03:45 UTC), "OKF内の矛盾だけ確認" for magi-knowledge itself (05:54 UTC),
@@ -51,7 +73,8 @@
 
 ## 2026-12-20 (JEV review follow-up — bound shadow ERROR journal volume)
 * Source: ChatGPT request "レビューを確認して費用に応じて修正して", transcribed
-  by GPT/Codex. This is an implementation request, not human verification of
+  by GPT/Codex (unconfirmed transcription: no UTC time and no confirmation
+  from Jun in this bundle — 2026-12-22 note). This is an implementation request, not human verification of
   this resulting revision. The JEV specification remains draft.
   Implementation: magi-core#766 at
   `aacff681cba2fa21a3af595d4423a438e5483fb4`.
@@ -71,7 +94,8 @@
 
 ## 2026-12-20 (JEV 2.0.0 upgrade proposal — GPT/Codex)
 * Source: ChatGPT user instruction (2026-12-20), transcribed by GPT/Codex:
-  "このままアップデートして欲しい". This records the work request, not human
+  "このままアップデートして欲しい" (unconfirmed transcription: no UTC time and
+  no confirmation from Jun in this bundle — 2026-12-22 note). This records the work request, not human
   verification of this resulting revision. Implementation is based on magi-core
   `9206041e1bf6c7310adac816b53ac93f15b7eba9`, using OKF
   `c69e1ff81e456adb7536fb9dfd7b9d8bc4cefce4`.
