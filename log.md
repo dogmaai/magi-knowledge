@@ -42,6 +42,18 @@
   decision** (not in force until he confirms it; decided in the entry
   above).
 
+## 2026-12-21 (Claude review context kept out of the lint tree)
+* **Update by devin/cloud — not human-verified**: fixed the first live
+  [Claude PR review](COLLABORATION.md#claude-pr-review-magi-knowledge) workflow
+  failure mode. Copies of base root documents under
+  `.claude-review-context/base/` were staged inside the PR checkout, so the
+  full-tree linter treated `base/index.md` as a forbidden non-root `index.md`
+  with frontmatter and returned exit 1 even when the PR itself passed lint.
+  Review context is now staged under `/tmp` and copied only into the sanitized
+  workspace after the checkout snapshot. The approved Anthropic egress scope,
+  `_lilith_safe/` exclusion, trigger rule, Claude tool restrictions, and
+  independent-review requirement are unchanged.
+
 ## 2026-12-21 (Mistral consistency check: attach changed files smallest first, log.md as diff only)
 * **Jun's choice (2026-12-21 10:16 UTC, Claude Duet): "案A".** On
   magi-knowledge#269 the consistency check wrote a review but left five

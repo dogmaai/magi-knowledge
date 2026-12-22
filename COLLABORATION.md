@@ -578,9 +578,12 @@ checks inside Claude is intentional, not a workflow bug.
 The approved scope is a sanitized copy of the PR head, the PR diff, base root
 documents, PR metadata, and pre-fetched reviews/comments, **excluding
 `_lilith_safe/`**. The workflow skips any PR whose diff touches
-`_lilith_safe/`. It first copies the checkout to a separate review workspace
-without `.git`, `_lilith_safe/`, symlinks, or PR-controlled agent/MCP/shell
-startup configuration. It then runs the full-tree Python gates outside Claude
+`_lilith_safe/`. Prefetched context is staged under `/tmp`, outside the
+checkout, so copied base root documents do not themselves become inputs to the
+full-tree linter; it is copied only into the sanitized workspace. The workflow
+first copies the checkout to that separate review workspace without `.git`,
+`_lilith_safe/`, symlinks, or PR-controlled agent/MCP/shell startup
+configuration. It then runs the full-tree Python gates outside Claude
 against the original checkout and writes only command names and exit codes to
 `.claude-review-context/prechecks.txt` inside the already-sanitized copy (not
 their output), so later tampering with the original checkout does not rewrite
