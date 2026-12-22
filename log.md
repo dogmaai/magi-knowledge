@@ -1,5 +1,24 @@
 # Bundle Update Log
 
+## 2026-12-22 (JEV 2.0.0 decisions and the independence rule)
+* **Jun's request (2026-12-22 08:55 UTC, Claude Duet): "PMとして判断して"** —
+  the PM (claude/cloud) decides the six items that
+  [magi-knowledge#273](https://github.com/dogmaai/magi-knowledge/pull/273)
+  left pending; Jun's merge of this change confirms them. The text is a draft
+  by claude/cloud — not human-verified.
+* [JEV](system/guards/jev.md): keep the running values (24 h ceiling with
+  30 min fallback, 5 s future tolerance, one shadow ERROR journal attempt per
+  5 min). The magi-core#766 review does not count as independent; Devin does a
+  retrospective review of `9206041..111346e` (not done yet). The two
+  ChatGPT-request lines below stay unconfirmed until Jun checks his ChatGPT
+  history. `status` stays `draft`.
+* [COLLABORATION.md](COLLABORATION.md#changes-requiring-independent-review):
+  the independence rule (Jun, or an agent from a different vendor than the
+  implementer) is now in force.
+* #273 itself was merged by Jun (2026-12-22 07:51:55 UTC, his confirmation at
+  08:55 UTC) without an independent review on record. The independent review
+  of this change also covers the #273 diff (`b3deb73..5a7ccff`).
+
 ## 2026-12-22 (JEV 2.0.0: record the deployment, list pending decisions, propose the independence rule)
 * **Jun's decision (2026-12-22 03:17 UTC, Claude Duet): "A〜Eまとめて"** —
   one PR for the five OKF follow-ups to
@@ -20,7 +39,8 @@
   They are now marked as unconfirmed transcriptions.
 * [COLLABORATION.md](COLLABORATION.md#changes-requiring-independent-review):
   proposed rule for who counts as an independent reviewer, **pending Jun's
-  decision** (not in force until he confirms it).
+  decision** (not in force until he confirms it; decided in the entry
+  above).
 
 ## 2026-12-20 (Mistral review limited to OKF checks in every repository)
 * **Jun's decisions (2026-12-20, Claude Duet):** "全部ドリフト確認だけにする"

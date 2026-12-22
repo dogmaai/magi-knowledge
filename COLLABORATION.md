@@ -276,8 +276,8 @@ the LILITH data boundary require review by an agent other than the implementer
 (or Jun). This includes behavior changes made through configuration, scripts
 or specifications rather than only source code.
 
-**Who counts as independent — proposal, pending Jun's decision (2026-12-22;
-not in force until Jun confirms it):** the reviewer is Jun, or an agent from
+**Who counts as independent (decided 2026-12-22 — PM decision at Jun's
+request "PMとして判断して", confirmed by Jun's merge):** the reviewer is Jun, or an agent from
 a different vendor than the implementer (for example Devin for a GPT/Codex
 implementation, GPT/Codex or Devin for a Claude implementation). A sub-agent
 or second session started by the implementing agent, or another model from
@@ -285,9 +285,11 @@ the implementer's vendor, does not count. Automated review bots stay
 advisory (see [Automated PR review bots](#automated-pr-review-bots)). The
 review record names the reviewer, the head SHA reviewed and where the review
 is posted; a review that an agent posts from Jun's `dogmaai` account says
-which agent wrote it. Under this proposal, the recorded review of
+which agent wrote it. The recorded review of
 [magi-core#766](https://github.com/dogmaai/magi-core/pull/766) (a second
-GPT/Codex agent started by the implementing GPT/Codex agent) would not count.
+GPT/Codex agent started by the implementing GPT/Codex agent) does not count;
+a retrospective review is required
+([JEV decisions](system/guards/jev.md#jev-200-decisions-2026-12-22)).
 
 The following paths are an initial review inventory. Paths in other
 repositories are references from this bundle, not a claim that their current
