@@ -26,30 +26,46 @@ on_fail: warn (JEV_MODE=shadow) / block (JEV_MODE=enforce)
 > `deploy.yml` sets no `JEV_MODE`, so production runs the code default
 > `shadow` (checked in magi-core `c89a591`; the live Cloud Run environment was
 > not read). The human:jun verifications of 2026-09-22T01:09:00Z and
-> 2026-10-20T10:11:00Z cover the 1.x baseline only. This document stays
-> `draft` until Jun settles the decisions below and verifies it after the
-> [stabilization check](#before-returning-to-stable). The `stale_after`
+> 2026-10-20T10:11:00Z cover the 1.x baseline only. The open policy choices
+> were decided on 2026-12-22 ([below](#jev-200-decisions-2026-12-22)). This document stays
+> `draft` until the retrospective review and the
+> [stabilization check](#before-returning-to-stable) are done and Jun
+> verifies it. The `stale_after`
 > deadline is the 1.x one, retained.
 
-# Pending Jun decisions (JEV 2.0.0)
+# JEV 2.0.0 decisions (2026-12-22)
 
-The running code uses the values below. Jun has not confirmed them, so until
-he does they describe current behavior, not approved policy.
+Jun asked the PM to decide ("PMとして判断して", 2026-12-22 08:55 UTC, Claude
+Duet). The items below are the PM's (claude/cloud) decisions; Jun's merge of
+the change that adds this section confirms them. They match the running code,
+so no magi-core change is needed.
 
 1. **Analysis-age setting ceiling:** 24 h. An over-limit or invalid
-   `JEV_MAX_ANALYSIS_AGE_MS` falls back to the 30 min default. The
-   alternative raised in review (gemini-code-assist on magi-knowledge#267) is
-   to clip an over-limit value to 24 h.
+   `JEV_MAX_ANALYSIS_AGE_MS` falls back to the 30 min default, as the code
+   does now (the clip-to-24 h alternative from gemini-code-assist on
+   magi-knowledge#267 is not adopted). Reason: JEV runs in shadow, so the
+   choice stops no order, and keeping the code as it is keeps code and OKF in
+   step without a deploy.
 2. **Future-timestamp tolerance:** 5 s (`CLOCK_DRIFT_TOLERANCE_MS`).
 3. **Shadow ERROR journal budget:** one thoughts-journal attempt per 5 min per
    (session, unit) per process.
-4. **Independent review of magi-core#766:** the review recorded on the PR is by
-   a second GPT/Codex agent started by the implementing GPT/Codex agent, posted
-   from the `dogmaai` account; the Codex connector review failed on its usage
-   limit. Whether that meets the independence rule is Jun's decision (see the
-   pending proposal in
-   [COLLABORATION.md](/COLLABORATION.md#changes-requiring-independent-review)).
-   A retrospective review of `9206041..111346e` by Devin is proposed.
+4. **Independent review of magi-core#766:** the review recorded on the PR (a
+   second GPT/Codex agent started by the implementing GPT/Codex agent, posted
+   from the `dogmaai` account) does **not** count under the
+   [independence rule](/COLLABORATION.md#changes-requiring-independent-review).
+   The Codex connector review failed on its usage limit.
+5. **Retrospective review of magi-core#766:** required. Because GPT/Codex
+   implemented #766, Devin reviews `9206041..111346e` (`lib/jev.js`,
+   `lib/jev-journal.js`, the JEV block of `src/llm.js` and the tests) and
+   records the result on [magi-core#757](https://github.com/dogmaai/magi-core/issues/757)
+   or #766. **Not done yet.**
+6. **Source of the 2026-12-20 log entries:** the two ChatGPT-request lines in
+   `log.md` stay marked as unconfirmed transcriptions until Jun checks his
+   ChatGPT history (not urgent).
+
+`status` stays `draft`: returning to `stable` still needs the
+[stabilization check](#before-returning-to-stable), item 5 and Jun's
+`verified` entry.
 
 # Purpose
 
@@ -117,16 +133,15 @@ default; a negative or non-numeric `JEV_MIN_*` value also uses its default,
 and an unrecognized `JEV_MODE` value runs as `shadow` (unchanged by 2.0.0;
 `readJevConfig` in magi-core `c89a591`).
 
-**Bounds (2.0.0, running; values pending Jun decision):** `JEV_MAX_ANALYSIS_AGE_MS` accepts values from zero
+**Bounds (2.0.0, running; decided 2026-12-22):** `JEV_MAX_ANALYSIS_AGE_MS` accepts values from zero
 through 86,400,000 ms (24 h). Values above that ceiling fall back to the
-unchanged 30-minute default, as do invalid values. This ceiling is a
-[pending Jun decision](#pending-jun-decisions-jev-200), not a
-human-verified limit. Exact
+unchanged 30-minute default, as do invalid values (not clipped; see the
+[2026-12-22 decisions](#jev-200-decisions-2026-12-22)). Exact
 cutoff age remains valid; an older analysis escalates. Timestamp comparison
 uses the same captured evaluation instant as the audit event. A fixed 5 s
 future-time tolerance accommodates small wall-clock corrections: up to
-and including 5 s ahead is valid; anything further ahead is invalid. The tolerance is
-also pending Jun's decision. Numeric strings
+and including 5 s ahead is valid; anything further ahead is invalid (decided
+2026-12-22). Numeric strings
 remain accepted; missing, blank, boolean and container timestamps do not.
 An explicitly invalid or over-limit age setting is visible in each audit
 event as `analysis_age_config_fallback=true`, together with the effective
@@ -204,7 +219,7 @@ broker lookup.
 
 The additional ERROR thoughts journal is limited to **one attempt per
 5 minutes per (session, unit) in each process**, only in shadow mode
-(value pending Jun decision).
+(decided 2026-12-22).
 The first attempt reserves the budget even if the write fails, preventing
 an audit outage from generating an error-write loop. A monotonic process
 clock controls the interval; an attempt is permitted exactly at 300,000 ms.
@@ -260,9 +275,8 @@ None of these read-only checks have been run yet. Use the period from
    `concerns='JEV'` in the same period: their count should equal non-PASS
    events with `guard_journal="attempt"` (an attempt is not proof of a write).
 
-Then Jun settles the [pending decisions](#pending-jun-decisions-jev-200),
-adds a `verified: human:jun` entry, sets `status: stable` and a new
-`stale_after`.
+Then, with the [retrospective review](#jev-200-decisions-2026-12-22) done, Jun adds a
+`verified: human:jun` entry, sets `status: stable` and a new `stale_after`.
 
 # Constitution basis
 
@@ -292,8 +306,8 @@ deployed 2026-09-18 in `JEV_MODE=shadow`; first verdicts expected with the
 2026-09-21 session batch). These are known gaps or candidates, not
 spec-code violations:
 
-* **Addressed by 2.0.0 (merged 2026-12-20, running in shadow), pending Jun
-  decisions and human verification** —
+* **Addressed by 2.0.0 (merged 2026-12-20, running in shadow; values decided
+  2026-12-22), pending the retrospective review and human verification** —
   shadow validator-error journaling, a 24 h analysis-age setting ceiling,
   future/invalid timestamp rejection, strict confidence/quantity inputs and
   required analysis action/symbol. Existing numeric-string compatibility is
