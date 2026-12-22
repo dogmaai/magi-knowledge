@@ -54,6 +54,23 @@
   `_lilith_safe/` exclusion, trigger rule, Claude tool restrictions, and
   independent-review requirement are unchanged.
 
+## 2026-12-21 (Mistral consistency check: attach changed files smallest first, log.md as diff only)
+* **Jun's choice (2026-12-21 10:16 UTC, Claude Duet): "案A".** On
+  magi-knowledge#269 the consistency check wrote a review but left five
+  changed documents unchecked: the post-change files are attached in API
+  order, `log.md` comes first, and its first 8,000 characters (entries that
+  are already in the diff) took a third of the 24,000-character file budget,
+  so five documents did not fit.
+* **Changes**: the magi-knowledge Mistral step no longer attaches the full
+  text of `log.md` (it says so in the context instead) and attaches the
+  other changed `.md` files smallest first. Changed files cut at the
+  per-file cap are now named in the footer as partly sent. On #269 this
+  leaves one document unattached instead of five, with no more data sent.
+  [COLLABORATION.md](COLLABORATION.md#automated-pr-review-bots) records
+  this.
+* **Unchanged**: the caps (24,000 characters for changed files, 8,000 per
+  file; 15,000 for related documents), the model and the prompt.
+
 ## 2026-12-20 (Mistral review limited to OKF checks in every repository)
 * **Jun's decisions (2026-12-20, Claude Duet):** "全部ドリフト確認だけにする"
   (03:45 UTC), "OKF内の矛盾だけ確認" for magi-knowledge itself (05:54 UTC),
@@ -316,6 +333,28 @@
   magi-moomoo's live fallback route.
 * **Scope**: documentation only; no `verified` entry added; no schema, guard,
   trading-mode or LILITH change. Base `df0e82728cc47559d9ef843c6579025cbbd65815`.
+
+## 2026-12-08 (OKF v0.2 optional-family conformance)
+* **Update by devin/cloud — not human-verified**: strengthened the local OKF
+  tooling against upstream v0.2 (`GoogleCloudPlatform/knowledge-catalog`
+  `62432a095456147ee71e70ac6e4dc0d2dea3ac30`). The zero-dependency parsers now
+  read the indented block mapping/sequence subset used by `sources`,
+  `parameters`, `executor` and `attester`; advanced YAML features remain
+  unsupported. Review follow-up: tab indentation is rejected consistently in
+  both parsers, and anchors / aliases are parse errors rather than plain
+  strings. The workbench parser lives in dependency-free
+  `scripts/okf_frontmatter.mjs` so the conformance test can execute the same
+  implementation with the runner's Node runtime. `okf_lint.py` and the
+  workbench validate the optional
+  provenance and Attested Computation families when present: timestamp-valued
+  keys need explicit UTC offsets, `usage_count` needs a usage window, source
+  entries need `resource`, Attested Computation needs `runtime` plus exactly
+  one computation source. Added `scripts/test_okf_v02_conformance.py` to the
+  conformance workflow. `sources[].author` is shape-checked as a non-empty
+  string rather than forced into §7 because the upstream normative text and
+  its `team:ga4-docs` example currently disagree. The export digest preamble
+  was also corrected from OKF v0.1 / flat-frontmatter wording to v0.2. No
+  existing concept content was changed.
 
 ## 2026-12-08 (QWEN switched to qwen4-max)
 * **Update by claude/cloud — not human-verified**: [QWEN](system/plm-units/qwen.md)

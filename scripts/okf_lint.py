@@ -20,6 +20,14 @@ Two responsibilities:
      - ``stale_after`` MUST be an ISO 8601 instant; a stale doc is a WARN
        (an ERROR with ``--fail-on-stale``, used by the scheduled CI run).
      - A non-deprecated doc MUST NOT link to a ``status: deprecated`` doc.
+     - When the optional OKF v0.2 provenance family is present, ``sources``,
+       credibility signals and ``usage_window`` must be structurally valid;
+       timestamp values require explicit UTC offsets.
+     - ``type: Attested Computation`` concepts must carry the §10 contract:
+       non-empty ``runtime``, typed parameter entries when present, valid
+       executor/attester blocks when present, and exactly one computation
+       source (a ``computation`` path or a single fenced block under
+       ``# Computation``). Missing executor/attester blocks are warnings.
 
 2. **LILITH contamination boundary** — the hard requirement for this bundle.
    Anything the LILITH training pipeline is allowed to read lives under
@@ -178,6 +186,173 @@ def _check_trust(rel: str, fm: dict, now: datetime, errors: list, warnings: list
         warnings.append(f"{rel}: stable doc without 'stale_after' (freshness cannot be judged)")
 
 
+def _check_usage_window(rel: str, label: str, value, errors: list) -> None:
+    if not isinstance(value, dict):
+        errors.append(f"{rel}: {label} must be a {{ from, to }} mapping")
+        return
+    start = parse_datetime(value.get("from"))
+    end = parse_datetime(value.get("to"))
+    if start is None:
+        errors.append(f"{rel}: {label}.from {value.get('from')!r} is not ISO 8601 with UTC offset")
+    if end is None:
+        errors.append(f"{rel}: {label}.to {value.get('to')!r} is not ISO 8601 with UTC offset")
+    if start is not None and end is not None and start > end:
+        errors.append(f"{rel}: {label}.from is after {label}.to")
+
+
+def _check_provenance(rel: str, fm: dict, errors: list, warnings: list) -> None:
+    shared_window = fm.get("usage_window")
+    if "usage_window" in fm:
+        _check_usage_window(rel, "usage_window", shared_window, errors)
+        if "sources" not in fm:
+            warnings.append(f"{rel}: usage_window is present without sources")
+
+    if "sources" not in fm:
+        return
+    sources = fm.get("sources")
+    if not isinstance(sources, list):
+        errors.append(f"{rel}: sources must be a list of mappings")
+        return
+
+    seen_ids: set[str] = set()
+    for index, entry in enumerate(sources):
+        label = f"sources[{index}]"
+        if not isinstance(entry, dict):
+            errors.append(f"{rel}: {label} must be a mapping")
+            continue
+
+        resource = entry.get("resource")
+        if not isinstance(resource, str) or not resource.strip():
+            errors.append(f"{rel}: {label}.resource is required and must be a non-empty string")
+
+        source_id = entry.get("id")
+        if source_id is not None:
+            if not isinstance(source_id, str) or not source_id.strip():
+                errors.append(f"{rel}: {label}.id must be a non-empty string when present")
+            elif source_id in seen_ids:
+                errors.append(f"{rel}: duplicate sources id {source_id!r}")
+            else:
+                seen_ids.add(source_id)
+
+        author = entry.get("author")
+        if author is not None and (not isinstance(author, str) or not author.strip()):
+            errors.append(f"{rel}: {label}.author must be a non-empty string when present")
+
+        if "last_modified" in entry and parse_datetime(entry.get("last_modified")) is None:
+            errors.append(
+                f"{rel}: {label}.last_modified {entry.get('last_modified')!r} "
+                "is not ISO 8601 with UTC offset"
+            )
+
+        entry_window = entry.get("usage_window")
+        if "usage_window" in entry:
+            _check_usage_window(rel, f"{label}.usage_window", entry_window, errors)
+
+        if "usage_count" in entry:
+            usage_count = entry.get("usage_count")
+            if isinstance(usage_count, bool) or not isinstance(usage_count, (int, float)) or usage_count < 0:
+                errors.append(f"{rel}: {label}.usage_count must be a non-negative number")
+            if "usage_window" not in entry and "usage_window" not in fm:
+                errors.append(f"{rel}: {label}.usage_count requires a shared or per-entry usage_window")
+
+
+def _computation_fence_state(section_body: str) -> tuple[int, bool]:
+    openings = 0
+    in_fence = False
+    for line in section_body.splitlines():
+        if not line.strip().startswith("```"):
+            continue
+        if in_fence:
+            in_fence = False
+        else:
+            openings += 1
+            in_fence = True
+    return openings, in_fence
+
+
+def _computation_section(body: str) -> str | None:
+    lines = body.splitlines()
+    in_fence = False
+    start: int | None = None
+    end = len(lines)
+    for index, line in enumerate(lines):
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if start is None:
+            if line.strip() == "# Computation":
+                start = index + 1
+            continue
+        if line.startswith("# "):
+            end = index
+            break
+    if start is None:
+        return None
+    return "\n".join(lines[start:end])
+
+
+def _check_executor_or_attester(rel: str, label: str, value, errors: list) -> None:
+    if not isinstance(value, dict):
+        errors.append(f"{rel}: {label} must be a mapping")
+        return
+    resource = value.get("resource")
+    if not isinstance(resource, str) or not resource.strip():
+        errors.append(f"{rel}: {label}.resource is required and must be a non-empty string")
+    if label == "executor" and "receipt" in value:
+        receipt = value.get("receipt")
+        if not isinstance(receipt, list) or any(not isinstance(item, str) or not item.strip() for item in receipt):
+            errors.append(f"{rel}: executor.receipt must be a list of non-empty field names")
+
+
+def _check_attested_computation(rel: str, fm: dict, body: str, errors: list, warnings: list) -> None:
+    if fm.get("type") != "Attested Computation":
+        return
+
+    runtime = fm.get("runtime")
+    if not isinstance(runtime, str) or not runtime.strip():
+        errors.append(f"{rel}: Attested Computation requires non-empty 'runtime'")
+
+    if "parameters" in fm:
+        parameters = fm.get("parameters")
+        if not isinstance(parameters, list):
+            errors.append(f"{rel}: parameters must be a list of {{ name, type, required }} mappings")
+        else:
+            for index, parameter in enumerate(parameters):
+                label = f"parameters[{index}]"
+                if not isinstance(parameter, dict):
+                    errors.append(f"{rel}: {label} must be a mapping")
+                    continue
+                if not isinstance(parameter.get("name"), str) or not parameter.get("name", "").strip():
+                    errors.append(f"{rel}: {label}.name must be a non-empty string")
+                if not isinstance(parameter.get("type"), str) or not parameter.get("type", "").strip():
+                    errors.append(f"{rel}: {label}.type must be a non-empty string")
+                if not isinstance(parameter.get("required"), bool):
+                    errors.append(f"{rel}: {label}.required must be true or false")
+
+    if "executor" not in fm:
+        warnings.append(f"{rel}: Attested Computation without executor cannot describe how to run")
+    else:
+        _check_executor_or_attester(rel, "executor", fm.get("executor"), errors)
+    if "attester" not in fm:
+        warnings.append(f"{rel}: Attested Computation without attester cannot be machine-attested")
+    else:
+        _check_executor_or_attester(rel, "attester", fm.get("attester"), errors)
+
+    computation_path = fm.get("computation")
+    if computation_path is not None and (not isinstance(computation_path, str) or not computation_path.strip()):
+        errors.append(f"{rel}: computation must be a non-empty path or URI string when present")
+
+    section = _computation_section(body)
+    openings, unterminated = _computation_fence_state(section or "")
+    if computation_path:
+        if section is not None and openings:
+            errors.append(f"{rel}: computation path is set, so the # Computation body fence must be omitted")
+    elif section is None or openings != 1 or unterminated:
+        errors.append(f"{rel}: Attested Computation without a computation path requires exactly one fenced block under # Computation")
+
+
 def lint(fail_on_stale: bool = False) -> int:
     errors: list[str] = []
     warnings: list[str] = []
@@ -206,6 +381,8 @@ def lint(fail_on_stale: bool = False) -> int:
         under_system = SYSTEM_DIR in path.parents
         if under_safe or under_system:
             _check_trust(rel, fm, now, errors, warnings, stale)
+        _check_provenance(rel, fm, errors, warnings)
+        _check_attested_computation(rel, fm, concept.body, errors, warnings)
         statuses[path.resolve()] = lifecycle_status(fm)
         for m in MD_LINK_RE.finditer(concept.body):
             target = _resolve_link(path, m.group(1))
