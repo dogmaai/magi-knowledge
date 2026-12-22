@@ -4,28 +4,68 @@ title: JEV Decision Validator
 description: Deterministic typed validator on the place_order path — cross-checks the order against the session's linked log_analysis before the shadow/broker path. Not an LLM.
 lilith_safe: false
 status: draft
-generated: { by: gpt/codex, at: 2026-12-20T09:12:56Z }
+generated: { by: claude/cloud, at: 2026-12-22T03:19:00Z }
 stale_after: 2027-04-18T10:11:00Z
 tags: [guard, jev, validation, decision-integrity]
 layer: JEV
 on_fail: warn (JEV_MODE=shadow) / block (JEV_MODE=enforce)
 ---
 
-> Implemented in `magi-core` (#480, #485). `JEV_MODE=shadow` (default)
-> records verdicts without stopping orders; enforcement requires a separate
-> change, Jun approval, and independent review.
+> Implemented in `magi-core` (#480, #485; JEV 2.0.0 by #766). `JEV_MODE=shadow`
+> (default) records verdicts without stopping orders; enforcement requires a
+> separate change, Jun approval, and independent review.
 
-> **JEV 2.0.0 proposal (2026-12-20, GPT/Codex; not human-verified).**
-> This revision documents [magi-core#766](https://github.com/dogmaai/magi-core/pull/766),
-> implementation `aacff681cba2fa21a3af595d4423a438e5483fb4`, based on magi-core
+> **JEV 2.0.0 — merged and running in shadow, not human-verified
+> (updated 2026-12-22 by claude/cloud).** GPT/Codex wrote the 2.0.0 revision
+> for [magi-core#766](https://github.com/dogmaai/magi-core/pull/766)
+> (implementation `aacff681cba2fa21a3af595d4423a438e5483fb4`, base
 > `9206041e1bf6c7310adac816b53ac93f15b7eba9`, against OKF
-> `c69e1ff81e456adb7536fb9dfd7b9d8bc4cefce4`. That baseline was verified by
-> human:jun at 2026-09-22T01:09:00Z and 2026-10-20T10:11:00Z. Those are
-> historical records, not verification of this proposal; the current draft
-> intentionally has no `verified` entry. Its existing `stale_after` deadline
-> is retained, not a new verification date. The user requested
-> the upgrade; this is not a record of Jun having reviewed the resulting
-> implementation. No deployment or mode activation has been performed.
+> `c69e1ff81e456adb7536fb9dfd7b9d8bc4cefce4`). #766 was merged at
+> 2026-12-20T09:26:32Z (merge commit `111346e`) and the magi-core
+> "Deploy to Cloud Run" run for `111346e` succeeded at 2026-12-20T09:27Z.
+> `deploy.yml` sets no `JEV_MODE`, so production runs the code default
+> `shadow` (checked in magi-core `c89a591`; the live Cloud Run environment was
+> not read). The human:jun verifications of 2026-09-22T01:09:00Z and
+> 2026-10-20T10:11:00Z cover the 1.x baseline only. The open policy choices
+> were decided on 2026-12-22 ([below](#jev-200-decisions-2026-12-22)). This document stays
+> `draft` until the retrospective review and the
+> [stabilization check](#before-returning-to-stable) are done and Jun
+> verifies it. The `stale_after`
+> deadline is the 1.x one, retained.
+
+# JEV 2.0.0 decisions (2026-12-22)
+
+Jun asked the PM to decide ("PMとして判断して", 2026-12-22 08:55 UTC, Claude
+Duet). The items below are the PM's (claude/cloud) decisions; Jun's merge of
+the change that adds this section confirms them. They match the running code,
+so no magi-core change is needed.
+
+1. **Analysis-age setting ceiling:** 24 h. An over-limit or invalid
+   `JEV_MAX_ANALYSIS_AGE_MS` falls back to the 30 min default, as the code
+   does now (the clip-to-24 h alternative from gemini-code-assist on
+   magi-knowledge#267 is not adopted). Reason: JEV runs in shadow, so the
+   choice stops no order, and keeping the code as it is keeps code and OKF in
+   step without a deploy.
+2. **Future-timestamp tolerance:** 5 s (`CLOCK_DRIFT_TOLERANCE_MS`).
+3. **Shadow ERROR journal budget:** one thoughts-journal attempt per 5 min per
+   (session, unit) per process.
+4. **Independent review of magi-core#766:** the review recorded on the PR (a
+   second GPT/Codex agent started by the implementing GPT/Codex agent, posted
+   from the `dogmaai` account) does **not** count under the
+   [independence rule](/COLLABORATION.md#changes-requiring-independent-review).
+   The Codex connector review failed on its usage limit.
+5. **Retrospective review of magi-core#766:** required. Because GPT/Codex
+   implemented #766, Devin reviews `9206041..111346e` (`lib/jev.js`,
+   `lib/jev-journal.js`, the JEV block of `src/llm.js` and the tests) and
+   records the result on [magi-core#757](https://github.com/dogmaai/magi-core/issues/757)
+   or #766. **Not done yet.**
+6. **Source of the 2026-12-20 log entries:** the two ChatGPT-request lines in
+   `log.md` stay marked as unconfirmed transcriptions until Jun checks his
+   ChatGPT history (not urgent).
+
+`status` stays `draft`: returning to `stable` still needs the
+[stabilization check](#before-returning-to-stable), item 5 and Jun's
+`verified` entry.
 
 # Purpose
 
@@ -38,7 +78,8 @@ the shadow/broker path. It performs no LLM calls and no I/O.
 # Pipeline position
 
 Runs inside `place_order` in `magi-core/src/llm.js`, **after the L0
-emergency kill switch and L1.6.RECON, and before the shadow-mode short
+emergency kill switch, the [trading policy](trading-policy.md) and
+[L0.5](l0-5.md) checks and L1.6.RECON, and before the shadow-mode short
 circuit**, so every unit (live and `TRADE_MODE=SHADOW`) receives a verdict.
 Orders blocked by L1.6.RECON (ledger↔broker divergence) return before
 reaching JEV, so they receive no JEV verdict and do not consume the linked
@@ -87,17 +128,20 @@ Verdict precedence: `BLOCK` > `ESCALATE` > `PASS`.
 * `JEV_MODE=off`: validator skipped.
 
 Tunables: `JEV_MIN_REASONING_LEN` (20), `JEV_MIN_REASON_LEN` (4),
-`JEV_MAX_ANALYSIS_AGE_MS` (30 min).
+`JEV_MAX_ANALYSIS_AGE_MS` (30 min). An unset or blank setting uses the
+default; a negative or non-numeric `JEV_MIN_*` value also uses its default,
+and an unrecognized `JEV_MODE` value runs as `shadow` (unchanged by 2.0.0;
+`readJevConfig` in magi-core `c89a591`).
 
-**Proposed bounds:** `JEV_MAX_ANALYSIS_AGE_MS` accepts values from zero
+**Bounds (2.0.0, running; decided 2026-12-22):** `JEV_MAX_ANALYSIS_AGE_MS` accepts values from zero
 through 86,400,000 ms (24 h). Values above that ceiling fall back to the
-unchanged 30-minute default, as do invalid values. This ceiling is a new
-reviewable policy choice, not a previously human-verified limit. Exact
+unchanged 30-minute default, as do invalid values (not clipped; see the
+[2026-12-22 decisions](#jev-200-decisions-2026-12-22)). Exact
 cutoff age remains valid; an older analysis escalates. Timestamp comparison
 uses the same captured evaluation instant as the audit event. A fixed 5 s
-future-time tolerance accommodates small wall-clock corrections: exactly
-5 s ahead is valid; anything further ahead is invalid. The tolerance is
-also a new reviewable choice. Numeric strings
+future-time tolerance accommodates small wall-clock corrections: up to
+and including 5 s ahead is valid; anything further ahead is invalid (decided
+2026-12-22). Numeric strings
 remain accepted; missing, blank, boolean and container timestamps do not.
 An explicitly invalid or over-limit age setting is visible in each audit
 event as `analysis_age_config_fallback=true`, together with the effective
@@ -137,14 +181,14 @@ evaluation uses these rows to measure false-positive rates before
 enforcement. Internal ERROR journaling follows the cost limit below; use
 the complete structured event stream for total error counts.
 
-## Proposed structured audit (2.0.0)
+## Structured audit (2.0.0)
 
 Every invocation that reaches JEV with mode other than `off` emits exactly
 one JSON console event with `event=jev_verdict`, including PASS. This replaces
 the old plain-text PASS line. The pure `buildJevAuditRecord()` helper performs
 no I/O; the caller in `src/llm.js` writes the event. Cloud Run may ingest it
 as structured Cloud Logging data; actual ingestion and retention have not
-been verified by this change.
+been verified yet (see the stabilization check below).
 
 Fields are `validator_version` (`2.0.0`), `evaluated_at` (UTC ISO timestamp),
 `session_id`, `unit_name`, `decision_id`, `thought_id`, `symbol`, `side`,
@@ -174,7 +218,8 @@ broker lookup.
 ### Shadow ERROR journal cost limit
 
 The additional ERROR thoughts journal is limited to **one attempt per
-5 minutes per (session, unit) in each process**, only in shadow mode.
+5 minutes per (session, unit) in each process**, only in shadow mode
+(decided 2026-12-22).
 The first attempt reserves the budget even if the write fails, preventing
 an audit outage from generating an error-write loop. A monotonic process
 clock controls the interval; an attempt is permitted exactly at 300,000 ms.
@@ -210,6 +255,29 @@ off) alone proves that JEV is stopped. Check executions/configuration and
 earlier guard logs as well. These queries are follow-up verification; no
 live log read or false-positive-rate measurement was performed here.
 
+# Before returning to stable
+
+None of these read-only checks have been run yet. Use the period from
+2026-12-20T09:27Z (first 2.0.0 deploy).
+
+1. Cloud Logging, `jsonPayload.event="jev_verdict"`: count by unit, mode,
+   verdict and violation code. Every event should show
+   `validator_version="2.0.0"` and `mode="shadow"`.
+2. `verdict="ERROR"`: count, and how many have `guard_journal="suppressed"`.
+3. Codes that the typed checks can newly raise (`JEV_CONFIDENCE_INVALID`,
+   `JEV_SCHEMA_QTY`, `JEV_THOUGHT_ACTION_UNSUPPORTED`,
+   `JEV_THOUGHT_SYMBOL_MISMATCH`, `JEV_ANALYSIS_BAD_TIMESTAMP`): classify each
+   hit as a true detection or a false positive against its unit's
+   `log_analysis`.
+4. `analysis_age_config_fallback=true`: expected 0, since `deploy.yml` sets no
+   `JEV_MAX_ANALYSIS_AGE_MS`.
+5. [`thoughts`](/system/echidna-tables/thoughts.md) rows with
+   `concerns='JEV'` in the same period: their count should equal non-PASS
+   events with `guard_journal="attempt"` (an attempt is not proof of a write).
+
+Then, with the [retrospective review](#jev-200-decisions-2026-12-22) done, Jun adds a
+`verified: human:jun` entry, sets `status: stable` and a new `stale_after`.
+
 # Constitution basis
 
 * [CONFIDENCE CALIBRATION](/system/constitution/confidence-calibration.md) —
@@ -238,7 +306,8 @@ deployed 2026-09-18 in `JEV_MODE=shadow`; first verdicts expected with the
 2026-09-21 session batch). These are known gaps or candidates, not
 spec-code violations:
 
-* **Addressed by the 2.0.0 proposal, pending independent/human review** —
+* **Addressed by 2.0.0 (merged 2026-12-20, running in shadow; values decided
+  2026-12-22), pending the retrospective review and human verification** —
   shadow validator-error journaling, a 24 h analysis-age setting ceiling,
   future/invalid timestamp rejection, strict confidence/quantity inputs and
   required analysis action/symbol. Existing numeric-string compatibility is
@@ -258,7 +327,7 @@ spec-code violations:
   off/earlier-guard exclusion, validator exceptions and journal-failure policy
   tests. Actual runtime logs, false positives and remaining failure paths
   still need evaluation before any `JEV_MODE=enforce` proposal (Phase 2 gate).
-* **Partially addressed in the 2.0.0 proposal** — `analysis_age_ms`,
+* **Partially addressed in 2.0.0** — `analysis_age_ms`,
   `validator_version` and `evaluated_at` are now in the JSON audit event.
   A per-check `checks` map and a position-consistency check remain candidate
   additions awaiting Jun decision. (The risk-reducing input was resolved
