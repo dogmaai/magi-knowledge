@@ -471,7 +471,9 @@ the last PLM consumer of TIALA's Ollama. The magi-core change removes the
    `921b4e5` — not re-read here); and explicitly remove **both**
    `OLLAMA_BASE_URL` and `OLLAMA_AUTH_TOKEN` bindings from the workflow and
    from the deployed service (omitting them from the next deploy does not
-   remove an existing binding) (magi-moni#63).
+   remove an existing binding) (magi-moni#63). **Done 2026-12-23** in
+   magi-moni#66 (`62f7fd1`, deployed with `--remove-secrets`; recorded by
+   claude/cloud, not human-verified).
 5. Secrets: only after steps 3 and 4, delete `OLLAMA_BASE_URL` and
    `OLLAMA_AUTH_TOKEN` and every copy recorded in
    [secrets-inventory](secrets-inventory.md) (locations stay out of this

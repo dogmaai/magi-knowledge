@@ -1,5 +1,28 @@
 # Bundle Update Log
 
+## 2026-12-23 (plm-lifecycle-watch: record magi-moni#66)
+* **Jun's request (2026-12-23 06:23 UTC, Claude Duet):** align the magi-moni
+  lifecycle watch with the current roster ("確認して対応させて"); Jun asked
+  for the merge of [magi-moni#66](https://github.com/dogmaai/magi-moni/pull/66)
+  at 08:43 UTC and for this OKF PR at 08:54 UTC ("PRを出して").
+* magi-moni#66 merged (`62f7fd1`) and deployed (2026-12-23, revision
+  `magi-moni-00091-lb8`): QWEN is watched as `qwen4-max`, BOREAS/ollama and
+  the Ollama version check are gone, and both `OLLAMA_*` bindings were removed
+  from the service with `--remove-secrets`.
+* [plm-lifecycle-watch](system/services/plm-lifecycle-watch.md): checks,
+  watchlist, secrets and the former "Pending (magi-moni)" item now describe
+  that state, and note that BOREAS's still-running job is no longer watched.
+  The `magi-moni` items in [magi-moni](system/services/magi-moni.md),
+  [tiala-host](system/services/tiala-host.md) (clean-up step 4),
+  [cloudflare](system/services/cloudflare.md) and
+  [secrets-inventory](system/services/secrets-inventory.md) are marked done.
+* **Still pending Jun:** deleting `magi-scheduler-boreas` and the
+  `magi-core-boreas` job, then the `OLLAMA_*` secrets, the `magi-ollama`
+  tunnel and DNS, and the TIALA launchd clean-up (tiala-host steps 3, 5–7).
+* **Scope**: documentation only; no `verified` entry added, no status change,
+  no schema/guard/trading/LILITH change. Recorded by claude/cloud, not
+  human-verified. Base `fb48b8ab28`.
+
 ## 2026-12-22 (JEV 2.0.0 decisions and the independence rule)
 * **Jun's request (2026-12-22 08:55 UTC, Claude Duet): "PMとして判断して"** —
   the PM (claude/cloud) decides the six items that
