@@ -1,5 +1,22 @@
 # Bundle Update Log
 
+## 2026-12-23 (L1.6.EXIT: stale exit cancel / re-send is off by default)
+* **Jun's decision (2026-12-23 05:07 UTC, Claude Duet): "PRを出す"** — bring
+  the draft [L1.6.EXIT](/system/guards/l1-6-exit.md) in line with
+  magi-core#770 (merged 2026-12-23 03:40 UTC, deployed 03:48 UTC). The text is
+  a draft by claude/cloud — not human-verified; `status` stays `draft`.
+* Rule 1 now records the market-hours re-check immediately before the broker
+  POST. Rule 2 (stale exit lock release) is off by default and runs only with
+  `STALE_EXIT_CANCEL_ENABLED=true` and an acquired exit lease; it lists the
+  issues the independent reviews of magi-core#753 / #768 left open before it
+  may be enabled. Rule 3 no longer allows cancel / re-send on a SIMULATE
+  account without the lease. magi-core#768 was not merged (Jun, 2026-12-22:
+  narrow the scope). Open items record the 2026-12-21 manual
+  `STALE_EXIT_ORDER_MIN=100000` override, which the 2026-12-23 deploy removed.
+* Checked against magi-core `46dd0a3` (`lib/stale-exit-order.js`,
+  `src/positionMgmt.js`, `lib/moomoo.js`, `.github/workflows/deploy.yml`). No
+  Cloud Run setting was read.
+
 ## 2026-12-22 (JEV 2.0.0 decisions and the independence rule)
 * **Jun's request (2026-12-22 08:55 UTC, Claude Duet): "PMとして判断して"** —
   the PM (claude/cloud) decides the six items that
