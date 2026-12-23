@@ -118,9 +118,10 @@ were sold on 12-08 at about −8 % and −10 % instead of −5 %.
 
 * Verify or reject each rule above (all are OKF-undefined policy choices).
 * Production override: `STALE_EXIT_ORDER_MIN=100000` was set by hand on
-  the `magi-position-guard` job on 2026-12-21 (Jun) as a stopgap. With
-  magi-core#770 deployed it is no longer needed; removing it is Jun's call.
-  `deploy.yml` uses `--set-env-vars`, so any magi-core deploy drops it.
+  the `magi-position-guard` job on 2026-12-21 (Jun) as a stopgap. The
+  2026-12-23 deploy of magi-core#770 dropped it, because `deploy.yml` sets
+  the job's env with `--set-env-vars`; with #770 it is no longer needed.
+  The live Cloud Run setting was not read.
 * Provisioning: the lease needs `EXIT_LEASE_BACKEND=firestore` on the
   guard job and PLM jobs; the default database is `arc-sig-experiment`
   in `screen-share-459802` (the L1.5 reservation store's). Not deployed.

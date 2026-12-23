@@ -2,7 +2,7 @@
 
 ## 2026-12-23 (L1.6.EXIT: stale exit cancel / re-send is off by default)
 * **Jun's decision (2026-12-23 05:07 UTC, Claude Duet): "PRを出す"** — bring
-  the draft [L1.6.EXIT](system/guards/l1-6-exit.md) in line with
+  the draft [L1.6.EXIT](/system/guards/l1-6-exit.md) in line with
   magi-core#770 (merged 2026-12-23 03:40 UTC, deployed 03:48 UTC). The text is
   a draft by claude/cloud — not human-verified; `status` stays `draft`.
 * Rule 1 now records the market-hours re-check immediately before the broker
