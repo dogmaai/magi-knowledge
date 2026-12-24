@@ -99,3 +99,9 @@ unconditionally) and both its `OLLAMA_BASE_URL` and `OLLAMA_AUTH_TOKEN`
 bindings must be removed (workflow and deployed service) before the
 `magi-ollama` tunnel and either secret are deleted. This pointer authorizes no
 schema, guard, trading-mode or LILITH boundary change.
+
+**Update 2026-12-23 (claude/cloud, not human-verified):** done in
+[magi-moni#66](https://github.com/dogmaai/magi-moni/pull/66) (merged and
+deployed 2026-12-23, `62f7fd1`, revision `magi-moni-00091-lb8`). magi-moni no
+longer reads Ollama, and the deploy removed both `OLLAMA_*` bindings with
+`--remove-secrets`. The tunnel and secret deletions are still Jun's.
