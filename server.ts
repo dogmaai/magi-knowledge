@@ -26,7 +26,7 @@ const BUNDLE_ROOT = __dirname;
 
 const RESERVED_FILENAMES = new Set(['index.md', 'log.md', 'README.md']);
 const LIFECYCLE_STATUSES = new Set(['draft', 'stable', 'deprecated']);
-const IGNORED_DIRS = new Set(['.git', 'node_modules', 'dist', 'src', 'public']);
+const IGNORED_DIRS = new Set(['.git', 'node_modules', 'dist', 'src', 'public', 'log-archive']);
 
 const CROSS_UNIT_NAMES = [
   'sophia',

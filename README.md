@@ -7,7 +7,8 @@ Git で差分確認でき、利用に **専用ツールを必須としない** �
 ```
 magi-knowledge/
 ├── index.md                 # bundle root (declares okf_version)
-├── log.md                   # change history
+├── log.md                   # change history (last 30 days)
+├── log-archive/             # older log entries, one file per month
 ├── _lilith_safe/            # LILITH-training-consumable ground truth (guarded)
 │   ├── schemas/             #   prompt-block schemas (structure, not values)
 │   ├── hallucination-patterns/
@@ -22,6 +23,7 @@ magi-knowledge/
     ├── okf_lint.py          # OKF conformance, trust/lifecycle + LILITH contamination linter
     ├── okf_export.py        # flatten one tree into a single Markdown digest
     ├── lilith_safe_loader.py# the ONLY sanctioned reader for LILITH training
+    ├── okf_log_rotate.py    # move log.md entries older than 30 days to log-archive/
     └── test_lilith_safe_loader.py
 ```
 
