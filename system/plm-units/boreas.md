@@ -34,9 +34,10 @@ cloud_run_job: retired — magi-core-boreas + magi-scheduler-boreas removed from
 > removes the job and scheduler from `deploy.yml`, adds `ollama` to
 > `DEPRECATED_PROVIDERS`, removes `ollama_NORMAL` and drops the surge
 > detector's second-opinion job. A deploy does not delete existing Cloud Run
-> resources: until Jun pauses `magi-scheduler-boreas` or deletes the job, the
-> already-deployed job and scheduler still execute BOREAS (scheduler
-> `ENABLED` and job present on 2026-12-21 09:15 UTC). BOREAS's open positions stay under the account-wide exit
+> resources: Jun paused `magi-scheduler-boreas` on 2026-12-24 (22:44 UTC), so
+> BOREAS no longer runs (last `thoughts` row 2026-12-24 20:45 UTC); the
+> paused scheduler and the `magi-core-boreas` job still exist until Jun
+> deletes them. BOREAS's open positions stay under the account-wide exit
 > management (position-guard, `AUTO_CLOSE`). The GCP job/scheduler/secret
 > deletions, the `magi-ollama` tunnel and DNS removal and the TIALA launchd
 > clean-up are pending Jun's execution. The 2026-11-25 plan to replace

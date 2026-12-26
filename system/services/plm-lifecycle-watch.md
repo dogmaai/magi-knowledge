@@ -1,10 +1,10 @@
 ---
 type: Service
 title: plm-lifecycle-watch
-description: PLM API update/deprecation watch — model-list presence, served-model drift, docs notice scan, Ollama version.
+description: PLM API update/deprecation watch — model-list presence, served-model drift, docs notice scan.
 lilith_safe: false
 status: draft
-generated: { by: devin/web, at: 2026-11-21T07:06:00Z }
+generated: { by: claude/cloud, at: 2026-12-23T09:00:00Z }
 tags: [service, monitoring, plm, deprecation, lifecycle]
 repo: dogmaai/magi-moni
 ---
@@ -14,7 +14,7 @@ repo: dogmaai/magi-moni
 `POST /monitor/plm-lifecycle` on magi-moni (`lib/plm-lifecycle.js`), designed
 for a daily Cloud Scheduler trigger. It watches every **active** PLM unit for
 API lifecycle events and posts findings to the Discord notification webhook.
-The full report (findings, checks, drift, docScans, ollamaVersion) is
+The full report (findings, checks, drift, docScans) is
 returned in the response JSON; Discord is only notified when there is at
 least one finding. Implemented in magi-moni#63.
 
@@ -31,8 +31,7 @@ alias re-pointing, see [CASPER](/system/plm-units/casper.md#provider-model-lifec
    verifies the configured model id is listed:
    `openai` `GET /v1/models`, `google` `GET /v1beta/models`,
    `deepseek` `GET /models`, `qwen` `GET /compatible-mode/v1/models`,
-   `kimi` `GET /v1/models`, `ollama` `GET /api/tags` (also records the model
-   `digest`). Paginated lists are followed before a model is declared missing
+   `kimi` `GET /v1/models`. Paginated lists are followed before a model is declared missing
    (Google `nextPageToken`, capped at 10 pages).
 2. **Served-model drift** — `thoughts.model_version` per `unit_name` over the
    last 7 days vs the configured model; any mismatch is an operational alert
@@ -47,45 +46,48 @@ alias re-pointing, see [CASPER](/system/plm-units/casper.md#provider-model-lifec
    mention a watched model. Stateless — no BigQuery state table. A page fetch
    failure *or* an LLM response without a parseable JSON array degrades to a
    `docs watch failed` finding — never a silent pass.
-4. **Ollama version** — TIALA `GET /api/version` vs the latest **stable**
-   tag in the `ollama/ollama` GitHub releases atom (prerelease `-rcN` tags
-   skipped). Numeric semver compare: flags only when the installed server is
-   behind — an ahead build (e.g. a local `-rc`) is not a finding. Version
-   check failures are themselves findings.
+
+The Ollama checks (`ollama` `GET /api/tags` with the model `digest`, and the
+TIALA `GET /api/version` vs `ollama/ollama` release comparison) were removed
+with BOREAS's retirement in
+[magi-moni#66](https://github.com/dogmaai/magi-moni/pull/66) (merged
+2026-12-23, `62f7fd1`).
 
 # Coverage and limits
 
 - Watchlist = the active roster in
   [plm-units](/system/plm-units/index.md) (`PLM_WATCHLIST`,
-  `lib/plm-lifecycle.js`): PROMETHEUS/openai, MELCHIOR-1/google,
-  CASPER/deepseek, QWEN/qwen, TYPHON/kimi, BOREAS/ollama.
-  `DEPRECATED_PROVIDERS` (currently together, groq, xai, sakana, lilith,
-  mistral, and ollama since magi-core#751 was deployed on 2026-12-21) are excluded — no live consumer. **Pending (magi-moni):** BOREAS retired
-  2026-12-08 and magi-core adds `ollama` to `DEPRECATED_PROVIDERS`; drop
-  BOREAS/ollama from `PLM_WATCHLIST`, remove or guard the Ollama version
-  check (it reportedly runs unconditionally in magi-moni `921b4e5`, per a
-  review comment on magi-knowledge#256 — not re-read here; if so, dropping
-  the entry alone would break the whole lifecycle check), and explicitly
-  remove both the
-  `OLLAMA_BASE_URL` and `OLLAMA_AUTH_TOKEN` bindings from the workflow and
-  the deployed service, before the `magi-ollama` tunnel and either secret are
-  deleted (recorded by
-  claude/cloud, not human-verified).
+  `lib/plm-lifecycle.js`): PROMETHEUS/openai `gpt-5.6-luna`,
+  MELCHIOR-1/google `gemini-3.8-flash`, CASPER/deepseek `deepseek-flash`,
+  QWEN/qwen `qwen4-max`, TYPHON/kimi `kimi-k2.6` (magi-moni#66; QWEN was
+  watched as `qwen-plus` until then, so the drift check flagged QWEN's
+  `qwen4-max` rows). `DOC_WATCH` also lists HERMES's `gemini-3.5-flash-lite`
+  on the Google deprecations page. `DEPRECATED_PROVIDERS` (together, groq,
+  xai, sakana, lilith, mistral, and ollama since magi-core#751 was deployed
+  on 2026-12-21) are excluded — no live consumer.
+- BOREAS (retired 2026-12-08) is no longer watched. Its `magi-core-boreas`
+  job and `magi-scheduler-boreas` were still running when magi-moni#66 was
+  deployed (`thoughts` has BOREAS `CALL_FAILED` rows on 2026-12-21 and
+  2026-12-22), so until Jun deletes them this watch reports nothing about
+  BOREAS.
+- magi-moni#66 also removed the `OLLAMA_BASE_URL` and `OLLAMA_AUTH_TOKEN`
+  bindings from the workflow and, with `--remove-secrets`, from the deployed
+  service (deploy run succeeded 2026-12-23, revision `magi-moni-00091-lb8`).
+  The secrets themselves and the `magi-ollama` tunnel still exist; deleting
+  them is Jun's step (order in [tiala-host](tiala-host.md), *Local LLM retirement*).
+  Whether a later deploy, when the bindings are already absent, still
+  succeeds with `--remove-secrets` is not yet observed.
 - The docs watch is heuristic: pages without dated entries can be missed,
   and the Gemini extraction is advisory (its failures degrade to a `docs
   watch failed` finding, never a crash).
 - Every external request is bounded by a ~30s timeout that stays armed
   through the response body read; unreachable endpoints degrade to error
   findings, so a stalled provider cannot hang the whole run.
-- Ollama checks are read-only (`/api/tags`, `/api/version`) but require
-  `OLLAMA_BASE_URL` / `OLLAMA_AUTH_TOKEN` on the service — the first
-  magi-moni→TIALA call path since TIALA remote ops were removed from
-  magi-moni on 2026-11-16 (server.js header note; aka-memory is a
-  TIALA-side launchd job, not a magi-moni call path). Skipped gracefully
-  when unbound.
 - Secrets: `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`,
-  `QWEN_API_KEY`, `KIMI_API_KEY`, `OLLAMA_BASE_URL`, `OLLAMA_AUTH_TOKEN`
+  `QWEN_API_KEY`, `KIMI_API_KEY`
   (all bound via `--update-secrets` in `magi-moni/.github/workflows/deploy.yml`).
+- Not verified: whether DashScope's international `/compatible-mode/v1/models`
+  lists `qwen4-max` (if not, the first run reports QWEN as missing).
 - Scheduler: none in-repo — the Cloud Scheduler job is a manual GCP step
   (Jun), POST with OIDC like `/report/daily`.
 

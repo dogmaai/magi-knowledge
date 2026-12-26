@@ -276,6 +276,21 @@ the LILITH data boundary require review by an agent other than the implementer
 (or Jun). This includes behavior changes made through configuration, scripts
 or specifications rather than only source code.
 
+**Who counts as independent (decided 2026-12-22 — PM decision at Jun's
+request "PMとして判断して", confirmed by Jun's merge):** the reviewer is Jun, or an agent from
+a different vendor than the implementer (for example Devin for a GPT/Codex
+implementation, GPT/Codex or Devin for a Claude implementation). A sub-agent
+or second session started by the implementing agent, or another model from
+the implementer's vendor, does not count. Automated review bots stay
+advisory (see [Automated PR review bots](#automated-pr-review-bots)). The
+review record names the reviewer, the head SHA reviewed and where the review
+is posted; a review that an agent posts from Jun's `dogmaai` account says
+which agent wrote it. The recorded review of
+[magi-core#766](https://github.com/dogmaai/magi-core/pull/766) (a second
+GPT/Codex agent started by the implementing GPT/Codex agent) does not count;
+a retrospective review is required
+([JEV decisions](system/guards/jev.md#jev-200-decisions-2026-12-22)).
+
 The following paths are an initial review inventory. Paths in other
 repositories are references from this bundle, not a claim that their current
 checkout has been verified. Verify and extend the inventory in each target
@@ -351,6 +366,11 @@ posted for the head) do not trigger the notice.
     do not select documents: on magi-knowledge#264, matches from code lines
     filled the budget with unrelated documents and Mistral used up its
     output limit without writing a review.
+    The post-change files are attached smallest first, and `log.md` is
+    sent as diff only (2026-12-21, Jun's choice): its new entries are
+    already in the diff, and on magi-knowledge#269 its first 8,000
+    characters took a third of the 24,000-character file budget, so five
+    changed documents did not fit. Files that do not fit are named in the footer.
 - **Output length (2026-11-07, Jun's decision; [magi-core#704](https://github.com/dogmaai/magi-core/pull/704)):** in `magi-knowledge` and
   `magi-core`, the Mistral prompt caps the review at the five most
   important findings (any further ones are reported only as a count), each
@@ -558,9 +578,12 @@ checks inside Claude is intentional, not a workflow bug.
 The approved scope is a sanitized copy of the PR head, the PR diff, base root
 documents, PR metadata, and pre-fetched reviews/comments, **excluding
 `_lilith_safe/`**. The workflow skips any PR whose diff touches
-`_lilith_safe/`. It first copies the checkout to a separate review workspace
-without `.git`, `_lilith_safe/`, symlinks, or PR-controlled agent/MCP/shell
-startup configuration. It then runs the full-tree Python gates outside Claude
+`_lilith_safe/`. Prefetched context is staged under `/tmp`, outside the
+checkout, so copied base root documents do not themselves become inputs to the
+full-tree linter; it is copied only into the sanitized workspace. The workflow
+first copies the checkout to that separate review workspace without `.git`,
+`_lilith_safe/`, symlinks, or PR-controlled agent/MCP/shell startup
+configuration. It then runs the full-tree Python gates outside Claude
 against the original checkout and writes only command names and exit codes to
 `.claude-review-context/prechecks.txt` inside the already-sanitized copy (not
 their output), so later tampering with the original checkout does not rewrite

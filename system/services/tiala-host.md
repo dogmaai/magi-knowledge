@@ -459,8 +459,9 @@ the last PLM consumer of TIALA's Ollama. The magi-core change removes the
 `magi-core-boreas` job and scheduler from `deploy.yml` and deprecates the
 `ollama` provider. Host and edge clean-up, all pending Jun:
 
-1. GCP: pause `magi-scheduler-boreas` (stops BOREAS immediately). **Not done
-   yet** — the scheduler was still `ENABLED` on 2026-12-21 09:15 UTC.
+1. GCP: pause `magi-scheduler-boreas` (stops BOREAS immediately). **Done
+   2026-12-24** (Jun; scheduler `PAUSED`, updated 22:44 UTC; the last BOREAS
+   `thoughts` row is 2026-12-24 20:45 UTC).
 2. Merge and deploy the magi-core change (magi-core#751). **Done 2026-12-21**
    (merge `93ad651`, deployed by `deploy.yml` run 814 (`c89a591`, 08:35–08:43 UTC)). This removed the job from `deploy.yml` but does **not**
    delete the existing job.
@@ -473,7 +474,9 @@ the last PLM consumer of TIALA's Ollama. The magi-core change removes the
    `921b4e5` — not re-read here); and explicitly remove **both**
    `OLLAMA_BASE_URL` and `OLLAMA_AUTH_TOKEN` bindings from the workflow and
    from the deployed service (omitting them from the next deploy does not
-   remove an existing binding) (magi-moni#63).
+   remove an existing binding) (magi-moni#63). **Done 2026-12-23** in
+   magi-moni#66 (`62f7fd1`, deployed with `--remove-secrets`; recorded by
+   claude/cloud, not human-verified).
 5. Secrets: only after steps 3 and 4, delete `OLLAMA_BASE_URL` and
    `OLLAMA_AUTH_TOKEN` and every copy recorded in
    [secrets-inventory](secrets-inventory.md) (locations stay out of this

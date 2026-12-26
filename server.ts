@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
+import { parseFrontmatter } from './scripts/okf_frontmatter.mjs';
 import type {
   ActorEvent,
   BundlePayload,
@@ -25,7 +26,7 @@ const BUNDLE_ROOT = __dirname;
 
 const RESERVED_FILENAMES = new Set(['index.md', 'log.md', 'README.md']);
 const LIFECYCLE_STATUSES = new Set(['draft', 'stable', 'deprecated']);
-const IGNORED_DIRS = new Set(['.git', 'node_modules', 'dist', 'src', 'public']);
+const IGNORED_DIRS = new Set(['.git', 'node_modules', 'dist', 'src', 'public', 'log-archive']);
 
 const CROSS_UNIT_NAMES = [
   'sophia',
@@ -57,113 +58,6 @@ const MD_LINK_RE = /\]\(([^)\s#]+)(?:#[^)]*)?\)/g;
 
 // In-memory overrides for interactive concept editing / drafting without mutating protected repo files
 const inMemoryConceptOverrides = new Map<string, string>();
-
-function coerceScalar(raw: string): any {
-  const s = raw.trim();
-  if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
-    return s.slice(1, -1);
-  }
-  const low = s.toLowerCase();
-  if (low === 'true' || low === 'false') {
-    return low === 'true';
-  }
-  if (low === 'null' || low === '~' || low === '') {
-    return null;
-  }
-  if (/^-?\d+$/.test(s)) {
-    return parseInt(s, 10);
-  }
-  if (/^-?\d+\.\d+$/.test(s)) {
-    return parseFloat(s);
-  }
-  return s;
-}
-
-function splitTopLevel(inner: string): string[] {
-  const parts: string[] = [];
-  let depth = 0;
-  let quote: string | null = null;
-  let buf = '';
-  for (const ch of inner) {
-    if (quote) {
-      if (ch === quote) quote = null;
-    } else if (ch === '"' || ch === "'") {
-      quote = ch;
-    } else if (ch === '{' || ch === '[') {
-      depth += 1;
-    } else if (ch === '}' || ch === ']') {
-      depth -= 1;
-    } else if (ch === ',' && depth === 0) {
-      parts.push(buf);
-      buf = '';
-      continue;
-    }
-    buf += ch;
-  }
-  if (buf.length > 0 || parts.length > 0) {
-    parts.push(buf);
-  }
-  return parts;
-}
-
-function parseValue(raw: string): any {
-  const s = raw.trim();
-  if (s.startsWith('[') && s.endsWith(']')) {
-    const inner = s.slice(1, -1).trim();
-    if (!inner) return [];
-    return splitTopLevel(inner).map((part) => parseValue(part));
-  }
-  if (s.startsWith('{') && s.endsWith('}')) {
-    const inner = s.slice(1, -1).trim();
-    const out: Record<string, any> = {};
-    if (!inner) return out;
-    for (const part of splitTopLevel(inner)) {
-      const idx = part.indexOf(':');
-      if (idx === -1) {
-        throw new Error(`malformed flow mapping entry: ${part.trim()}`);
-      }
-      const key = part.slice(0, idx).trim();
-      const val = part.slice(idx + 1);
-      out[key] = parseValue(val);
-    }
-    return out;
-  }
-  return coerceScalar(s);
-}
-
-export function parseFrontmatter(text: string): { frontmatter: Record<string, any>; body: string } {
-  if (!text.startsWith('---')) {
-    throw new Error("missing opening '---' frontmatter delimiter");
-  }
-  const lines = text.split(/\r?\n/);
-  if (lines[0].trim() !== '---') {
-    throw new Error("first line must be exactly '---'");
-  }
-  const fm: Record<string, any> = {};
-  let bodyStart: number | null = null;
-  for (let i = 1; i < lines.length; i++) {
-    if (lines[i].trim() === '---') {
-      bodyStart = i + 1;
-      break;
-    }
-    const line = lines[i];
-    if (!line.trim() || line.trimStart().startsWith('#')) {
-      continue;
-    }
-    const idx = line.indexOf(':');
-    if (idx === -1) {
-      throw new Error(`malformed frontmatter line: ${line}`);
-    }
-    const key = line.slice(0, idx).trim();
-    const value = line.slice(idx + 1);
-    fm[key] = parseValue(value);
-  }
-  if (bodyStart === null) {
-    throw new Error("missing closing '---' frontmatter delimiter");
-  }
-  const body = lines.slice(bodyStart).join('\n');
-  return { frontmatter: fm, body };
-}
 
 function isActor(value: any): boolean {
   return typeof value === 'string' && ACTOR_RE.test(value);
@@ -377,6 +271,229 @@ function loadAllData(failOnStale = false): BundlePayload {
   };
 }
 
+function addLintDiagnostic(
+  diags: LintDiagnostic[],
+  level: LintDiagnostic['level'],
+  relPath: string,
+  conceptId: string,
+  category: LintDiagnostic['category'],
+  message: string
+): void {
+  diags.push({ level, relPath, conceptId, category, message });
+}
+
+function checkUsageWindow(
+  diags: LintDiagnostic[],
+  relPath: string,
+  conceptId: string,
+  label: string,
+  value: any
+): void {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label} must be a { from, to } mapping`);
+    return;
+  }
+  const start = parseDatetime(value.from);
+  const end = parseDatetime(value.to);
+  if (!start) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.from ${JSON.stringify(value.from)} is not ISO 8601 with UTC offset`);
+  }
+  if (!end) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.to ${JSON.stringify(value.to)} is not ISO 8601 with UTC offset`);
+  }
+  if (start && end && start.getTime() > end.getTime()) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.from is after ${label}.to`);
+  }
+}
+
+function checkProvenance(
+  diags: LintDiagnostic[],
+  relPath: string,
+  conceptId: string,
+  fm: Record<string, any>
+): void {
+  if ('usage_window' in fm) {
+    checkUsageWindow(diags, relPath, conceptId, 'usage_window', fm.usage_window);
+    if (!('sources' in fm)) {
+      addLintDiagnostic(diags, 'WARN', relPath, conceptId, 'provenance', 'usage_window is present without sources');
+    }
+  }
+  if (!('sources' in fm)) return;
+  if (!Array.isArray(fm.sources)) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', 'sources must be a list of mappings');
+    return;
+  }
+
+  const seenIds = new Set<string>();
+  fm.sources.forEach((entry: any, index: number) => {
+    const label = `sources[${index}]`;
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label} must be a mapping`);
+      return;
+    }
+
+    if (typeof entry.resource !== 'string' || !entry.resource.trim()) {
+      addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.resource is required and must be a non-empty string`);
+    }
+
+    if (entry.id !== undefined && entry.id !== null) {
+      if (typeof entry.id !== 'string' || !entry.id.trim()) {
+        addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.id must be a non-empty string when present`);
+      } else if (seenIds.has(entry.id)) {
+        addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `duplicate sources id ${JSON.stringify(entry.id)}`);
+      } else {
+        seenIds.add(entry.id);
+      }
+    }
+
+    if (entry.author !== undefined && entry.author !== null && (typeof entry.author !== 'string' || !entry.author.trim())) {
+      addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.author must be a non-empty string when present`);
+    }
+
+    if ('last_modified' in entry && !parseDatetime(entry.last_modified)) {
+      addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.last_modified ${JSON.stringify(entry.last_modified)} is not ISO 8601 with UTC offset`);
+    }
+
+    if ('usage_window' in entry) {
+      checkUsageWindow(diags, relPath, conceptId, `${label}.usage_window`, entry.usage_window);
+    }
+
+    if ('usage_count' in entry) {
+      const usageCount = entry.usage_count;
+      if (typeof usageCount !== 'number' || !Number.isFinite(usageCount) || usageCount < 0) {
+        addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.usage_count must be a non-negative number`);
+      }
+      if (!('usage_window' in entry) && !('usage_window' in fm)) {
+        addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'provenance', `${label}.usage_count requires a shared or per-entry usage_window`);
+      }
+    }
+  });
+}
+
+function computationFenceState(sectionBody: string): { openings: number; unterminated: boolean } {
+  let openings = 0;
+  let inFence = false;
+  for (const line of sectionBody.split('\n')) {
+    if (!line.trim().startsWith('```')) continue;
+    if (inFence) {
+      inFence = false;
+    } else {
+      openings += 1;
+      inFence = true;
+    }
+  }
+  return { openings, unterminated: inFence };
+}
+
+function computationSection(body: string): string | null {
+  const lines = body.split('\n');
+  let inFence = false;
+  let start: number | null = null;
+  let end = lines.length;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (line.trim().startsWith('```')) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+    if (start === null) {
+      if (line.trim() === '# Computation') start = index + 1;
+      continue;
+    }
+    if (line.startsWith('# ')) {
+      end = index;
+      break;
+    }
+  }
+  if (start === null) return null;
+  return lines.slice(start, end).join('\n');
+}
+
+function checkExecutorOrAttester(
+  diags: LintDiagnostic[],
+  relPath: string,
+  conceptId: string,
+  label: 'executor' | 'attester',
+  value: any
+): void {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', `${label} must be a mapping`);
+    return;
+  }
+  if (typeof value.resource !== 'string' || !value.resource.trim()) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', `${label}.resource is required and must be a non-empty string`);
+  }
+  if (label === 'executor' && 'receipt' in value) {
+    const receipt = value.receipt;
+    if (!Array.isArray(receipt) || receipt.some((item) => typeof item !== 'string' || !item.trim())) {
+      addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', 'executor.receipt must be a list of non-empty field names');
+    }
+  }
+}
+
+function checkAttestedComputation(
+  diags: LintDiagnostic[],
+  relPath: string,
+  conceptId: string,
+  fm: Record<string, any>,
+  body: string
+): void {
+  if (fm.type !== 'Attested Computation') return;
+
+  if (typeof fm.runtime !== 'string' || !fm.runtime.trim()) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', "Attested Computation requires non-empty 'runtime'");
+  }
+
+  if ('parameters' in fm) {
+    if (!Array.isArray(fm.parameters)) {
+      addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', 'parameters must be a list of { name, type, required } mappings');
+    } else {
+      fm.parameters.forEach((parameter: any, index: number) => {
+        const label = `parameters[${index}]`;
+        if (!parameter || typeof parameter !== 'object' || Array.isArray(parameter)) {
+          addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', `${label} must be a mapping`);
+          return;
+        }
+        if (typeof parameter.name !== 'string' || !parameter.name.trim()) {
+          addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', `${label}.name must be a non-empty string`);
+        }
+        if (typeof parameter.type !== 'string' || !parameter.type.trim()) {
+          addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', `${label}.type must be a non-empty string`);
+        }
+        if (typeof parameter.required !== 'boolean') {
+          addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', `${label}.required must be true or false`);
+        }
+      });
+    }
+  }
+
+  if (!('executor' in fm)) {
+    addLintDiagnostic(diags, 'WARN', relPath, conceptId, 'computation', 'Attested Computation without executor cannot describe how to run');
+  } else {
+    checkExecutorOrAttester(diags, relPath, conceptId, 'executor', fm.executor);
+  }
+  if (!('attester' in fm)) {
+    addLintDiagnostic(diags, 'WARN', relPath, conceptId, 'computation', 'Attested Computation without attester cannot be machine-attested');
+  } else {
+    checkExecutorOrAttester(diags, relPath, conceptId, 'attester', fm.attester);
+  }
+
+  if (fm.computation !== undefined && fm.computation !== null && (typeof fm.computation !== 'string' || !fm.computation.trim())) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', 'computation must be a non-empty path or URI string when present');
+  }
+
+  const section = computationSection(body);
+  const fenceState = computationFenceState(section || '');
+  if (fm.computation) {
+    if (section !== null && fenceState.openings > 0) {
+      addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', 'computation path is set, so the # Computation body fence must be omitted');
+    }
+  } else if (section === null || fenceState.openings !== 1 || fenceState.unterminated) {
+    addLintDiagnostic(diags, 'ERROR', relPath, conceptId, 'computation', 'Attested Computation without a computation path requires exactly one fenced block under # Computation');
+  }
+}
+
 export function lintSingleDocument(
   relPath: string,
   rawText: string,
@@ -554,6 +671,9 @@ export function lintSingleDocument(
       });
     }
   }
+
+  checkProvenance(diags, relPath, conceptId, fm);
+  checkAttestedComputation(diags, relPath, conceptId, fm, body);
 
   const lilithSafe = fm.lilith_safe;
   if (underSafe && lilithSafe !== true) {
@@ -1030,12 +1150,12 @@ export function exportOkfDigest(tree: 'system' | '_lilith_safe'): string {
     '',
     '---',
     '',
-    '## How to read this digest (OKF v0.1)',
+    '## How to read this digest (OKF v0.2)',
     '',
     'This is a flattened cache of one directory-tree Markdown bundle in the',
-    'Open Knowledge Format (OKF) v0.1. The repository is the source of truth;',
+    'Open Knowledge Format (OKF) v0.2. The repository is the source of truth;',
     'regenerate the digest rather than editing it.',
-    'Each concept document is Markdown with a flat YAML frontmatter block',
+    'Each concept document is Markdown with a YAML frontmatter block',
     'delimited by `---` lines, followed by the document body.',
     '`index.md`, `log.md`, and `README.md` are reserved filenames, not concepts.',
     'A concept ID is the bundle-root-relative path with the `.md` suffix removed.',

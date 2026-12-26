@@ -34,6 +34,9 @@ tags: [workflow, agents, development]
   本文書は本番運用の権限を付与しません。
 - 承認された変更は、必ず対応する concept 文書と `log.md` に反映してください。
   生成物は直接編集せず、再生成してください。
+- `log.md` は直近 30 日分だけを保持します。それより古い履歴は
+  `log-archive/YYYY-MM.md` にあり、必要なときだけ読んでください。
+  `python scripts/okf_log_rotate.py` で古いエントリを移します。
 
 Run the existing gates from the repository root:
 

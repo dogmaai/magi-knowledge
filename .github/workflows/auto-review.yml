@@ -73,36 +73,61 @@ jobs:
             let fileContext = '';
             let fileBudget = FILE_CTX_TOTAL;
             const skippedFiles = [];
+            const truncatedFiles = [];
+            // log.md は全文を添えない: 24 万字を超える履歴で、新しい記録は
+            // 先頭に足すため diff に全部入っている。先頭 8,000 字を添えると
+            // 24,000 字の枠の 3 分の 1 を使い、#269 では変更文書 5 件が
+            // 枠に入らなかった。
+            // 残りは小さいファイルから順に添え、枠に入るファイルを増やす。
+            const SKIP_FULL_TEXT = new Set(['log.md']);
+            const candidates = [];
             for (const f of files) {
               if (!f.filename.endsWith('.md') || f.status === 'removed') continue;
+              if (SKIP_FULL_TEXT.has(f.filename)) continue;
               // API filenames are repo-relative; refuse anything that could
               // resolve outside the checkout anyway (traversal/absolute),
               // and re-check the real path to catch symlink escapes.
               const resolved = path.resolve(f.filename);
               if (f.filename.includes('..') || path.isAbsolute(f.filename) ||
                   !resolved.startsWith(process.cwd() + path.sep)) continue;
-              if (fileBudget <= 0) { skippedFiles.push(f.filename); continue; }
               try {
                 if (!fs.realpathSync(resolved)
                      .startsWith(fs.realpathSync(process.cwd()) + path.sep)) continue;
-                const header = `\n\n## 変更後ファイル: ${f.filename}\n`;
-                // Clamp to the remaining budget — header and truncation
-                // suffix reserved — so the total stays under FILE_CTX_TOTAL.
-                const cap = Math.min(FILE_CTX_EACH, fileBudget - header.length - TRUNC.length);
-                if (cap <= 0) { skippedFiles.push(f.filename); continue; }
-                let text = fs.readFileSync(f.filename, 'utf8');
-                if (text.length > cap) text = text.slice(0, cap) + TRUNC;
-                fileContext += header + text;
-                fileBudget -= header.length + text.length;
+                candidates.push({ filename: f.filename, text: fs.readFileSync(f.filename, 'utf8') });
               } catch (e) {
                 core.warning(`file context read failed for ${f.filename}: ${e.message}`);
+                candidates.push({ filename: f.filename, text: null });
+              }
+            }
+            // Failed reads first (their short notice is always kept), then
+            // smallest first; ties keep the API order.
+            candidates.sort((a, b) =>
+              (a.text === null ? -1 : a.text.length) - (b.text === null ? -1 : b.text.length));
+            for (const c of candidates) {
+              if (c.text === null) {
                 // Record the gap in context so the model knows the file's
                 // post-change content is missing rather than absent —
                 // charged against the budget like any other block.
-                const failBlock = `\n\n## 変更後ファイル: ${f.filename}\n[読み込み失敗: 添付不可]`;
+                const failBlock = `\n\n## 変更後ファイル: ${c.filename}\n[読み込み失敗: 添付不可]`;
                 fileContext += failBlock;
                 fileBudget -= failBlock.length;
+                continue;
               }
+              if (fileBudget <= 0) { skippedFiles.push(c.filename); continue; }
+              const header = `\n\n## 変更後ファイル: ${c.filename}\n`;
+              // Clamp to the remaining budget — header and truncation
+              // suffix reserved — so the total stays under FILE_CTX_TOTAL.
+              const cap = Math.min(FILE_CTX_EACH, fileBudget - header.length - TRUNC.length);
+              if (cap <= 0) { skippedFiles.push(c.filename); continue; }
+              let text = c.text;
+              if (text.length > cap) { text = text.slice(0, cap) + TRUNC; truncatedFiles.push(c.filename); }
+              fileContext += header + text;
+              fileBudget -= header.length + text.length;
+            }
+            const diffOnly = files.filter((f) => SKIP_FULL_TEXT.has(f.filename) && f.status !== 'removed')
+              .map((f) => f.filename);
+            if (diffOnly.length) {
+              fileContext += `\n\n[差分のみ（全文は添付しない）: ${diffOnly.join(', ')}]`;
             }
             if (skippedFiles.length) {
               fileContext += `\n\n[添付省略（予算超過）: ${skippedFiles.join(', ')}]`;
@@ -146,7 +171,7 @@ jobs:
             });
             const coverageNote = buildCoverageNote({
               pin: pr.head.sha.slice(0, 10), pinLabel: 'PR head', attached: attachedDocs, truncatedDocs, omittedDocs, unavailableDocs,
-              partialFiles: diffResp.data.length > MAX ? ['(diff は 30000 文字で切り詰め)'] : [], omittedFiles: skippedFiles,
+              partialFiles: [...truncatedFiles, ...(diffResp.data.length > MAX ? ['(diff は 30000 文字で切り詰め)'] : [])], omittedFiles: skippedFiles,
             });
 
             // 現在日付を明示 — これがないと文書内の日付をモデル自身の知識の
