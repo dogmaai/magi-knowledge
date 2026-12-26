@@ -459,9 +459,12 @@ the last PLM consumer of TIALA's Ollama. The magi-core change removes the
 `magi-core-boreas` job and scheduler from `deploy.yml` and deprecates the
 `ollama` provider. Host and edge clean-up, all pending Jun:
 
-1. GCP: pause `magi-scheduler-boreas` (stops BOREAS immediately).
-2. Merge and deploy the magi-core change (magi-core#751). This removes the
-   job from `deploy.yml` but does **not** delete the existing job.
+1. GCP: pause `magi-scheduler-boreas` (stops BOREAS immediately). **Done
+   2026-12-24** (Jun; scheduler `PAUSED`, updated 22:44 UTC; the last BOREAS
+   `thoughts` row is 2026-12-24 20:45 UTC).
+2. Merge and deploy the magi-core change (magi-core#751). **Done 2026-12-21**
+   (merge `93ad651`, deployed by `deploy.yml` run 814 (`c89a591`, 08:35–08:43 UTC)). This removed the job from `deploy.yml` but does **not**
+   delete the existing job.
 3. GCP: delete `magi-scheduler-boreas` and the `magi-core-boreas` job. The job
    still binds `OLLAMA_BASE_URL` / `OLLAMA_AUTH_TOKEN` until it is deleted.
 4. magi-moni ([plm-lifecycle-watch](plm-lifecycle-watch.md)): drop

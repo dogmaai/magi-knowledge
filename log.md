@@ -4,6 +4,27 @@
 それより古いエントリは [log-archive/](log-archive/) の月別ファイルにあります。
 古くなったエントリは `python scripts/okf_log_rotate.py` で移します。
 
+## 2026-12-26 (BOREAS retirement: magi-core#751 deployed; scheduler paused)
+* **Deploy**: dogmaai/magi-core#751 merged 2026-12-21 as `93ad651`. Its own
+  `deploy.yml` run (812) stopped at the "target SHA is still latest main"
+  guard because #762/#763 landed during the run; run 814 deployed `c89a591`,
+  which contains #751, successfully (2026-12-21 08:35–08:43 UTC).
+* **Scheduler**: Jun paused `magi-scheduler-boreas` on 2026-12-24 (state
+  `PAUSED`, updated 22:44 UTC); the last BOREAS `thoughts` row is
+  2026-12-24 20:45 UTC. The paused scheduler and the `magi-core-boreas` job
+  still exist.
+* **Docs**: the "proposed, not merged or deployed" notes in `boreas.md`,
+  `plm-units/index.md` and `secrets-inventory.md`, and the unverified
+  pointers in `magi-core.md` and `sophia-5.md`, now record the merge and
+  deploy; `tiala-host` clean-up steps 1 and 2 are marked done (step 4 was
+  done 2026-12-23, magi-moni#66).
+* **Still pending Jun**: `tiala-host` steps 3 and 5–7 (delete the job and
+  scheduler, then the `OLLAMA_*` secrets, the `magi-ollama` tunnel and DNS,
+  and the TIALA launchd clean-up).
+* **Scope**: documentation only; no `verified` entry added, no status change,
+  no schema/guard/trading/LILITH change. Recorded by claude/cloud, not
+  human-verified. Base `82c2c057ee5b7a2c05d94b3a5a855e6a4b2633d9`.
+
 ## 2026-12-25 (log.md rotation — keep 30 days, archive older entries by month)
 * Source: Jun's request in a Claude chat (2026-12-21, realigned to main
   2026-12-25), implemented by claude/cloud. This records the work request,
