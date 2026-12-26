@@ -93,7 +93,7 @@ provider, not the Mistral API.
 | Trade mode | `TRADE_MODE=NORMAL` — retired 2026-12-08; the deployed job keeps running in NORMAL until `magi-scheduler-boreas` is paused or the job is deleted (Jun) |
 | Budget weight (NORMAL) | `1.0` → excluded at retirement (`ollama_NORMAL` removed and `ollama` added to `DEPRECATED_PROVIDERS` by magi-core#751, deployed 2026-12-21) |
 | Cloud Run job | `magi-core-boreas` — retired 2026-12-08 (removed from `deploy.yml` by magi-core#751, deployed 2026-12-21; the existing job and its deletion are pending Jun) |
-| Cloud Scheduler | `magi-scheduler-boreas`, `45 14,16,18,20 * * 1-5` UTC — retired 2026-12-08 (pause/delete pending Jun) |
+| Cloud Scheduler | `magi-scheduler-boreas`, `45 14,16,18,20 * * 1-5` UTC — retired 2026-12-08 — paused 2026-12-24 (Jun); deletion pending Jun |
 | Memory / timeout / retries | `512Mi` / `15m` / `0` |
 
 The `:45` minute keeps the standard 14/16/18/20 UTC weekday cadence without
