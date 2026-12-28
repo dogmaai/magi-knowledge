@@ -4,6 +4,17 @@
 それより古いエントリは [log-archive/](log-archive/) の月別ファイルにあります。
 古くなったエントリは `python scripts/okf_log_rotate.py` で移します。
 
+## 2026-12-28 (L1.7 / trades: magi-core#776 merged)
+* **Jun (Claude Duet, 2026-12-28 09:20 UTC):** "作る" — update the #776
+  status that the entry below recorded as Draft. Implemented by
+  claude/cloud; not human verification.
+* Jun merged [magi-core#776](https://github.com/dogmaai/magi-core/pull/776)
+  as `e60e4fb` (09:09 UTC); the Cloud Run deploy succeeded at 09:16 UTC.
+  The #776 files in `e60e4fb` are identical to the reviewed `0d77102`.
+  [l1-7](system/guards/l1-7.md) and Close events rule 7 in
+  [trades](system/echidna-tables/trades.md) now say merged instead of
+  Draft. No behaviour text changed.
+
 ## 2026-12-28 (L1.7 / trades: deferred confirmed sells, magi-core#776)
 * **Jun's decisions (Claude Duet, 2026-12-28):** unpriced deferred sells
   block by default ("止める（block）", 06:08 UTC); Claude drafts this OKF
