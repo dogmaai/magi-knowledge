@@ -4,6 +4,21 @@
 それより古いエントリは [log-archive/](log-archive/) の月別ファイルにあります。
 古くなったエントリは `python scripts/okf_log_rotate.py` で移します。
 
+## 2026-12-28 (L1.7 / trades: deferred confirmed sells, magi-core#776)
+* **Jun's decisions (Claude Duet, 2026-12-28):** unpriced deferred sells
+  block by default ("止める（block）", 06:08 UTC); Claude drafts this OKF
+  PR before #776 is merged ("作る", 08:39 UTC). Implemented by claude/cloud;
+  this is not human verification.
+* [l1-7](system/guards/l1-7.md) and [trades](system/echidna-tables/trades.md)
+  (Close events rule 7, `pnl_amount` row) now describe
+  [magi-core#776](https://github.com/dogmaai/magi-core/pull/776) as read at
+  `0d77102` (Draft, implemented by Devin, reviewed by Claude): order-time
+  estimated P&L for deferred confirmed sells counts in same-day L1.7, the
+  evaluator overwrites it in place, and `L17_UNPRICED_PENDING_SELL_POLICY`
+  defaults to `block`.
+* Still open: the `sql/measure_warn_only_layers.sql` entry-path drift
+  (recorded in trades rule 7, Jun to decide). Both concepts stay `draft`.
+
 ## 2026-12-25 (log.md rotation — keep 30 days, archive older entries by month)
 * Source: Jun's request in a Claude chat (2026-12-21, realigned to main
   2026-12-25), implemented by claude/cloud. This records the work request,
