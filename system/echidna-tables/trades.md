@@ -5,7 +5,7 @@ description: Primary trade log — entry/exit, PnL, and unit attribution for eve
 resource: https://console.cloud.google.com/bigquery?p=screen-share-459802&d=magi_core&t=trades&page=table
 lilith_safe: false
 status: draft
-generated: { by: claude/cloud, at: 2026-11-25T02:55:00Z }
+generated: { by: claude/cloud, at: 2026-12-28T09:00:00Z }
 verified: [{ by: human:jun, at: 2026-06-19T01:02:48Z }, { by: human:jun, at: 2026-10-06T05:36:00Z }, { by: human:jun, at: 2026-10-20T08:44:00Z }]
 stale_after: 2027-04-18T08:44:00Z
 tags: [echidna, bigquery, trades, core]
@@ -43,7 +43,7 @@ table_type: BASE TABLE
 | result | STRING | See [Result vocabulary](#result-vocabulary) below. |
 | exit_price | FLOAT64 | Exit fill price. |
 | exit_timestamp | TIMESTAMP | For `WIN`/`LOSE`/`FLAT` the actual last close-event time; for `AUTO_CLOSE`/`CLOSE`/`ORPHAN_CLOSE` the row's own timestamp; for `CANCELLED` the evaluation time. NULL while open/`HOLD`. |
-| pnl_amount | FLOAT64 | Realized PnL ($) for `WIN`/`LOSE`/`FLAT`/`AUTO_CLOSE`/`CLOSE`; mark-to-market estimate while `HOLD`. |
+| pnl_amount | FLOAT64 | Realized PnL ($) for `WIN`/`LOSE`/`FLAT`/`AUTO_CLOSE`/`CLOSE`; mark-to-market estimate while `HOLD`. On a deferred confirmed sell (`side='sell'`, `price_confirmed=TRUE`, `result IS NULL`) it is an order-time estimate from the broker `avg_cost`, or NULL when no cost was available, until the evaluator settles the row (magi-core#776, see [Close events](#close-events) rule 7). |
 | pnl_percent | FLOAT64 | Realized PnL (%) for `WIN`/`LOSE`/`FLAT`/`AUTO_CLOSE`/`CLOSE`; mark-to-market while `HOLD`. |
 | evaluation_date | DATE | Date result was evaluated. |
 | prompt_version | STRING | Constitution / prompt version tag. |
@@ -224,6 +224,25 @@ Rules (added 2026-10-19, magi-core#625):
    counterfactual query (`sql/measure_warn_only_layers.sql` in magi-core —
    the entry-path exclusion above must be applied there in the same
    implementation change; divergence is a drift to report).
+7. Deferred confirmed sells (magi-core#759 + #776 — #776 is Draft, read at
+   `0d77102`, not merged as of 2026-12-28; not human-verified). A confirmed
+   sell whose FIFO coverage is zero or cannot be looked up at order time
+   stays `result IS NULL` for the evaluator instead of becoming `CLOSE` /
+   `ORPHAN_CLOSE`. Under #776 the row carries an order-time estimate
+   (`entry_price` = broker `avg_cost`, `exit_price`, `pnl_amount`,
+   `pnl_percent`), or `pnl_amount = NULL` when no cost was available, and
+   [L1.7](/system/guards/l1-7.md) counts it on its ET day (an unpriced one
+   trips the owning unit by default). When the evaluator settles the row
+   it overwrites these columns in place (`CLOSE` → FIFO realized P&L,
+   `ORPHAN_CLOSE` → `pnl_amount` NULL), so the estimate is never added on
+   top of the realized figure. Readers other than L1.7 that need realized
+   P&L only (for example `sql/p0_scorecard.sql`) keep reading close-event
+   rows and do not use the estimate.
+   **Open drift (Jun to decide):** `sql/measure_warn_only_layers.sql`
+   identifies the entry path by `result` alone, so a deferred confirmed
+   sell counts as entry-path until the evaluator settles it. Rule 6 says
+   the entry-path exclusion is changed in the same implementation change;
+   #776 reports it and leaves the SQL unchanged.
 
 # Related tables
 
