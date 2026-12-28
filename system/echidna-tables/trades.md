@@ -110,8 +110,12 @@ falls inside that layer's enabled window for the row's `unit_name`.
   exit waiting for the evaluator, not an entry: it is excluded from the
   entry path and counted on its own in the reference aggregate
   (`deferred_sell_rows`), not as unidentifiable. Legacy rows with
-  `price_confirmed` NULL are unaffected. (Jun's decision 2026-12-28;
-  implemented in magi-core, see rule 7.)
+  `price_confirmed` NULL are unaffected. This holds because the account
+  is long-only by enforcement (rule 3); if a margin account is enabled, a
+  short-opening sell would also match and a deferred short cover would
+  not, so the predicate must be revisited with the short-symmetric FIFO
+  (magi-core#760). (Jun's decision 2026-12-28; implemented in magi-core,
+  see rule 7.)
 * `result = 'CONTAMINATED'` rows are excluded from numerator and
   denominator via a NULL-safe predicate (`result IS DISTINCT FROM
   'CONTAMINATED'` — a bare `!=` comparison would silently drop
