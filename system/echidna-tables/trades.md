@@ -224,8 +224,9 @@ Rules (added 2026-10-19, magi-core#625):
    counterfactual query (`sql/measure_warn_only_layers.sql` in magi-core —
    the entry-path exclusion above must be applied there in the same
    implementation change; divergence is a drift to report).
-7. Deferred confirmed sells (magi-core#759 + #776 — #776 is Draft, read at
-   `0d77102`, not merged as of 2026-12-28; not human-verified). A confirmed
+7. Deferred confirmed sells (magi-core#759 + #776 — #776 merged
+   2026-12-28 as `e60e4fb` and deployed; read at `0d77102`; not
+   human-verified). A confirmed
    sell whose FIFO coverage is zero or cannot be looked up at order time
    stays `result IS NULL` for the evaluator instead of becoming `CLOSE` /
    `ORPHAN_CLOSE`. Under #776 the row carries an order-time estimate
