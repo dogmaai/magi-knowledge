@@ -4,6 +4,16 @@
 それより古いエントリは [log-archive/](log-archive/) の月別ファイルにあります。
 古くなったエントリは `python scripts/okf_log_rotate.py` で移します。
 
+## 2026-12-28 (trades: deferred confirmed sells leave the warn-only entry path)
+* **Jun (Claude Duet, 2026-12-28 23:44 UTC):** "作る" — exclude deferred
+  confirmed sells from the warn-only measurement's entry path, in the SQL
+  and the OKF together. Implemented by claude/cloud; not human
+  verification.
+* [trades](system/echidna-tables/trades.md): the counterfactual entry-path
+  definition excludes `side = 'sell' AND price_confirmed = TRUE AND result
+  IS NULL` rows and counts them separately; Close events rule 7 no longer
+  lists this as open drift. Matching SQL change: magi-core#780 (Draft).
+
 ## 2026-12-28 (L1.7 / trades: magi-core#776 merged)
 * **Jun (Claude Duet, 2026-12-28 09:20 UTC):** "作る" — update the #776
   status that the entry below recorded as Draft. Implemented by

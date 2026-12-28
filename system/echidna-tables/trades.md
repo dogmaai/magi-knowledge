@@ -5,7 +5,7 @@ description: Primary trade log — entry/exit, PnL, and unit attribution for eve
 resource: https://console.cloud.google.com/bigquery?p=screen-share-459802&d=magi_core&t=trades&page=table
 lilith_safe: false
 status: draft
-generated: { by: claude/cloud, at: 2026-12-28T09:00:00Z }
+generated: { by: claude/cloud, at: 2026-12-28T23:55:00Z }
 verified: [{ by: human:jun, at: 2026-06-19T01:02:48Z }, { by: human:jun, at: 2026-10-06T05:36:00Z }, { by: human:jun, at: 2026-10-20T08:44:00Z }]
 stale_after: 2027-04-18T08:44:00Z
 tags: [echidna, bigquery, trades, core]
@@ -105,6 +105,13 @@ falls inside that layer's enabled window for the row's `unit_name`.
   are *unidentifiable* (writer path cannot be determined): excluded
   from the main rate but counted in the reference aggregate, never
   silently dropped.
+  A **deferred confirmed sell** (`side = 'sell' AND price_confirmed =
+  TRUE AND result IS NULL`, [Close events](#close-events) rule 7) is an
+  exit waiting for the evaluator, not an entry: it is excluded from the
+  entry path and counted on its own in the reference aggregate
+  (`deferred_sell_rows`), not as unidentifiable. Legacy rows with
+  `price_confirmed` NULL are unaffected. (Jun's decision 2026-12-28;
+  implemented in magi-core, see rule 7.)
 * `result = 'CONTAMINATED'` rows are excluded from numerator and
   denominator via a NULL-safe predicate (`result IS DISTINCT FROM
   'CONTAMINATED'` — a bare `!=` comparison would silently drop
@@ -239,11 +246,14 @@ Rules (added 2026-10-19, magi-core#625):
    top of the realized figure. Readers other than L1.7 that need realized
    P&L only (for example `sql/p0_scorecard.sql`) keep reading close-event
    rows and do not use the estimate.
-   **Open drift (Jun to decide):** `sql/measure_warn_only_layers.sql`
-   identifies the entry path by `result` alone, so a deferred confirmed
-   sell counts as entry-path until the evaluator settles it. Rule 6 says
-   the entry-path exclusion is changed in the same implementation change;
-   #776 reports it and leaves the SQL unchanged.
+   **Warn-only measurement (Jun's decision 2026-12-28 23:44 UTC; not
+   human-verified):** `sql/measure_warn_only_layers.sql` used to identify
+   the entry path by `result` alone, so a deferred confirmed sell counted
+   as entry-path until the evaluator settled it (#776 reported this and
+   left the SQL unchanged). The entry-path definition above now excludes
+   it; the matching SQL change is
+   [magi-core#780](https://github.com/dogmaai/magi-core/pull/780)
+   (Draft).
 
 # Related tables
 
