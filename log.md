@@ -4,6 +4,26 @@
 それより古いエントリは [log-archive/](log-archive/) の月別ファイルにあります。
 古くなったエントリは `python scripts/okf_log_rotate.py` で移します。
 
+## 2026-12-29 (COLLABORATION: Gemini PMO)
+* **Jun (Claude Duet, 2026-12-29 07:20 UTC):** "OKF更新はお願い" — record
+  the Gemini PMO in this bundle. Implemented by claude/cloud; not human
+  verification.
+* [COLLABORATION.md](COLLABORATION.md): Gemini (PMO) row in the ownership
+  table and a draft
+  [Gemini PMO](COLLABORATION.md#gemini-pmo-scheduled-project-check)
+  section describing magi-core#774 and #779 as merged, with Jun's
+  decisions: Gemini as PMO ("Geminiで", 2026-12-25 11:08 UTC), egress
+  limited to `magi-core` and `magi-knowledge` ("magi-coreだけ",
+  2026-12-25 11:15 UTC), other-repository mentions sent as they are
+  ("そのまま送る", 2026-12-26 12:16 UTC). The daily run is not enabled yet.
+* Writing rules for the public repository: records Jun's confirmation that
+  `magi-moni`, `magi-moomoo` and `magi-price-tracker` are public as
+  intended ("意図どおり公開", 2026-12-27 22:32 UTC) and proposes applying
+  the same rules there, pending Jun.
+* [secrets-inventory](system/services/secrets-inventory.md): records
+  `GEMINI_API_KEY_PMO` as a `GH:magi-core` secret with no `SM` copy. This
+  file needs review by someone other than the implementer (or Jun).
+
 ## 2026-12-28 (trades: deferred confirmed sells leave the warn-only entry path)
 * **Jun (Claude Duet, 2026-12-28 23:44 UTC):** "作る" — exclude deferred
   confirmed sells from the warn-only measurement's entry path, in the SQL

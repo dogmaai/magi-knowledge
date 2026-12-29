@@ -4,7 +4,7 @@ title: Secrets inventory (Grafana Cloud, Cloudflare, GitHub, GCP tokens)
 description: Single ledger of the infrastructure tokens (Grafana Cloud, Cloudflare, GitHub, GCP) referenced across the MAGI repositories — canonical env var name, auth scheme, target endpoint, required scopes, source of truth, usage sites and rotation owner. GCP Secret Manager is the only source of truth; injected env-var copies can go stale.
 lilith_safe: false
 status: draft
-generated: { by: claude/cloud, at: 2026-12-20T08:07:36Z }
+generated: { by: claude/cloud, at: 2026-12-29T07:40:00Z }
 verified: [{ by: human:jun, at: 2026-09-17T17:23:06Z }, { by: devin/local, at: 2026-10-02T16:00:00Z }, { by: devin/cli, at: 2026-10-06T04:30:00Z }, { by: human:jun, at: 2026-10-06T05:36:00Z }, { by: devin/cloud, at: 2026-10-07T06:25:37Z }, { by: human:jun, at: 2026-10-20T10:11:00Z }, { by: devin/cloud, at: 2026-10-26T10:00:00Z }, { by: devin/cloud, at: 2026-11-01T04:58:00Z }, { by: devin/cloud, at: 2026-12-08T13:39:41Z }]
 stale_after: 2027-04-18T10:11:00Z
 tags: [service, secrets, grafana, cloudflare, github, gcp, security]
@@ -38,6 +38,14 @@ can go stale on rotation. Rotation owner: jun. `lilith-training`
 never held one either (repo deleted 2026-10-07). `magi-ui` never held one and
 `magi-deep-research`'s injected copy was deleted with the repository on
 2026-10-07.
+
+`GEMINI_API_KEY_PMO` (added 2026-12-28 by jun) is a GitHub Actions secret
+in `magi-core` (`GH:magi-core`) only, used by
+`.github/workflows/gemini-pmo.yml` for the
+[Gemini PMO](../../COLLABORATION.md#gemini-pmo-scheduled-project-check).
+It is a dedicated Google AI Studio key, separate from `GEMINI_API_KEY`, so
+the PMO's usage can be tracked and the key revoked on its own. It has no
+`SM` copy yet. Rotation owner: jun.
 
 `CLAUDE_CODE_OAUTH_TOKEN` is the GitHub Actions secret name used by the
 Claude PR review workflows in `magi-core` and, after Jun's 2026-12-08

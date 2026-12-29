@@ -1,7 +1,7 @@
 ---
 type: Workflow
 title: MAGI development collaboration
-description: Shared task ownership, handoff and review rules for GPT/Codex, Devin, Antigravity and Claude.
+description: Shared task ownership, handoff and review rules for GPT/Codex, Devin, Antigravity, Claude and the Gemini PMO.
 lilith_safe: false
 tags: [workflow, collaboration, development, github]
 ---
@@ -35,6 +35,7 @@ API or a permissive app setting does not itself authorize a deployment.
 | Devin | Implement tasks needing its established environment or integrations, run cross-service verification, review GPT PRs. |
 | Antigravity | Architecture, local debugging and review, as in the existing workflow. |
 | Claude | Overall project management under Jun's direction (Claude Duet / Claude Code sessions): track open work across the MAGI repositories, check specification against implementation and report drift, implement bounded changes with tests, record approved changes in this bundle, and run the on-request `@claude review` workflow. Claude is not the independent reviewer of its own implementation, and decisions and approvals stay with Jun. |
+| Gemini (PMO) | Scheduled, read-only check of the shared GitHub record by a vendor other than the PM (Claude): stalled PRs and Issues, decisions waiting on Jun, promised follow-ups with no report, and missing independent-review or OKF-sync records. Posts findings only; see [Gemini PMO](#gemini-pmo-scheduled-project-check). |
 | Jun | Priorities, unresolved policy decisions, final approval and deployments under repository rules. |
 
 Assignments can change with access and task needs. Use one implementation
@@ -268,6 +269,13 @@ account (a User account, not an Organization):
 - **The rule applies to every writable surface**, not just committed
   files: PR titles and bodies, issue titles and bodies, comments, commit
   messages, and code-review replies.
+
+> **Other public repositories (2026-12-27).** `magi-moni`,
+> `magi-moomoo` and `magi-price-tracker` are also public; Jun confirmed on
+> 2026-12-27 22:32 UTC (Claude Duet, "意図どおり公開") that this is
+> intended. **Proposal, pending Jun's decision:** apply the rules above to
+> those three repositories as well, since everything committed or posted
+> there is equally world-readable.
 
 ## Changes requiring independent review
 
@@ -609,6 +617,65 @@ evidence, not as a security boundary.
 The output remains reference information only: no approve/request-changes,
 no merge, no independent-review requirement satisfied, and no `verified`
 entry created.
+
+## Gemini PMO (scheduled project check)
+
+> **Draft — not human-verified.** Implemented in
+> [magi-core#774](https://github.com/dogmaai/magi-core/pull/774) (merged
+> 2026-12-28, `187c0df`) and
+> [magi-core#779](https://github.com/dogmaai/magi-core/pull/779) (merged
+> 2026-12-29, `ee2ca60`). Dry runs only so far; the daily run starts when
+> Jun sets the repository variable `GEMINI_PMO_ENABLED` to `true`
+> (planned for early January 2027).
+
+Jun chose Gemini as the PMO on 2026-12-25 (Claude Duet, "Geminiで"): a
+vendor other than the PM (Claude) checks, from the shared GitHub record
+only, whether open work is moving. It does not manage, implement or review
+code.
+
+- **What it checks:** open PRs and Issues with no recent update, failing
+  checks, PRs waiting on Jun's merge, `Status: NEEDS_JUN_DECISION` and other
+  decisions waiting on Jun, follow-ups promised on the sync Issue with no
+  later report, sensitive-path changes without an independent-review record,
+  retirement PRs without a teardown tracking Issue, and OKF documents past
+  `stale_after`.
+- **Inputs and egress:** `magi-core/.github/workflows/gemini-pmo.yml`
+  collects, with a read-only token, the `magi-core` record (open PRs and
+  Issues, recent merges, recent comments on the sync Issue) and
+  `magi-knowledge` content at the `vendor/magi-knowledge` pin plus the delta
+  to `main`. `_lilith_safe/` is never sent. Jun approved this new egress to
+  the Gemini API on 2026-12-25 11:15 UTC (Claude Duet, "magi-coreだけ"):
+  `magi-core` and `magi-knowledge` content only, no other private
+  repository. On 2026-12-26 12:16 UTC (Claude Duet, "そのまま送る") Jun
+  decided that text inside `magi-core` that mentions other MAGI
+  repositories is sent as it is. Widening the sources needs Jun's new
+  approval. A dry run sends the same data.
+- **Model step:** a pinned Gemini CLI (locked `package-lock.json`, install
+  scripts disabled) runs with no GitHub token, no tools and usage
+  statistics off. Its raw output stays in temporary files; only a validated
+  `response` is passed on, and nothing from the response goes into step
+  outputs, environment files, logs or the job summary of a normal run
+  (magi-core#779).
+- **Output:** one comment per day on the sync Issue
+  ([magi-core#757](https://github.com/dogmaai/magi-core/issues/757)),
+  posted by a separate job as `github-actions[bot]`, starting with
+  `From: Gemini (PMO)`, with no `@` mentions and no `To:` routing lines.
+  A manual run is a dry run by default and writes to the job summary
+  instead of posting.
+- **Boundaries:** no merge, approve, request-changes, label, close, push,
+  OKF edit, production or GCP operation. Its findings are reference
+  information like the [automated review bots](#automated-pr-review-bots):
+  they never grant approval, never satisfy the independent-review
+  requirement and never count as `verified`. Decisions stay with Jun; the
+  PM answers each finding on the same Issue.
+- **Connection:** Gemini API through Google AI Studio only, consistent with
+  [gemini-ai-studio](system/services/gemini-ai-studio.md), with a dedicated
+  API key on the billing-enabled project (see the
+  [secrets ledger](system/services/secrets-inventory.md)). The model is the
+  repository variable `GEMINI_PMO_MODEL` (`gemini-helium`, Jun's choice).
+- **Reviews:** #774 was implemented by Devin and approved by GPT/Codex.
+  #779 was implemented by Devin and GPT/Codex, so Claude was the
+  independent reviewer (APPROVE on `f60a621`).
 
 ## Drift checks: extend before adding
 
