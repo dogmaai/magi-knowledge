@@ -4,6 +4,20 @@
 それより古いエントリは [log-archive/](log-archive/) の月別ファイルにあります。
 古くなったエントリは `python scripts/okf_log_rotate.py` で移します。
 
+## 2026-12-29 (magi-moomoo: /bars fix reached production; affected period)
+* **Jun (Claude Duet, 2026-12-29 11:52 UTC):** "作って" — draft an OKF
+  addition recording that magi-moomoo#102 was not deployed until today and
+  which data the stale bars affected. Drafted by claude/cloud; not human
+  verification.
+* [magi-moomoo](system/services/magi-moomoo.md): new section
+  *Production deployment and the affected period (2026-12-29)* — TIALA ran
+  `12389a7` (without `52269c8`) until Jun updated it to `e2a7bfc` at
+  2026-12-29 11:46:44 UTC; XOM `/bars` checked against the exchange close.
+  #99, #104 and #105 also reached production in the same update. Proposed
+  exclusion window 2026-05-07 to 2026-12-29 11:46:44 UTC, by timestamp,
+  no schema change (Jun's decision). `status` stays `draft`; no `verified`
+  entries added. Base `6b564df`.
+
 ## 2026-12-29 (COLLABORATION: Gemini PMO)
 * **Jun (Claude Duet, 2026-12-29 07:20 UTC):** "OKF更新はお願い" — record
   the Gemini PMO in this bundle. Implemented by claude/cloud; not human

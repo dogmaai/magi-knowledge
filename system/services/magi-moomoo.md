@@ -4,7 +4,7 @@ title: magi-moomoo
 description: MooMoo broker integration — account, positions, orders, market snapshots, history bars (/bars), and what PLM units see from it.
 lilith_safe: false
 status: draft
-generated: { by: claude/opus-5-5, at: 2026-11-21T05:40:00Z }
+generated: { by: claude/cloud, at: 2026-12-29T12:10:00Z }
 verified: [{ by: human:jun, at: 2026-06-19T01:02:48Z }, { by: devin/cli, at: 2026-09-16T07:25:00Z }, { by: human:jun, at: 2026-10-06T05:36:00Z }]
 stale_after: 2027-04-04T05:36:00Z
 tags: [service, moomoo, broker, market-data, bars]
@@ -170,6 +170,49 @@ received `SMA5=1223, SMA20=1181` with the price near 1,350 (2026-11-20
 snapshot range 1,345.71–1,366.79). The QWEN figures are quoted from
 `thoughts.reasoning` (QWEN `HOLD` LLY, 2026-11-17 14:58Z and 2026-11-20
 17:56Z), not from a stored bars table — the bridge does not persist bars.
+
+## Production deployment and the affected period (2026-12-29)
+
+**Recorded by claude/cloud — not human-verified.** The fix above was not in
+production until **2026-12-29 11:46:44 UTC** (20:46:44 JST). Until then
+TIALA's checkout was magi-moomoo `12389a7`, which does not contain
+`52269c8`; Devin also matched the running process's log line numbers
+(Grafana Loki `{service_name="moomoo-bridge"}`, `code_lineno`) to the
+pre-fix file. Jun ran `git pull --ff-only` to `e2a7bfc` and restarted the
+launch agent; the new process logs `Starting moomoo-bridge` at line 1614.
+Checked the same day: `/bars?symbol=XOM&limit=21` (with the bridge bearer
+token) returns 2026-12-28 as the last bar, close 161.40, matching the
+exchange close.
+
+The same update brought three other bridge changes into production for the
+first time: magi-moomoo#99 (`434c796`, REAL cash-only / SIMULATE margin and
+shorts), #104 (`68b2de9`, `/cancel_order`) and #105 (`9ac3b0c`, SIMULATE
+MARKET SELL sent as a marketable LIMIT below the bid).
+
+**Affected period (proposal, Jun's decision).** The pre-fix `/bars` code
+dates from the endpoint's introduction (`9caf3d2`, 2026-05-07). In
+`trades`, the median gap between `market_snapshot.symbol_price` and the
+fill `price` is about 1–2% in 2026-02 to 2026-04 and about 9–13% each
+month from 2026-06 (27.6% in 2026-12); daily values cross into that range
+from about 2026-05-19. Proposal: treat rows from **2026-05-07 00:00 UTC up
+to 2026-12-29 11:46:44 UTC** as written from stale bars and exclude that
+window by timestamp in analyses, with no table or column change. Affected
+data, per the consumer list above:
+
+* `trades.market_snapshot` — `symbol_price` (`getMomooBars(symbol, 2)`,
+  about two months stale) and `spy_price` / `spy_sma_20` (`SPY`, 21 bars);
+* `trades.atr_at_execution`;
+* sVIX and the symbol-VIX prompt section (`src/isabel.js`), and the ISABEL
+  pattern statistics built from those rows;
+* `get_price_history` indicators quoted in `thoughts.reasoning`;
+* `magi-simulator.js` runs;
+* the [L6 trend lane](/system/guards/l6.md) uptrend check (21 daily bars
+  via `getMomooBars`). Devin found no BUY that passed the lane between
+  2026-11-28 and 2026-12-28.
+
+Rows before 2026-05-07 (Alpaca era) and from 2026-12-29 11:46:44 UTC on are
+outside the window. Data read from the broker directly (positions, fills,
+`moomoo_snapshots.last_price`) is not affected.
 
 ## Evidence queries (2026-11-21)
 
