@@ -4,6 +4,23 @@
 それより古いエントリは [log-archive/](log-archive/) の月別ファイルにあります。
 古くなったエントリは `python scripts/okf_log_rotate.py` で移します。
 
+## 2026-12-29 (CHERUBIM: proposed Qwen Code workstation)
+* **Jun (Claude Duet, 2026-12-29 13:18 UTC):** "cherubimにいれるか", then
+  "作って" to the PM's proposal — draft a role for Qwen Code on CHERUBIM.
+  Implemented by claude/cloud; not human verification. Jun earlier said his
+  trust in Qwen is not high ("信頼はそんな高くない", 13:05 UTC).
+* [cherubim-host](system/services/cherubim-host.md): adds a draft
+  "Proposed role: Qwen Code workstation" section — research and second
+  opinions only, findings confirmed by Claude, GPT/Codex or real data, no
+  production credentials, read or Draft PR only, never the independent
+  reviewer. Separate from the QWEN trading unit. Open for Jun: model
+  provider (new egress), which repositories it may read, and whether Draft
+  PRs are allowed. The naming part is unchanged.
+* [COLLABORATION.md](COLLABORATION.md): a proposed Qwen Code (CHERUBIM) row
+  in the ownership table, and one sentence under "Who counts as
+  independent" that it never counts.
+* [services index](system/services/index.md): cherubim-host row updated.
+
 ## 2026-12-29 (COLLABORATION: Gemini PMO)
 * **Jun (Claude Duet, 2026-12-29 07:20 UTC):** "OKF更新はお願い" — record
   the Gemini PMO in this bundle. Implemented by claude/cloud; not human
