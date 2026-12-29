@@ -12,7 +12,7 @@
 * [cherubim-host](system/services/cherubim-host.md): adds a draft
   "Proposed role: Qwen Code workstation" section — research and second
   opinions only, findings confirmed by Claude, GPT/Codex or real data, no
-  production credentials, read or Draft PR only, never the independent
+  production credentials, read-only, never the independent
   reviewer. Separate from the QWEN trading unit. Jun's decisions on the
   PM's recommendation ("推奨は？" then "直す", 13:22 UTC): Qwen through
   DashScope with a key separate from the QWEN unit's; public repositories

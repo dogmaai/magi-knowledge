@@ -73,8 +73,9 @@ Jun asked "推奨は？" (13:22 UTC) and accepted the PM's recommendation with
 
 1. **Model provider:** Qwen through DashScope, with a key dedicated to
    Qwen Code and separate from the [QWEN](../plm-units/qwen.md) unit's key,
-   so the production unit's key is never on CHERUBIM. Record the new key in
-   the [secrets ledger](secrets-inventory.md) when it is created.
+   so the production unit's key is never on CHERUBIM. LLM-provider keys are
+   outside the [secrets ledger](secrets-inventory.md)'s scope, so where
+   this key is stored is not recorded in this public repository.
 2. **Repositories:** public repositories only — `magi-knowledge`,
    `magi-moni`, `magi-moomoo` and `magi-price-tracker`. Sending a private
    repository's content (for example `magi-core`) to DashScope is new
