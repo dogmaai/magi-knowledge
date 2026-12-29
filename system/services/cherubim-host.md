@@ -39,13 +39,15 @@ without a separate reviewed decision.
 
 # Proposed role: Qwen Code workstation
 
-> **Draft — proposal, pending Jun's decision and merge.** Jun tried Qwen
+> **Draft — pending Jun's merge.** Jun tried Qwen
 > on 2026-12-29 and said his trust in it is not high ("信頼はそんな高くない",
 > Claude Duet, 13:05 UTC): its external review that day misread three
 > premises (whether `/kill` had been exercised, the `/bars` fix date, and
 > the Optuna retraining). On "cherubimにいれるか" (13:18 UTC) the PM
 > (Claude) proposed this role, and Jun answered "作って" (13:18 UTC) to
-> drafting it here. Nothing below is installed or verified yet.
+> drafting it here. At 13:22 UTC he chose the PM's recommendation for
+> the three open points ("直す"; see [Decisions](#decisions-2026-12-29)).
+> Nothing below is installed or verified yet.
 
 [Qwen Code](https://github.com/QwenLM/qwen-code) is a terminal coding agent
 (Apache-2.0, forked from Gemini CLI) that can use Qwen and other model
@@ -54,26 +56,31 @@ providers. It is a **development tool**, unrelated to the
 part in trading decisions, and nothing it produces is fed into a unit's
 prompt or training data. The [LILITH boundary](../../index.md) is unchanged.
 
-| Item | Proposed rule |
+| Item | Rule |
 |---|---|
 | Role | Research and second opinions: gather background, list questions, and point out what another agent or a document may have missed. |
 | Weight of findings | Leads, not conclusions. Before anything is acted on, recorded in this bundle or reported to Jun as fact, Claude, GPT/Codex or the real data (BigQuery, broker records, deployed configuration) confirms it. |
 | Reviews | Its findings never grant approval and never satisfy the [independent-review requirement](../../COLLABORATION.md#changes-requiring-independent-review), whatever vendor's model it runs; treat them like the [automated review bots](../../COLLABORATION.md#automated-pr-review-bots). |
-| Credentials on CHERUBIM | None for production: no GCP service-account key or `gcloud` login with project access, no broker (moomoo / OpenD) credentials, no trading-path API keys. |
-| Repository access | Read, or at most a Draft PR. No merge, approve, request-changes, push to another agent's branch, label or close. |
-| Posting identity | Anything it posts on GitHub starts with `From: Qwen Code (CHERUBIM)`, so it is not read as Jun's own words when it uses Jun's account. |
+| Credentials on CHERUBIM | Only the dedicated Qwen Code model key (see Decisions). None for production: no GCP service-account key or `gcloud` login with project access, no broker (moomoo / OpenD) credentials, no trading-path API keys, including the QWEN unit's own key. |
+| Repository access | Read-only, public repositories only (see Decisions). No PR, push, comment, review, label, merge or close. |
+| Posting | None on GitHub. Its findings reach the shared record only through Jun, Claude or GPT/Codex, labelled as coming from Qwen Code (CHERUBIM). |
 | Production | No deploy, GCP, Cloud Scheduler, IAM, Discord `/kill` / `/resume` or other operation. |
 
-**Still open (Jun's decisions):**
+## Decisions (2026-12-29)
 
-1. **Model provider.** Which provider Qwen Code calls (for example Qwen
-   through DashScope, or another). Sending repository content to a
-   provider is new egress, as it was for the
+Jun asked "推奨は？" (13:22 UTC) and accepted the PM's recommendation with
+"直す" (13:22 UTC):
+
+1. **Model provider:** Qwen through DashScope, with a key dedicated to
+   Qwen Code and separate from the [QWEN](../plm-units/qwen.md) unit's key,
+   so the production unit's key is never on CHERUBIM. Record the new key in
+   the [secrets ledger](secrets-inventory.md) when it is created.
+2. **Repositories:** public repositories only — `magi-knowledge`,
+   `magi-moni`, `magi-moomoo` and `magi-price-tracker`. Sending a private
+   repository's content (for example `magi-core`) to DashScope is new
+   egress and needs Jun's separate approval, as it did for the
    [Gemini PMO](../../COLLABORATION.md#gemini-pmo-scheduled-project-check).
-2. **Which repositories it may read.** Proposal: public repositories only
-   (`magi-knowledge`, and the other public MAGI repositories) until Jun
-   approves sending a private repository's content to the chosen provider.
-3. **Whether Draft PRs are allowed**, or read-only only.
+3. **Draft PRs:** not for now; read-only. Revisit after some weeks of use.
 
 # Operational boundary
 

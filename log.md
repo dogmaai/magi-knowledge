@@ -13,9 +13,11 @@
   "Proposed role: Qwen Code workstation" section — research and second
   opinions only, findings confirmed by Claude, GPT/Codex or real data, no
   production credentials, read or Draft PR only, never the independent
-  reviewer. Separate from the QWEN trading unit. Open for Jun: model
-  provider (new egress), which repositories it may read, and whether Draft
-  PRs are allowed. The naming part is unchanged.
+  reviewer. Separate from the QWEN trading unit. Jun's decisions on the
+  PM's recommendation ("推奨は？" then "直す", 13:22 UTC): Qwen through
+  DashScope with a key separate from the QWEN unit's; public repositories
+  only (private ones need separate egress approval); read-only, no Draft
+  PRs for now. The naming part is unchanged.
 * [COLLABORATION.md](COLLABORATION.md): a proposed Qwen Code (CHERUBIM) row
   in the ownership table, and one sentence under "Who counts as
   independent" that it never counts.

@@ -36,7 +36,7 @@ API or a permissive app setting does not itself authorize a deployment.
 | Antigravity | Architecture, local debugging and review, as in the existing workflow. |
 | Claude | Overall project management under Jun's direction (Claude Duet / Claude Code sessions): track open work across the MAGI repositories, check specification against implementation and report drift, implement bounded changes with tests, record approved changes in this bundle, and run the on-request `@claude review` workflow. Claude is not the independent reviewer of its own implementation, and decisions and approvals stay with Jun. |
 | Gemini (PMO) | Scheduled, read-only check of the shared GitHub record by a vendor other than the PM (Claude): stalled PRs and Issues, decisions waiting on Jun, promised follow-ups with no report, and missing independent-review or OKF-sync records. Posts findings only; see [Gemini PMO](#gemini-pmo-scheduled-project-check). |
-| Qwen Code (CHERUBIM) | **Proposed, pending Jun.** Research and second opinions from [CHERUBIM](system/services/cherubim-host.md#proposed-role-qwen-code-workstation): background and questions only, confirmed by Claude, GPT/Codex or real data before use. No production credentials; read or Draft PR only. Never the independent reviewer. |
+| Qwen Code (CHERUBIM) | **Draft, pending Jun's merge.** Research and second opinions from [CHERUBIM](system/services/cherubim-host.md#proposed-role-qwen-code-workstation): background and questions only, confirmed by Claude, GPT/Codex or real data before use. Qwen via DashScope with its own key; no production credentials; read-only, public repositories only; posts nothing on GitHub. Never the independent reviewer. |
 | Jun | Priorities, unresolved policy decisions, final approval and deployments under repository rules. |
 
 Assignments can change with access and task needs. Use one implementation
@@ -291,7 +291,7 @@ a different vendor than the implementer (for example Devin for a GPT/Codex
 implementation, GPT/Codex or Devin for a Claude implementation). A sub-agent
 or second session started by the implementing agent, or another model from
 the implementer's vendor, does not count. Qwen Code on CHERUBIM does not
-count either, whatever model it runs (proposal, pending Jun; see
+count either, whatever model it runs (draft, pending Jun's merge; see
 [cherubim-host](system/services/cherubim-host.md#proposed-role-qwen-code-workstation)). Automated review bots stay
 advisory (see [Automated PR review bots](#automated-pr-review-bots)). The
 review record names the reviewer, the head SHA reviewed and where the review
