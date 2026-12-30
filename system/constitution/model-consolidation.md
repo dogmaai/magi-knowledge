@@ -4,7 +4,7 @@ title: "MODEL CONSOLIDATION"
 description: Evidence-based consolidation of the ensemble's trade-decision core toward 1-2 units. Documentation-level objective; NOT part of the runtime prompt tree.
 lilith_safe: false
 status: draft
-generated: { by: devin/cli, at: 2026-11-16T11:30:00Z }
+generated: { by: claude/cloud, at: 2026-12-30T01:00:00Z }
 stale_after: 2027-03-25T11:15:00Z
 tags: [constitution, consolidation, ensemble, learning, draft]
 version: "0.8"
@@ -305,7 +305,7 @@ owner: Devin.
   separately, so no slot↔name binding is recorded yet.
 * **Runtime plan — superseded 2026-12-08**: Jun decided to stop running
   local LLMs on TIALA and retired [BOREAS](/system/plm-units/boreas.md); the
-  `magi-ollama` tunnel's removal is pending Jun. The TIALA local-LLM runtime below no
+  `magi-ollama` tunnel is kept, by Jun's decision of 2026-12-30, for future local use. The TIALA local-LLM runtime below no
   longer applies, and where the slots run is open again (recorded by
   claude/cloud, not human-verified). Original note (Jun stated direction
   2026-10-09 — a planning note, not an approved determination): both slots were planned to run as

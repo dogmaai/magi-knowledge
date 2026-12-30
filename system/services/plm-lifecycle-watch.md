@@ -4,7 +4,7 @@ title: plm-lifecycle-watch
 description: PLM API update/deprecation watch — model-list presence, served-model drift, docs notice scan.
 lilith_safe: false
 status: draft
-generated: { by: claude/cloud, at: 2026-12-23T09:00:00Z }
+generated: { by: claude/cloud, at: 2026-12-30T01:00:00Z }
 tags: [service, monitoring, plm, deprecation, lifecycle]
 repo: dogmaai/magi-moni
 ---
@@ -74,7 +74,9 @@ with BOREAS's retirement in
   bindings from the workflow and, with `--remove-secrets`, from the deployed
   service (deploy run succeeded 2026-12-23, revision `magi-moni-00091-lb8`).
   The secrets themselves and the `magi-ollama` tunnel still exist; deleting
-  them is Jun's step (order in [tiala-host](tiala-host.md), *Local LLM retirement*).
+  the secrets is Jun's step (order in [tiala-host](tiala-host.md), *Local LLM retirement*).
+  The tunnel and its DNS record are kept by Jun's decision of 2026-12-30
+  (recorded by claude/cloud, not human-verified).
   Whether a later deploy, when the bindings are already absent, still
   succeeds with `--remove-secrets` is not yet observed.
 - The docs watch is heuristic: pages without dated entries can be missed,

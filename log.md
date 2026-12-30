@@ -28,8 +28,9 @@
   This file needs review by someone other than the implementer (or Jun).
 * **Jun (Claude Duet, 2026-12-30 00:50 UTC):** "コストがかかってなければ構成は残そう、
   将来的にはローカルでやる" — keep the `magi-ollama` tunnel and DNS record
-  while they cost nothing (tiala-host step 6 superseded; cloudflare row
-  updated). Tunnel `down`, `magi-bridge` `healthy` per the Cloudflare API;
+  while they cost nothing (tiala-host step 6 and its launchd row,
+  cloudflare, plm-lifecycle-watch, model-consolidation, boreas and
+  aka-memory updated so no text still says the tunnel will be removed). Tunnel `down`, `magi-bridge` `healthy` per the Cloudflare API;
   billing not checked.
 * Still pending Jun: delete
   `OLLAMA_BASE_URL` / `OLLAMA_AUTH_TOKEN`, the archived Ollama plists on

@@ -37,7 +37,8 @@ cloud_run_job: retired — removal of magi-core-boreas + magi-scheduler-boreas f
 > is deployed, the running job and scheduler still execute BOREAS. BOREAS's open positions stay under the account-wide exit
 > management (position-guard, `AUTO_CLOSE`). The GCP job/scheduler/secret
 > deletions, the `magi-ollama` tunnel and DNS removal and the TIALA launchd
-> clean-up are pending Jun's execution. The 2026-11-25 plan to replace
+> clean-up are pending Jun's execution (2026-12-30: Jun decided to keep the
+> tunnel and DNS record; the TIALA Ollama agents were stopped). The 2026-11-25 plan to replace
 > BOREAS's runtime with `llama-server` / Ternary Bonsai 2.5 27B on TIALA
 > ([tiala-host](/system/services/tiala-host.md)) is superseded. Recorded by claude/cloud — **not human-verified**.
 
