@@ -4,7 +4,7 @@ title: TIALA host (Mac mini) — launchd job inventory
 description: The always-on TIALA Mac mini's launchd job inventory after the 2026-10-22 cleanup — active bridge/Ollama/OpenClaw/observability agents, OpenClaw cron jobs, the jobs disabled that day, the netdata log fix, the 2026-11-08 OpenClaw Gateway outage, OpenClaw paired devices, the 2026-11-21 disk cleanup, and open security/maintenance items.
 lilith_safe: false
 status: draft
-generated: { by: claude/cloud, at: 2026-11-21T02:30:00Z }
+generated: { by: devin/cloud, at: 2026-12-30T00:00:12Z }
 stale_after: 2027-01-22T09:30:00Z
 tags: [service, infra, tiala, launchd, ollama, openclaw, netdata, tailscale, disk]
 repo: infra (TIALA Mac mini M4)
@@ -343,10 +343,18 @@ Time Machine) — leave them.
   unmounted the link dangles; HuggingFace-based tools fail, or may replace
   the link with a real directory and re-download onto the root volume.
   Keep the SSD mounted; re-check the link after any SSD/volume change.
-* **OpenD log growth** (2026-11-21): about 5 GiB per 14 days
-  (~10 GiB/month) under `~/.com.moomoo.OpenD/Log`, with no rotation.
-  Whether to add a scheduled prune (for example a LaunchAgent deleting
-  files older than N days, run outside US market hours) is Jun's decision.
+* **OpenD log growth** (corrected 2026-12-30 from TIALA measurement relayed by
+  Jun; previously misstated as ~5 GiB per 14 days / ~10 GiB/month by confusing
+  the ~5 GiB cumulative pre-14-day deletion on 2026-11-21 with the 14-day
+  remainder): under `~/.com.moomoo.OpenD/Log`, with no automatic deletion. On
+  2026-11-21 the remaining 14-day window was 623 MiB (~44.5 MiB/day); by
+  2026-12-30 (39 days later) the directory totaled 1.25 GiB (`1.3G`, +~660 MiB
+  net, ~17 MiB/day / ~0.5 GiB/month average). Individual `FutuOpenD_*.ftlog`
+  files roll at 7.0 MB roughly every 3–4 h (~40–50 MB/day or ~1.2–1.5 GB/month
+  on continuous trading days), alongside occasional `FTGatewayGui_*.log` (up to
+  14–19 MB per launch) and `py_*.log` files. Whether to add a scheduled prune
+  (for example a LaunchAgent deleting files older than N days, run outside US
+  market hours) remains Jun's decision.
 * **netdata stopped** (2026-11-21): `brew services list` shows
   `netdata` as `other` and no netdata process is running; every file in
   its log dir was last written 2026-10-22, so the -6 exit seen on
