@@ -4,7 +4,7 @@ title: BOREAS
 description: RETIRED 2026-12-08 — local Mistral-family Ollama unit (last model ministral-3:8b-ctx32k) on TIALA.
 lilith_safe: false
 status: draft
-generated: { by: claude/cloud, at: 2026-12-08T13:30:00Z }
+generated: { by: claude/cloud, at: 2026-12-30T00:40:00Z }
 verified: [{ by: human:jun, at: 2026-10-02T00:00:00Z }, { by: human:jun, at: 2026-10-27T05:15:00Z }, { by: human:jun, at: 2026-10-31T07:25:42Z }]
 stale_after: 2027-04-30T07:25:42Z
 tags: [plm, retired, ollama, self-hosted, mistral, ministral]
@@ -36,8 +36,9 @@ cloud_run_job: retired — removal of magi-core-boreas + magi-scheduler-boreas f
 > `ollama_NORMAL` and drops the surge detector's second-opinion job; until it
 > is deployed, the running job and scheduler still execute BOREAS. BOREAS's open positions stay under the account-wide exit
 > management (position-guard, `AUTO_CLOSE`). The GCP job/scheduler/secret
-> deletions, the `magi-ollama` tunnel and DNS removal and the TIALA launchd
-> clean-up are pending Jun's execution. The 2026-11-25 plan to replace
+> deletions are pending Jun's execution. 2026-12-30 update: the TIALA Ollama
+> agents were stopped, and Jun decided to keep the `magi-ollama` tunnel and
+> DNS record instead of removing them. The 2026-11-25 plan to replace
 > BOREAS's runtime with `llama-server` / Ternary Bonsai 2.5 27B on TIALA
 > ([tiala-host](/system/services/tiala-host.md)) is superseded. Recorded by claude/cloud — **not human-verified**.
 
@@ -63,6 +64,10 @@ TIALA's external SSD at `/Volumes/Extention_SSD/ollama-models/` (the
 `~/.ollama/models` symlink target), shared with `qwen2.5:7b` (ADAM). The
 plain `ministral-3:8b` tag stays installed as the Modelfile base of
 `ministral-3:8b-ctx32k`; the two tags share the same weight blob.
+On 2026-12-30 the SSD, with these weights, was moved to
+[CHERUBIM](/system/services/cherubim-host.md) and Ollama was stopped on
+TIALA ([tiala-host](/system/services/tiala-host.md); recorded by
+claude/cloud, not human-verified). The weights were not deleted.
 
 Like [ADAM](adam.md), BOREAS uses the `ollama` provider path with an explicit
 `UNIT_NAME=BOREAS` override, so the session prompt resolves to the shared

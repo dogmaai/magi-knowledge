@@ -1,10 +1,10 @@
 ---
 type: Service
 title: TIALA host (Mac mini) — launchd job inventory
-description: The always-on TIALA Mac mini's launchd job inventory after the 2026-10-22 cleanup — active bridge/Ollama/OpenClaw/observability agents, OpenClaw cron jobs, the jobs disabled that day, the netdata log fix, the 2026-11-08 OpenClaw Gateway outage, OpenClaw paired devices, the 2026-11-21 disk cleanup, and open security/maintenance items.
+description: The always-on TIALA Mac mini's launchd job inventory after the 2026-10-22 cleanup — active bridge/OpenClaw/observability agents, the Ollama agents stopped on 2026-12-30 when the external SSD moved to CHERUBIM, OpenClaw cron jobs, the jobs disabled that day, the netdata log fix, the 2026-11-08 OpenClaw Gateway outage, OpenClaw paired devices, the 2026-11-21 disk cleanup, and open security/maintenance items.
 lilith_safe: false
 status: draft
-generated: { by: devin/cloud, at: 2026-12-30T00:00:12Z }
+generated: { by: claude/cloud, at: 2026-12-30T00:40:00Z }
 stale_after: 2027-01-22T09:30:00Z
 tags: [service, infra, tiala, launchd, ollama, openclaw, netdata, tailscale, disk]
 repo: infra (TIALA Mac mini M4)
@@ -38,6 +38,14 @@ key stored on TIALA; project roles `bigquery.dataViewer`,
 `jun@dogma.jp`. See [secrets-inventory](secrets-inventory.md) for the
 ledger entries.
 
+**Role from 2026-12-29 (Jun's direction; recorded by claude/cloud, not
+human-verified).** Jun, in Claude Duet on 2026-12-29 23:11 UTC: development
+happens on [CHERUBIM](cherubim-host.md), not on TIALA, and TIALA should run
+as little as possible ("TIALAはできる限り起動させたくない"); OpenD work stays
+on TIALA ("OpenDのことはTIALA"). Do not add new work or resident agents to
+TIALA. On 2026-12-30 Ollama was stopped on TIALA and the external SSD was
+moved to CHERUBIM — see *SSD move and Ollama shutdown (2026-12-30)* below.
+
 # Active launchd jobs
 
 State after the 2026-10-22 cleanup (all user LaunchAgents under
@@ -47,12 +55,12 @@ program paths are host-local and intentionally not recorded here.
 | Label | Schedule | Role | OKF doc |
 |---|---|---|---|
 | `com.magi.bridge` | RunAtLoad + KeepAlive watchdog | Watchdog for the moomoo bridge + `magi-bridge` cloudflared tunnel (`bridge.khaos.company`); sources an injected `MOOMOO_BRIDGE_AUTH_TOKEN` env file | [magi-moomoo](magi-moomoo.md), [cloudflare](cloudflare.md) §3 |
-| `com.magi.ollama.cloudflared` | RunAtLoad | Named Tunnel `magi-ollama` → `ollama.khaos.company` — **to be removed** (BOREAS retired 2026-12-08; see *Local LLM retirement* below) | [cloudflare](cloudflare.md) §3 |
+| `com.magi.ollama.cloudflared` | RunAtLoad | **Stopped 2026-12-30** (Jun, on the host): booted out and the plist moved to the launchd disabled dir (host-local), not deleted. Named Tunnel `magi-ollama` → `ollama.khaos.company` — was to be removed (BOREAS retired 2026-12-08); on 2026-12-30 Jun decided to **keep** the tunnel and DNS record while they cost nothing, for future local use (see *Local LLM retirement* below) | [cloudflare](cloudflare.md) §3 |
 | `com.magi.openclaw.cloudflared` | RunAtLoad | Named Tunnel `magi-openclaw` → `openclaw.khaos.company`. **Retired 2026-11-16** (Jun): LaunchAgent booted out and moved to `LaunchAgents.disabled`; DNS record and tunnel deleted in Cloudflare; the tunnel token secret disabled. Restoring requires a new tunnel | [cloudflare](cloudflare.md) §3 |
-| `com.magi.ollama-auth-proxy` | RunAtLoad | **To be removed** (BOREAS retired 2026-12-08; see *Local LLM retirement* below). Bearer-auth enforcement (`OLLAMA_AUTH_TOKEN` injected env file) in front of raw Ollama | [cloudflare](cloudflare.md), [secrets-inventory](secrets-inventory.md) |
-| `local.ollama-proxy` | RunAtLoad | The local Host-rewrite proxy in front of Ollama — **no auth**; never in the tunnel path | [cloudflare](cloudflare.md) |
-| `local.ollama-env` | at login | `launchctl setenv` for Ollama host env (`OLLAMA_CONTEXT_LENGTH`, `OLLAMA_KEEP_ALIVE=3h` since 2026-11-21) — host tuning | — |
-| `local.ollama-warmup` | Mon–Fri 23:25 JST (14:25 UTC) | **To be removed** (BOREAS retired 2026-12-08). Loopback warm-up ping to `ministral-3:8b-ctx32k` before the post-open (9:30 ET) surge-detector secondary launch, so the day's first call is warm — keep-alive can't span the overnight gap — added 2026-11-21 (devin/cli, Jun-approved; magi-core#724). Under US DST it fires 22:25 JST (see *Open items*) | [boreas](../plm-units/boreas.md) |
+| `com.magi.ollama-auth-proxy` | RunAtLoad | **Stopped 2026-12-30** (Jun, on the host): booted out and the plist moved to the launchd disabled dir (host-local), not deleted. Was **to be removed** (BOREAS retired 2026-12-08; see *Local LLM retirement* below). Bearer-auth enforcement (`OLLAMA_AUTH_TOKEN` injected env file) in front of raw Ollama | [cloudflare](cloudflare.md), [secrets-inventory](secrets-inventory.md) |
+| `local.ollama-proxy` | RunAtLoad | **Stopped 2026-12-30** (Jun, on the host): booted out and the plist moved to the launchd disabled dir (host-local), not deleted. The local Host-rewrite proxy in front of Ollama — **no auth**; never in the tunnel path | [cloudflare](cloudflare.md) |
+| `local.ollama-env` | at login | **Stopped 2026-12-30** (Jun, on the host): booted out and the plist moved to the launchd disabled dir (host-local), not deleted. `launchctl setenv` for Ollama host env (`OLLAMA_CONTEXT_LENGTH`, `OLLAMA_KEEP_ALIVE=3h` since 2026-11-21) — host tuning | — |
+| `local.ollama-warmup` | Mon–Fri 23:25 JST (14:25 UTC) | **Stopped 2026-12-30** (Jun, on the host): booted out and the plist moved to the launchd disabled dir (host-local), not deleted. Was **to be removed** (BOREAS retired 2026-12-08). Loopback warm-up ping to `ministral-3:8b-ctx32k` before the post-open (9:30 ET) surge-detector secondary launch, so the day's first call is warm — keep-alive can't span the overnight gap — added 2026-11-21 (devin/cli, Jun-approved; magi-core#724). Under US DST it fires 22:25 JST (see *Open items*) | [boreas](../plm-units/boreas.md) |
 | `local.tailscale-funnel` | — | **Disabled 2026-10-23** (unauthenticated publication remediated — see [cloudflare](cloudflare.md); details in magi-core#659) | [cloudflare](cloudflare.md), [aka-memory](aka-memory.md) |
 | `ai.openclaw.gateway` | RunAtLoad | OpenClaw Gateway (listener port/bind omitted under the public-repo writing rules; host-private details belong in magi-core#662), config `openclaw.json` in the OpenClaw state dir. **As of 2026-11-09** (observed on host): the OpenClaw CLI reports **v2026.11.1** (`4ffdd20`; `openclaw --version` returned v2026.6.1 `2e08f0f` on 2026-11-08 ~17:25 JST during the incident diagnosis) and the service command is Homebrew **`node`** (unversioned formula; the CLI resolved it to 26.12.1) with `--max-old-space-size=8192` — the explicit `node@22` path is gone (node@22 22.23.4 is still installed but unused by the Gateway). The version of the running Gateway process itself was not queried separately. History: `node@22` 22.23.4 from 2026-10-27 (was 22.22.0). `gateway.mode` must stay `local` — see *Incident 2026-11-08* below. Models (Jun 2026-10-27; not re-verified on 2026-11-09): primary `google/gemini-3.8-flash`, fallback `google/gemini-3.5-flash-lite` — replaced primary `sakana/fugu` (Sakana retired) and fallback `google/gemini-2.5-flash` (2.5 series being shut down); the `sakana` provider block is removed from `openclaw.json` and the agent `models.json` | [aka-memory](aka-memory.md), [cloudflare](cloudflare.md) |
 | `com.openclaw.gcs-memory-sync` | daily 21:00 JST | AKA memory backup → `gs://screen-share-459802-memory`; last run 2026-10-21 21:00:11 JST ok (86 objects) | [aka-memory](aka-memory.md) |
@@ -71,6 +79,10 @@ Jun-approved in magi-core#724) via the `local.ollama-env` LaunchAgent so
 BOREAS's model stays resident through trading hours
 (see *Open items*). Access stays via the authenticated
 `magi-ollama` Named Tunnel (see [aka-memory](aka-memory.md)).
+**Since 2026-12-30 Ollama does not run on TIALA** (the Ollama app and all
+five Ollama agents above are stopped) and the external SSD that held the
+weights is attached to [CHERUBIM](cherubim-host.md); see
+*SSD move and Ollama shutdown (2026-12-30)*.
 
 # OpenClaw cron jobs
 
@@ -82,7 +94,7 @@ Not launchd — `openclaw cron list` (all status ok on 2026-10-22, matching
 |---|---|---|
 | `save-daily-chat-log` | 21:45 | Writes `memory/chat_logs/YYYY-MM-DD_chat.md` |
 | `daily-memory-update` | 22:00 | Appends durable facts to `memory/YYYY-MM-DD.md` |
-| `546ad7e7` | 23:00 (`0 14 * * *` UTC) | Runs `sync-memory-backup.sh` — the SSD leg **succeeds** under this context (TCC-granted), unlike the 22:30 launchd run. 2026-11-13: the grant is tied to the Gateway's node binary path, so the 2026-11-09 switch to Homebrew `node` 26.12.1 needed a new removable-volume grant (Jun approved it 10:01 JST); a `brew upgrade node` would require it again |
+| `546ad7e7` | 23:00 (`0 14 * * *` UTC) | Runs `sync-memory-backup.sh` — before the 2026-12-30 SSD move, the SSD leg **succeeded** under this context (TCC-granted), unlike the 22:30 launchd run. 2026-11-13: the grant is tied to the Gateway's node binary path, so the 2026-11-09 switch to Homebrew `node` 26.12.1 needed a new removable-volume grant (Jun approved it 10:01 JST); a `brew upgrade node` would require it again |
 
 # Disabled 2026-10-22
 
@@ -319,7 +331,8 @@ Time Machine) — leave them.
   magi-core#724) so BOREAS's model stays resident through
   trading hours (was 5 min; cold loads caused the 502s noted in
   *Status 2026-11-13*).
-* **`local.ollama-warmup` DST adjustment — due 2027-03-14**: when US
+* **`local.ollama-warmup` DST adjustment — no longer needed** (the agent
+  was stopped on 2026-12-30; kept for history): when US
   daylight saving starts (market open becomes 13:30 UTC = 22:30 JST),
   move the weekday fire time from 23:25 JST to **22:25 JST**
   (13:25 UTC). Symmetric revert applies at DST end (2027-11-07).
@@ -343,6 +356,10 @@ Time Machine) — leave them.
   unmounted the link dangles; HuggingFace-based tools fail, or may replace
   the link with a real directory and re-download onto the root volume.
   Keep the SSD mounted; re-check the link after any SSD/volume change.
+  **2026-12-30: the SSD was moved to CHERUBIM**, so on TIALA this link is
+  expected to dangle now (not re-checked on the host). Whether to remove
+  the link on TIALA, and whether anything on TIALA still needs the
+  HuggingFace cache, is Jun's decision.
 * **OpenD log growth** (corrected 2026-12-30 from TIALA measurement relayed by
   Jun; previously misstated as ~5 GiB per 14 days / ~10 GiB/month by confusing
   the ~5 GiB cumulative pre-14-day deletion on 2026-11-21 with the 14-day
@@ -375,7 +392,10 @@ Time Machine) — leave them.
   fail-closed (see dogmaai/magi-core ollama-base-url fail-closed PR).
 * **22:30 JST `com.openclaw.memory-sync` TCC failure** (*2026-11-16: the
   23:00 OpenClaw cron `546ad7e7` performs the same backup successfully and
-  reports to Jun's Discord DM; retiring this launchd job is pending Jun*): SSD leg fails
+  reports to Jun's Discord DM; retiring this launchd job is pending Jun.
+  That success is from before the 2026-12-30 SSD move; since then neither
+  run can reach the SSD, and whether the Drive leg still runs is
+  unconfirmed — see [aka-memory](aka-memory.md)*): SSD leg fails
   `Operation not permitted` under launchd while the same script succeeds
   under OpenClaw cron at 23:00. Fix needs a GUI Full Disk Access grant —
   Jun-only.
@@ -399,6 +419,35 @@ Time Machine) — leave them.
   dummy strings; the file stays in the disabled archive). The live
   tokens themselves were not rotated — Jun to decide whether rotation
   is still warranted. Private record: magi-core#659.
+
+# SSD move and Ollama shutdown (2026-12-30, draft)
+
+Recorded by claude/cloud from the terminal output Jun relayed in Claude Duet
+on 2026-12-30 — **not human-verified**. Jun's request: "cherubimに移したい
+SSDごと" (2026-12-29 23:46 UTC).
+
+* **External SSD moved to [CHERUBIM](cherubim-host.md).** The SSD
+  (238 GB, about 45 GB used) held the Ollama model store (about 16 GB:
+  `ministral-3:8b-ctx32k`, `ministral-3:8b`, `dolphin3:8b`), the
+  HuggingFace cache (about 28 GB), the `lilith` and `clawd-memory`
+  directories and other files. TIALA's Ollama model directory had pointed
+  at the SSD since 2026-05-04. No files were deleted from the SSD.
+* **Copy kept on TIALA**: before the move the SSD's `clawd-memory`
+  directory was copied to a backup folder in the TIALA user's home
+  (exact path host-local).
+* **Ollama stopped on TIALA**: `local.ollama-warmup`, `local.ollama-env`,
+  `local.ollama-proxy`, `com.magi.ollama.cloudflared` and
+  `com.magi.ollama-auth-proxy` were booted out and their plists moved to
+  the launchd disabled dir (not deleted, so they can be restored), and the
+  Ollama app was quit. Whether Ollama starts again at login depends on the
+  macOS login items, which were not changed.
+* **Still running on TIALA**: OpenD, the moomoo bridge and its `magi-bridge`
+  tunnel (`com.magi.bridge`) — not part of this change.
+* **Effects to expect (not observed)**: anything on TIALA that reads the
+  SSD fails or finds a dangling link — the HuggingFace cache link (see
+  *Open items*) and the SSD leg of the AKA memory backup
+  ([aka-memory](aka-memory.md)). The retired BOREAS job, if it were run,
+  could no longer reach Ollama.
 
 # Local inference replacement preparation — PrismML `llama-server` / Ternary Bonsai 2.5 27B (2026-11-25, draft)
 
@@ -465,7 +514,7 @@ Recorded by claude/cloud — **not human-verified**. Jun decided on 2026-12-08
 to stop running local LLMs on TIALA and retired [BOREAS](/system/plm-units/boreas.md),
 the last PLM consumer of TIALA's Ollama. The magi-core change removes the
 `magi-core-boreas` job and scheduler from `deploy.yml` and deprecates the
-`ollama` provider. Host and edge clean-up, all pending Jun:
+`ollama` provider. Host and edge clean-up, all pending Jun as of 2026-12-08 (progress in *Status 2026-12-30* below):
 
 1. GCP: pause `magi-scheduler-boreas` (stops BOREAS immediately).
 2. Merge and deploy the magi-core change (magi-core#751). This removes the
@@ -488,11 +537,24 @@ the last PLM consumer of TIALA's Ollama. The magi-core change removes the
    document).
 6. Cloudflare: delete the `magi-ollama` Named Tunnel and the
    `ollama.khaos.company` DNS record ([cloudflare](cloudflare.md) §3).
+   **Superseded 2026-12-30**: Jun decided to keep both while they cost
+   nothing (see *Status 2026-12-30* below).
 7. TIALA launchd: boot out and remove `com.magi.ollama.cloudflared`,
    `com.magi.ollama-auth-proxy` and `local.ollama-warmup`. Whether to stop
    Ollama itself, `local.ollama-proxy` and `local.ollama-env`, and to delete
    the `ministral-3:8b*` weights from the external SSD, waits until no local
    client is confirmed on the host.
+
+**Status 2026-12-30** (recorded by claude/cloud, not human-verified):
+step 1 — Devin reported pausing `magi-scheduler-boreas` on 2026-12-24 (its current state was not re-checked here); step 4 —
+done 2026-12-23; step 7 — the three agents were booted out on 2026-12-30,
+together with Ollama itself, `local.ollama-proxy` and `local.ollama-env`
+(plists moved to the disabled dir, **not removed**); the `ministral-3:8b*`
+weights were not deleted — they moved to [CHERUBIM](cherubim-host.md) with
+the SSD. Steps 2 and 3 were not re-checked here. Step 6 — not done, by decision: Jun decided on 2026-12-30 (Claude Duet, 00:50 UTC) to **keep** the tunnel and its DNS record as long as they cost nothing, because Jun plans to run LLMs locally again in the future ("コストがかかってなければ構成は残そう、将来的にはローカルでやる"). The Cloudflare API showed `magi-ollama` as `down` and `magi-bridge` as `healthy` that day; billing was not checked (no permission), though Named Tunnels themselves are free.
+Still pending Jun: step 5
+(delete `OLLAMA_BASE_URL` / `OLLAMA_AUTH_TOKEN`) and whether to delete the archived
+plists.
 
 The moomoo bridge, OpenD and the `magi-bridge` tunnel are **not** part of
 this retirement. Removing `magi-bridge` is a separate, staged decision

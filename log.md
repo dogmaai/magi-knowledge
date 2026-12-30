@@ -4,6 +4,43 @@
 それより古いエントリは [log-archive/](log-archive/) の月別ファイルにあります。
 古くなったエントリは `python scripts/okf_log_rotate.py` で移します。
 
+## 2026-12-30 (TIALA → CHERUBIM: external SSD moved, Ollama stopped on TIALA)
+* **Jun (Claude Duet, 2026-12-30 00:20 UTC):** "OKF案を担当に割り振って" —
+  draft the OKF changes for the SSD move Jun asked for on 2026-12-29 23:46
+  UTC ("cherubimに移したい SSDごと"). Drafted by claude/cloud from the
+  terminal output Jun relayed; not human verification.
+* [tiala-host](system/services/tiala-host.md): Jun's 2026-12-29 direction
+  (development on CHERUBIM, as little as possible on TIALA, OpenD stays on
+  TIALA); the five Ollama agents marked stopped 2026-12-30 (plists moved to
+  the disabled dir, not deleted); new section *SSD move and Ollama shutdown
+  (2026-12-30)*; HuggingFace link and warm-up DST items updated; status of
+  the *Local LLM retirement* steps.
+* [cherubim-host](system/services/cherubim-host.md): development role, and
+  the external SSD with a loopback-only Ollama (no MAGI runtime role).
+* [aka-memory](system/services/aka-memory.md): the SSD backup leg can no
+  longer reach the SSD from TIALA (expected, not observed); what to do with
+  it is Jun's decision. Host paragraph notes Ollama stopped.
+* [cloudflare](system/services/cloudflare.md), [boreas](system/plm-units/boreas.md),
+  [services index](system/services/index.md): origin/connector stopped,
+  weights moved, index rows updated.
+* [secrets-inventory](system/services/secrets-inventory.md): the
+  `OLLAMA_AUTH_TOKEN` TIALA copy is no longer read by a running proxy.
+  This file needs review by someone other than the implementer (or Jun).
+* **Jun (Claude Duet, 2026-12-30 00:50 UTC):** "コストがかかってなければ構成は残そう、
+  将来的にはローカルでやる" — keep the `magi-ollama` tunnel and DNS record
+  while they cost nothing (tiala-host step 6 and its launchd row,
+  cloudflare, plm-lifecycle-watch, model-consolidation, boreas,
+  aka-memory and a magi-moni pointer updated so no text still says the tunnel will be removed). Tunnel `down`, `magi-bridge` `healthy` per the Cloudflare API;
+  billing not checked.
+* GPT/Codex independent review of `cc2fca5` (2026-12-30): the AKA Drive
+  leg after the move is marked unconfirmed (the 23:00 success is from
+  before the move), and step 1 cites Devin's 2026-12-24 report instead of
+  claiming it is still paused. No findings on secrets-inventory.
+* Still pending Jun: delete
+  `OLLAMA_BASE_URL` / `OLLAMA_AUTH_TOKEN`, the archived Ollama plists on
+  TIALA, the HuggingFace link on TIALA, and the AKA SSD backup leg.
+  `status` stays `draft`; no `verified` entries added. Base `eca5ac1`.
+
 ## 2026-12-30 (tiala-host: correct OpenD log growth rate from host measurement)
 * **Jun (Devin Web, 2026-12-30 00:00 UTC):** "OKF FIX" — correct the
   overstated OpenD log growth rate in `tiala-host.md` using the 2026-12-30
