@@ -360,10 +360,18 @@ Time Machine) — leave them.
   expected to dangle now (not re-checked on the host). Whether to remove
   the link on TIALA, and whether anything on TIALA still needs the
   HuggingFace cache, is Jun's decision.
-* **OpenD log growth** (2026-11-21): about 5 GiB per 14 days
-  (~10 GiB/month) under `~/.com.moomoo.OpenD/Log`, with no rotation.
-  Whether to add a scheduled prune (for example a LaunchAgent deleting
-  files older than N days, run outside US market hours) is Jun's decision.
+* **OpenD log growth** (corrected 2026-12-30 from TIALA measurement relayed by
+  Jun; previously misstated as ~5 GiB per 14 days / ~10 GiB/month by confusing
+  the ~5 GiB cumulative pre-14-day deletion on 2026-11-21 with the 14-day
+  remainder): under `~/.com.moomoo.OpenD/Log`, with no automatic deletion. On
+  2026-11-21 the remaining 14-day window was 623 MiB (~44.5 MiB/day); by
+  2026-12-30 (39 days later) the directory totaled 1.25 GiB (`1.3G`, +~660 MiB
+  net, ~17 MiB/day / ~0.5 GiB/month average). Individual `FutuOpenD_*.ftlog`
+  files roll at 7.0 MB roughly every 3–4 h (~40–50 MB/day or ~1.2–1.5 GB/month
+  on continuous trading days), alongside occasional `FTGatewayGui_*.log` (up to
+  14–19 MB per launch) and `py_*.log` files. Whether to add a scheduled prune
+  (for example a LaunchAgent deleting files older than N days, run outside US
+  market hours) remains Jun's decision.
 * **netdata stopped** (2026-11-21): `brew services list` shows
   `netdata` as `other` and no netdata process is running; every file in
   its log dir was last written 2026-10-22, so the -6 exit seen on

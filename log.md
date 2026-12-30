@@ -41,6 +41,19 @@
   TIALA, the HuggingFace link on TIALA, and the AKA SSD backup leg.
   `status` stays `draft`; no `verified` entries added. Base `eca5ac1`.
 
+## 2026-12-30 (tiala-host: correct OpenD log growth rate from host measurement)
+* **Jun (Devin Web, 2026-12-30 00:00 UTC):** "OKF FIX" — correct the
+  overstated OpenD log growth rate in `tiala-host.md` using the 2026-12-30
+  TIALA directory measurement (`du -sh` / `ls -lhS`). Drafted by devin/cloud;
+  not human verification.
+* [tiala-host](system/services/tiala-host.md): *Open items — OpenD log growth*
+  corrected from "~5 GiB per 14 days (~10 GiB/month)" (which had conflated the
+  2026-11-21 ~5 GiB cumulative pre-14-day deletion with the 14-day remainder of
+  623 MiB) to the observed rate: 623 MiB (2026-11-21) → 1.25 GiB / `1.3G`
+  (2026-12-30, +~660 MiB over 39 days, ~17 MiB/day / ~0.5 GiB/month average;
+  ~40–50 MB/day on continuous days from 7.0 MB `FutuOpenD_*.ftlog` rolls every
+  3–4 h). `status` stays `draft`; no `verified` entries added. Base `eca5ac1`.
+
 ## 2026-12-29 (magi-moomoo: /bars fix reached production; affected period)
 * **Jun (Claude Duet, 2026-12-29 11:52 UTC):** "作って" — draft an OKF
   addition recording that magi-moomoo#102 was not deployed until today and
