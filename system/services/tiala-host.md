@@ -526,6 +526,8 @@ the last PLM consumer of TIALA's Ollama. The magi-core change removes the
    document).
 6. Cloudflare: delete the `magi-ollama` Named Tunnel and the
    `ollama.khaos.company` DNS record ([cloudflare](cloudflare.md) §3).
+   **Superseded 2026-12-30**: Jun decided to keep both while they cost
+   nothing (see *Status 2026-12-30* below).
 7. TIALA launchd: boot out and remove `com.magi.ollama.cloudflared`,
    `com.magi.ollama-auth-proxy` and `local.ollama-warmup`. Whether to stop
    Ollama itself, `local.ollama-proxy` and `local.ollama-env`, and to delete
@@ -538,9 +540,9 @@ done 2026-12-23; step 7 — the three agents were booted out on 2026-12-30,
 together with Ollama itself, `local.ollama-proxy` and `local.ollama-env`
 (plists moved to the disabled dir, **not removed**); the `ministral-3:8b*`
 weights were not deleted — they moved to [CHERUBIM](cherubim-host.md) with
-the SSD. Steps 2 and 3 were not re-checked here. Still pending Jun: step 5
-(delete `OLLAMA_BASE_URL` / `OLLAMA_AUTH_TOKEN`), step 6 (delete the
-`magi-ollama` tunnel and DNS record), and whether to delete the archived
+the SSD. Steps 2 and 3 were not re-checked here. Step 6 — not done, by decision: Jun decided on 2026-12-30 (Claude Duet, 00:50 UTC) to **keep** the tunnel and its DNS record as long as they cost nothing, because Jun plans to run LLMs locally again in the future ("コストがかかってなければ構成は残そう、将来的にはローカルでやる"). The Cloudflare API showed `magi-ollama` as `down` and `magi-bridge` as `healthy` that day; billing was not checked (no permission), though Named Tunnels themselves are free.
+Still pending Jun: step 5
+(delete `OLLAMA_BASE_URL` / `OLLAMA_AUTH_TOKEN`) and whether to delete the archived
 plists.
 
 The moomoo bridge, OpenD and the `magi-bridge` tunnel are **not** part of

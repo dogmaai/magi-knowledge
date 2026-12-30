@@ -26,7 +26,12 @@
 * [secrets-inventory](system/services/secrets-inventory.md): the
   `OLLAMA_AUTH_TOKEN` TIALA copy is no longer read by a running proxy.
   This file needs review by someone other than the implementer (or Jun).
-* Still pending Jun: delete the `magi-ollama` tunnel and DNS record, delete
+* **Jun (Claude Duet, 2026-12-30 00:50 UTC):** "コストがかかってなければ構成は残そう、
+  将来的にはローカルでやる" — keep the `magi-ollama` tunnel and DNS record
+  while they cost nothing (tiala-host step 6 superseded; cloudflare row
+  updated). Tunnel `down`, `magi-bridge` `healthy` per the Cloudflare API;
+  billing not checked.
+* Still pending Jun: delete
   `OLLAMA_BASE_URL` / `OLLAMA_AUTH_TOKEN`, the archived Ollama plists on
   TIALA, the HuggingFace link on TIALA, and the AKA SSD backup leg.
   `status` stays `draft`; no `verified` entries added. Base `eca5ac1`.
