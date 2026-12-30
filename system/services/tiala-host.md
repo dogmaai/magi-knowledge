@@ -94,7 +94,7 @@ Not launchd — `openclaw cron list` (all status ok on 2026-10-22, matching
 |---|---|---|
 | `save-daily-chat-log` | 21:45 | Writes `memory/chat_logs/YYYY-MM-DD_chat.md` |
 | `daily-memory-update` | 22:00 | Appends durable facts to `memory/YYYY-MM-DD.md` |
-| `546ad7e7` | 23:00 (`0 14 * * *` UTC) | Runs `sync-memory-backup.sh` — the SSD leg **succeeds** under this context (TCC-granted), unlike the 22:30 launchd run. 2026-11-13: the grant is tied to the Gateway's node binary path, so the 2026-11-09 switch to Homebrew `node` 26.12.1 needed a new removable-volume grant (Jun approved it 10:01 JST); a `brew upgrade node` would require it again |
+| `546ad7e7` | 23:00 (`0 14 * * *` UTC) | Runs `sync-memory-backup.sh` — before the 2026-12-30 SSD move, the SSD leg **succeeded** under this context (TCC-granted), unlike the 22:30 launchd run. 2026-11-13: the grant is tied to the Gateway's node binary path, so the 2026-11-09 switch to Homebrew `node` 26.12.1 needed a new removable-volume grant (Jun approved it 10:01 JST); a `brew upgrade node` would require it again |
 
 # Disabled 2026-10-22
 
@@ -384,7 +384,10 @@ Time Machine) — leave them.
   fail-closed (see dogmaai/magi-core ollama-base-url fail-closed PR).
 * **22:30 JST `com.openclaw.memory-sync` TCC failure** (*2026-11-16: the
   23:00 OpenClaw cron `546ad7e7` performs the same backup successfully and
-  reports to Jun's Discord DM; retiring this launchd job is pending Jun*): SSD leg fails
+  reports to Jun's Discord DM; retiring this launchd job is pending Jun.
+  That success is from before the 2026-12-30 SSD move; since then neither
+  run can reach the SSD, and whether the Drive leg still runs is
+  unconfirmed — see [aka-memory](aka-memory.md)*): SSD leg fails
   `Operation not permitted` under launchd while the same script succeeds
   under OpenClaw cron at 23:00. Fix needs a GUI Full Disk Access grant —
   Jun-only.
@@ -503,7 +506,7 @@ Recorded by claude/cloud — **not human-verified**. Jun decided on 2026-12-08
 to stop running local LLMs on TIALA and retired [BOREAS](/system/plm-units/boreas.md),
 the last PLM consumer of TIALA's Ollama. The magi-core change removes the
 `magi-core-boreas` job and scheduler from `deploy.yml` and deprecates the
-`ollama` provider. Host and edge clean-up, all pending Jun:
+`ollama` provider. Host and edge clean-up, all pending Jun as of 2026-12-08 (progress in *Status 2026-12-30* below):
 
 1. GCP: pause `magi-scheduler-boreas` (stops BOREAS immediately).
 2. Merge and deploy the magi-core change (magi-core#751). This removes the
@@ -535,7 +538,7 @@ the last PLM consumer of TIALA's Ollama. The magi-core change removes the
    client is confirmed on the host.
 
 **Status 2026-12-30** (recorded by claude/cloud, not human-verified):
-step 1 — `magi-scheduler-boreas` has been paused since 2026-12-24; step 4 —
+step 1 — Devin reported pausing `magi-scheduler-boreas` on 2026-12-24 (relayed to Jun that day; its current state was not re-checked here); step 4 —
 done 2026-12-23; step 7 — the three agents were booted out on 2026-12-30,
 together with Ollama itself, `local.ollama-proxy` and `local.ollama-env`
 (plists moved to the disabled dir, **not removed**); the `ministral-3:8b*`

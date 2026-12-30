@@ -135,11 +135,15 @@ match). The fix needs a GUI Full Disk Access grant — Jun's to make.
 human-verified)**: the external SSD now sits on
 [CHERUBIM](cherubim-host.md), so TIALA has no SSD mounted. By the guard
 above, the SSD leg of both the 22:30 launchd run and the 23:00 cron run
-should now stop with the "not mounted" exit (expected, not observed). The
+should now stop with the "not mounted" exit (expected, not observed).
+Both runs call the same script that also updates Drive, so whether the
+Drive copy is still updated after the move is **unconfirmed**. Retiring the
+22:30 launchd job alone would leave the 23:00 cron call in place. The
 SSD's `clawd-memory/` copy went with the SSD; a copy was also kept in a
 backup folder in the TIALA user's home (path host-local). The GCS leg
 (21:00) does not use the SSD. Whether to drop the SSD leg, point it
-somewhere else, or retire `com.openclaw.memory-sync` is Jun's decision.
+somewhere else, or retire `com.openclaw.memory-sync` and change cron
+`546ad7e7` is Jun's decision.
 
 Snapshots under `history/` are append-only (a new file only when the content
 changed) and are never pruned by the script — they are the recovery path for a

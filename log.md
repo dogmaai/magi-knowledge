@@ -32,6 +32,10 @@
   cloudflare, plm-lifecycle-watch, model-consolidation, boreas,
   aka-memory and a magi-moni pointer updated so no text still says the tunnel will be removed). Tunnel `down`, `magi-bridge` `healthy` per the Cloudflare API;
   billing not checked.
+* GPT/Codex independent review of `cc2fca5` (2026-12-30): the AKA Drive
+  leg after the move is marked unconfirmed (the 23:00 success is from
+  before the move), and step 1 cites Devin's 2026-12-24 report instead of
+  claiming it is still paused. No findings on secrets-inventory.
 * Still pending Jun: delete
   `OLLAMA_BASE_URL` / `OLLAMA_AUTH_TOKEN`, the archived Ollama plists on
   TIALA, the HuggingFace link on TIALA, and the AKA SSD backup leg.
