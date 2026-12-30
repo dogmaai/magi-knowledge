@@ -6,7 +6,7 @@
 
 ## 2026-12-30 (TIALA → CHERUBIM: external SSD moved, Ollama stopped on TIALA)
 * **Jun (Claude Duet, 2026-12-30 00:20 UTC):** "OKF案を担当に割り振って" —
-  draft the OKF changes for the SSD move he asked for on 2026-12-29 23:46
+  draft the OKF changes for the SSD move Jun asked for on 2026-12-29 23:46
   UTC ("cherubimに移したい SSDごと"). Drafted by claude/cloud from the
   terminal output Jun relayed; not human verification.
 * [tiala-host](system/services/tiala-host.md): Jun's 2026-12-29 direction
