@@ -538,7 +538,7 @@ the last PLM consumer of TIALA's Ollama. The magi-core change removes the
    client is confirmed on the host.
 
 **Status 2026-12-30** (recorded by claude/cloud, not human-verified):
-step 1 — Devin reported pausing `magi-scheduler-boreas` on 2026-12-24 (relayed to Jun that day; its current state was not re-checked here); step 4 —
+step 1 — Devin reported pausing `magi-scheduler-boreas` on 2026-12-24 (its current state was not re-checked here); step 4 —
 done 2026-12-23; step 7 — the three agents were booted out on 2026-12-30,
 together with Ollama itself, `local.ollama-proxy` and `local.ollama-env`
 (plists moved to the disabled dir, **not removed**); the `ministral-3:8b*`
