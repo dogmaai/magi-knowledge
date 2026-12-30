@@ -105,3 +105,10 @@ schema, guard, trading-mode or LILITH boundary change.
 deployed 2026-12-23, `62f7fd1`, revision `magi-moni-00091-lb8`). magi-moni no
 longer reads Ollama, and the deploy removed both `OLLAMA_*` bindings with
 `--remove-secrets`. The tunnel and secret deletions are still Jun's.
+
+**Update 2026-12-30 (claude/cloud, not human-verified):** Ollama no longer
+runs on TIALA (all Ollama agents stopped; the external SSD moved to
+[CHERUBIM](cherubim-host.md)), so the "Ollama service itself stays" line
+above is out of date. Jun decided to keep the `magi-ollama` tunnel and DNS
+record; the secret deletions are still Jun's. See
+[tiala-host](tiala-host.md).

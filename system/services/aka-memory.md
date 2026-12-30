@@ -157,9 +157,9 @@ enforces the Bearer token in front of the `magi-ollama` Named Tunnel (no
 PLM consumer since [BOREAS](/system/plm-units/boreas.md) retired 2026-12-08;
 [ADAM](/system/plm-units/adam.md) retired 2026-11-16,
 [TIARA](/system/plm-units/tiara.md) is legacy). magi-moni's
-[plm-lifecycle-watch](plm-lifecycle-watch.md) still reads Ollama through it,
-so the tunnel stays until that read is removed (on 2026-12-30 Jun decided to keep the tunnel and DNS record) — order
-in [tiala-host](tiala-host.md). Also runs OpenD (the MooMoo gateway behind
+[plm-lifecycle-watch](plm-lifecycle-watch.md) read Ollama through it until
+magi-moni#66 (deployed 2026-12-23). On 2026-12-30 Jun decided to keep the
+tunnel and DNS record — see [tiala-host](tiala-host.md). Also runs OpenD (the MooMoo gateway behind
 [magi-moomoo](magi-moomoo.md)), the ttyd web terminal and Netdata.
 Netdata's `apps.plugin` was disabled 2026-10-22 (it flooded `collector.log` to
 ~40 GB with macOS `Failed to get task info` errors) and a `newsyslog.d`
