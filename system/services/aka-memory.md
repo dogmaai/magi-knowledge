@@ -4,7 +4,7 @@ title: AKA memory (TIALA → GCS / SSD / Drive)
 description: AKA's long-term memory on TIALA, how it is written, and its daily backups to gs://screen-share-459802-memory, the external SSD and Google Drive.
 lilith_safe: false
 status: draft
-generated: { by: devin/cli, at: 2026-11-16T11:30:00Z }
+generated: { by: claude/cloud, at: 2026-12-30T00:40:00Z }
 verified: { by: human:jun, at: 2026-08-28T11:31:18Z }
 stale_after: 2027-02-24T11:31:18Z
 tags: [service, aka, tiala, memory, backup, gcs, ssd, drive]
@@ -131,6 +131,16 @@ scripts), ending `status=1`. The **same script** run by OpenClaw cron
 `546ad7e7` at 23:00 JST succeeds on the SSD (88 files under `memory/`, sha256
 match). The fix needs a GUI Full Disk Access grant — Jun's to make.
 
+**SSD moved off TIALA (2026-12-30; recorded by claude/cloud, not
+human-verified)**: the external SSD now sits on
+[CHERUBIM](cherubim-host.md), so TIALA has no SSD mounted. By the guard
+above, the SSD leg of both the 22:30 launchd run and the 23:00 cron run
+should now stop with the "not mounted" exit (expected, not observed). The
+SSD's `clawd-memory/` copy went with the SSD; a copy was also kept in a
+backup folder in the TIALA user's home (path host-local). The GCS leg
+(21:00) does not use the SSD. Whether to drop the SSD leg, point it
+somewhere else, or retire `com.openclaw.memory-sync` is Jun's decision.
+
 Snapshots under `history/` are append-only (a new file only when the content
 changed) and are never pruned by the script — they are the recovery path for a
 bad `MEMORY.md` rewrite.
@@ -138,7 +148,10 @@ bad `MEMORY.md` rewrite.
 # Host
 
 TIALA — Mac mini M4 (16 GB), 24/7, reachable over the tailnet (address in
-the private record, dogmaai/magi-core#662). Ollama serves raw on loopback; the `local.ollama-proxy`
+the private record, dogmaai/magi-core#662). **Since 2026-12-30 Ollama
+no longer runs on TIALA** (all Ollama agents stopped; see
+[tiala-host](tiala-host.md)); the rest of this paragraph describes the
+setup before that. Ollama served raw on loopback; the `local.ollama-proxy`
 Host-rewrite proxy fronts it for local clients, and the `ollama-auth-proxy`
 enforces the Bearer token in front of the `magi-ollama` Named Tunnel (no
 PLM consumer since [BOREAS](/system/plm-units/boreas.md) retired 2026-12-08;

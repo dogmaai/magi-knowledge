@@ -4,6 +4,33 @@
 それより古いエントリは [log-archive/](log-archive/) の月別ファイルにあります。
 古くなったエントリは `python scripts/okf_log_rotate.py` で移します。
 
+## 2026-12-30 (TIALA → CHERUBIM: external SSD moved, Ollama stopped on TIALA)
+* **Jun (Claude Duet, 2026-12-30 00:20 UTC):** "OKF案を担当に割り振って" —
+  draft the OKF changes for the SSD move he asked for on 2026-12-29 23:46
+  UTC ("cherubimに移したい SSDごと"). Drafted by claude/cloud from the
+  terminal output Jun relayed; not human verification.
+* [tiala-host](system/services/tiala-host.md): Jun's 2026-12-29 direction
+  (development on CHERUBIM, as little as possible on TIALA, OpenD stays on
+  TIALA); the five Ollama agents marked stopped 2026-12-30 (plists moved to
+  the disabled dir, not deleted); new section *SSD move and Ollama shutdown
+  (2026-12-30)*; HuggingFace link and warm-up DST items updated; status of
+  the *Local LLM retirement* steps.
+* [cherubim-host](system/services/cherubim-host.md): development role, and
+  the external SSD with a loopback-only Ollama (no MAGI runtime role).
+* [aka-memory](system/services/aka-memory.md): the SSD backup leg can no
+  longer reach the SSD from TIALA (expected, not observed); what to do with
+  it is Jun's decision. Host paragraph notes Ollama stopped.
+* [cloudflare](system/services/cloudflare.md), [boreas](system/plm-units/boreas.md),
+  [services index](system/services/index.md): origin/connector stopped,
+  weights moved, index rows updated.
+* [secrets-inventory](system/services/secrets-inventory.md): the
+  `OLLAMA_AUTH_TOKEN` TIALA copy is no longer read by a running proxy.
+  This file needs review by someone other than the implementer (or Jun).
+* Still pending Jun: delete the `magi-ollama` tunnel and DNS record, delete
+  `OLLAMA_BASE_URL` / `OLLAMA_AUTH_TOKEN`, the archived Ollama plists on
+  TIALA, the HuggingFace link on TIALA, and the AKA SSD backup leg.
+  `status` stays `draft`; no `verified` entries added. Base `eca5ac1`.
+
 ## 2026-12-29 (magi-moomoo: /bars fix reached production; affected period)
 * **Jun (Claude Duet, 2026-12-29 11:52 UTC):** "作って" — draft an OKF
   addition recording that magi-moomoo#102 was not deployed until today and
